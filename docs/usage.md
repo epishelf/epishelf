@@ -53,6 +53,25 @@ Every collection is a pinned source: a Hub repository at a commit and a path in 
 mirror lives at `$EPISHELF_DATA_ROOT/hf/<org>/<repo>/<path>` (default root `./data`); `epishelf show` prints it.
 Loading reads that mirror, or `path=`; nothing downloads implicitly.
 
+`mirror` puts a whole pinned release (`family/release`) or collection there: every file under each source's path at
+its pinned commit, and its companions, so `load` and `select` open it with no further argument.
+
+```python
+epishelf.mirror("libero/ipec-no-noops", max_bytes=2 * 1024**3)  # four suites, 1.9 GB
+```
+
+```sh
+epishelf mirror robotwin2/official/all --file "*/aloha-agilex_clean_50.zip" --max-bytes 24GiB  # 50 archives, 23.8 GB
+```
+
+It plans first: each collection's files, bytes and local path, and what is already present. `max_bytes` is required:
+nothing downloads if the bytes still missing exceed it, and `dry_run=True` (`--dry-run`) only returns the plan. A file
+present at its pinned size is kept, so a rerun resumes; one of another size is an error. Downloads are checked against
+the Hub's content hash. `files=` (`--file`) globs, relative to the source's path, narrow a file set; HTTP archives
+(CALVIN) are not mirrored, prepare them.
+
+`prepare` downloads a bounded selection of episodes into a separate destination:
+
 ```python
 import epishelf
 
@@ -186,6 +205,21 @@ Physical-time views refuse it: they select by alignment, not by step.
 
 ```python
 view = dataset.view(anchor="action", offsets={"action": range(16), "cam": [-4, -2, 0]}, boundary="clamp")
+```
+
+### The task instruction
+
+A LeRobot source exposes each episode's task as the record stream `annotation.tasks`: one record over the whole
+episode, with payload `{"tasks": [...]}`. A view returns it when asked with `records=`, whose value is the causal flag.
+Pass `False`: the export does not say when the instruction became available (`available_at` and evidence are unknown),
+so `True` raises `DataError` instead of presuming it preceded the anchor.
+
+```python
+cam = "observation.images.image"
+view = dataset.view(anchor="action", offsets={"action": range(16), cam: [0]}, records={"annotation.tasks": False})
+sample = view[0]
+actions, frame = sample.values["action"], sample.values[cam][0]  # 16 actions; one HWC uint8 frame
+instruction = sample.records["annotation.tasks"][0].payload["tasks"][0]
 ```
 
 An RGB stream decoded from a video (BRCD, LeRobot and Cortex exports; `stream.resizable`) can be read resized in the

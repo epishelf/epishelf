@@ -42,8 +42,8 @@ Python 3.11+. Video decoding uses [MediaRef](https://github.com/open-world-agent
 
 ## Quick start
 
-Nothing downloads implicitly: `prepare` fetches selected episodes within a byte budget, and everything after it runs
-offline.
+Nothing downloads implicitly: `prepare` fetches selected episodes and `mirror` a whole release, each within a byte
+budget, and everything after them runs offline.
 
 ### Train on a benchmark's data
 
@@ -97,7 +97,12 @@ counts, Franka twice AgileX). Prepare the addresses it names first; a few episod
 
 ### Compose your own
 
-Collections combine with set operations and metadata filters before any media is read:
+Collections combine with set operations and metadata filters before any media is read. `select` reads local mirrors,
+which `epishelf mirror` downloads (`--dry-run` shows the size first):
+
+```bash
+epishelf mirror libero/ipec-no-noops --max-bytes 2GiB
+```
 
 ```python
 import epishelf
