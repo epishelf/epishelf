@@ -20,6 +20,7 @@ from pathlib import Path
 
 import av
 import pyarrow.parquet as pq
+from common import prepared
 from huggingface_hub import hf_hub_download, list_repo_files
 
 from epishelf import RobotDataset, release
@@ -126,7 +127,7 @@ def main():
         for entry in [e for e in report["undecodable"] if e["suite"] == suite and "episode" in e]:
             # The same episode through Epishelf's reader: a bounded preparation of just that episode.
             target = args.destination / f"prepared-{suite}-{entry['episode']}"
-            root = RELEASE.prepare(suite, target, episodes=[entry["episode"]], max_bytes=1 << 30)
+            root = prepared(f"{RELEASE.address}/{suite}", target, episodes=[entry["episode"]], max_bytes=1 << 30)
             stream = RobotDataset.open(root)[0][f"observation.images.{entry['camera']}"]
             failures = []
             for step in range(len(stream)):

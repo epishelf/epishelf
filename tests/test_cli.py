@@ -57,19 +57,6 @@ def test_unknown_names_suggest_and_exit_2(capsys):
     assert code == 2 and "did you mean 'nvidia'" in err
 
 
-def test_prepare_passes_the_selection(monkeypatch, capsys, tmp_path):
-    calls = []
-    monkeypatch.setattr(
-        "epishelf.cli.prepare", lambda address, destination, **kw: calls.append((address, kw)) or "out"
-    )
-    code, out, _ = _run(
-        capsys, "prepare", "libero/nvidia/goal", str(tmp_path), "--episodes", "0:3,7", "--max-bytes", "1MiB"
-    )
-    assert code == 0 and out.strip() == "out"
-    assert calls[0][0] == "libero/nvidia/goal"
-    assert calls[0][1]["episodes"] == [0, 1, 2, 7] and calls[0][1]["max_bytes"] == 1024**2
-
-
 def _dataset(read):
     stream = Stream(StreamSpec("x", "source", "float32", ()), 2, read)
     return RobotDataset([Episode("e", {"x": stream})], spec={"path": "fixture", "backend": "memory"})

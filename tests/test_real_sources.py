@@ -9,9 +9,10 @@ import numpy as np
 import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
+from builders import prepared
 
 import epishelf
-from epishelf import DataError, RobotDataset, families, prepare
+from epishelf import DataError, RobotDataset, families
 from epishelf.catalog.agibot import MANIFEST as AGIBOT2026
 
 AGIBOT_SAMPLE = "RichInteraction/CommercialSpaces/task_4439/458713_458713"
@@ -181,11 +182,11 @@ def test_agibot_bounded_preparation_and_offline_reopen(tmp_path, monkeypatch):
         max_bytes=1024**2,
         max_source_read_bytes=1024**2,
     )
-    path = prepare(ADDRESS, **kwargs)
+    path = prepared(ADDRESS, **kwargs)
     assert not (path / "data/chunk-000/episode_000001.parquet").exists()
     assert RobotDataset.open(path)[0]["annotation.instructions"][0].payload["skill"] == "Pick"
     archive.rename(archive.with_suffix(".saved"))
-    assert prepare(ADDRESS, **kwargs) == path
+    assert prepared(ADDRESS, **kwargs) == path
     assert len(RobotDataset.open(path)) == 1
     with pytest.raises(DataError, match="exceed"):
         RobotDataset.open(path, episodes=[1])
@@ -197,7 +198,7 @@ def test_agibot_preparation_fails_explicitly(tmp_path, monkeypatch, failure):
     if failure == "hash":
         entry["sha256"] = "0" * 64
     with pytest.raises(DataError):
-        prepare(
+        prepared(
             ADDRESS,
             tmp_path / "prepared",
             episodes=[4] if failure == "missing" else [0],

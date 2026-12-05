@@ -12,7 +12,8 @@ Image-based pushing demonstrations with RGB, state and actions, in LeRobot's exp
 import epishelf
 
 release = epishelf.families["pusht"].release("lerobot")
-path = release.prepare("all", "data/pusht", episodes=[0, 1])  # or a local mirror: release.load("all")
+path = "data/pusht"
+release.download(["all"], local_dir=path, episodes=[0, 1])  # or a local mirror: release.load("all")
 dataset = release.load("all", path=path)
 ```
 

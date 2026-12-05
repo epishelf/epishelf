@@ -15,7 +15,8 @@ annotates is a different source.
 import epishelf
 
 release = epishelf.families["behavior"].release("official-2026")
-path = release.prepare("all", "data/behavior", episodes=[0])  # or a local mirror: release.load("all")
+path = "data/behavior"
+release.download(["all"], local_dir=path, episodes=[0])  # or a local mirror: release.load("all")
 dataset = release.load("all", path=path)
 ```
 

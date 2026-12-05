@@ -38,7 +38,8 @@ not take is an error that lists those it does.
 
 ## Prepared selections
 
-A preparation destination holds the selected source files at their repository paths and three markers:
+`download` with `episodes` and `local_dir` prepares a selection there: the selected source files at their
+repository paths and three markers:
 
 | File | Content |
 | --- | --- |

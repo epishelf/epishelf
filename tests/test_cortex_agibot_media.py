@@ -10,8 +10,9 @@ from types import SimpleNamespace
 import av
 import numpy as np
 import pytest
+from builders import prepared
 
-from epishelf import DataError, RobotDataset, prepare
+from epishelf import DataError, RobotDataset
 
 
 def test_agibot_videos_for_cortex_are_taken_in_official_sorted_order(tmp_path, monkeypatch):
@@ -57,7 +58,7 @@ def test_agibot_videos_for_cortex_are_taken_in_official_sorted_order(tmp_path, m
 
     monkeypatch.setattr(module, "download_files", download)
     target = tmp_path / "prepared"
-    prepare(
+    prepared(
         "cortex/official/agibot/train",
         target,
         episodes=[0],
@@ -71,7 +72,7 @@ def test_agibot_videos_for_cortex_are_taken_in_official_sorted_order(tmp_path, m
     assert {m["raw_episode"] for m in manifest["mappings"]} == {"10"}
     entry.size += 1
     with pytest.raises(DataError, match="complete size-verified"):
-        prepare(
+        prepared(
             "cortex/official/agibot/train",
             tmp_path / "rejected",
             episodes=[0],

@@ -156,7 +156,7 @@ mixture = Mixture(views, weights=weights)
 mixture.manifest()  # weights, sizes, and each component's sources, revisions and excluded episodes
 ```
 
-Every address must be mirrored locally (`epishelf prepare`, or `paths=`). Where this departs from VLAct:
+Every address must be mirrored locally (`epishelf download`, or `paths=`). Where this departs from VLAct:
 
 - VLAct reads its own LeRobot v2.1 conversions, none published: DROID with a delta end-effector action, MolmoAct
   re-encoded with renamed keys. The streams above are the public exports' nearest ones; the 20-D action layout

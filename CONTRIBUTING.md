@@ -40,7 +40,7 @@ Tests come in three tiers:
 | Tier | Where | Runs | What it covers |
 | --- | --- | --- | --- |
 | Unit and synthetic integration | `tests/` | CI, `make test` (`make test ARGS='-m "not slow"'` skips multi-process conversion and wall-clock budgets) | Contracts, readers, views, conversion, preparation against a fake Hub, resource counts, docs consistency |
-| End to end | `tests/e2e/` | `make e2e`; skipped elsewhere | Real pinned Hub data, about 80 MB, one source of each kind: preparation within budget, CLI check, conversion provenance, offline reuse. Data stays in `EPISHELF_E2E_DIR` (default `artifacts/e2e`) and is reused |
+| End to end | `tests/e2e/` | `make e2e`; skipped elsewhere | Real pinned Hub data, about 80 MB, one source of each kind: episode downloads within budget, CLI check, conversion provenance, offline reuse. Data stays in `EPISHELF_E2E_DIR` (default `artifacts/e2e`) and is reused |
 | Source checks and benchmarks | `scripts/checks/`, `scripts/bench/` | By hand; gigabytes | Sampled evidence for the catalog (`catalog/evidence.py`) and the encoding and stream-size reports under `reports/` |
 
 Run `make e2e` before handing off changes to preparation, readers or the catalog's sources: synthetic tests cannot see
@@ -106,7 +106,7 @@ PyPI (trusted publishing). The PyPI page shows `README.md` with its links pointe
 | blobpack | Blob Pack shards of BRCD datasets | BRCD reader and conversion |
 | h5py | Native HDF5 demonstrations, including archived RoboTwin files | HDF5 and RoboTwin readers |
 | Pillow | Encoded JPEG/PNG and image-file decoding, distinct from video | LeRobot and RoboTwin readers |
-| huggingface-hub | Pinned repository metadata, authenticated URLs and bounded downloads | Acquisition and preparation |
+| huggingface-hub | Pinned repository metadata, authenticated URLs and verified downloads | Acquisition and preparation |
 | Hatchling | Wheel and source-distribution building | Isolated build backend, not runtime |
 | pytest | Synthetic contract and regression tests | Development only |
 | Ruff | Lint, import ordering and formatting | Development only |
@@ -130,9 +130,9 @@ Pillow stays direct for image files.
 
 ## Real data
 
-Set `EPISHELF_DATA_ROOT` to the mirror (`hf/<org>/<repo>/...`, see `epishelf show`), or pass explicit locations.
-Existing source files are read-only. Scripts write only project artifacts/reports and must use bounded episode/download
-selections. Before committing reports, replace private path prefixes with `<DATA_ROOT>` or `<PROJECT_ROOT>` and remove
+Set `EPISHELF_DATA_ROOT` to the mirror (`hf/<org>/<repo>/...`, see `epishelf show`; `epishelf download` fills it),
+or pass explicit locations. Existing source files are read-only. Scripts write only project artifacts/reports and must
+use explicit episode/download selections. Before committing reports, replace private path prefixes with `<DATA_ROOT>` or `<PROJECT_ROOT>` and remove
 host identifiers. Keep source revisions, workload, software versions and measurements; do not publish machine-specific
 instructions.
 

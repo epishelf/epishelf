@@ -1,4 +1,4 @@
-"""epishelf: browse the catalog, prepare and check data, convert it to BRCD.
+"""epishelf: browse the catalog, download and check data, convert it to BRCD.
 
 Datasets are catalog addresses (`family/release/collection`, see `epishelf list`) or local paths."""
 
@@ -13,11 +13,11 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from . import RobotDataset, __version__, families
-from .catalog import load, prepare, resolve
+from .catalog import download, load, resolve
 from .catalog.model import KINDS
 from .convert import UNIT_EPISODES
 from .media import encode
-from .preparation import MAX_BYTES, MAX_SOURCE_READ_BYTES
+from .preparation import MAX_SOURCE_READ_BYTES
 
 if TYPE_CHECKING:
     from ._typing import JSON
@@ -137,18 +137,21 @@ def cmd_show(args: argparse.Namespace) -> None:
     print(json.dumps(value, indent=2, default=str))
 
 
-def cmd_prepare(args: argparse.Namespace) -> None:
-    path = prepare(
+def cmd_download(args: argparse.Namespace) -> None:
+    plan = download(
         args.address,
-        args.destination,
         episodes=args.episodes,
-        file=args.file,
-        max_bytes=args.max_bytes,
-        include_media=args.include_media,
+        include=args.include,
+        exclude=args.exclude,
+        local_dir=args.local_dir,
         root=args.root,
+        max_bytes=args.max_bytes,
+        dry_run=args.dry_run,
+        max_workers=args.max_workers,
         max_source_read_bytes=args.max_source_read_bytes,
+        include_media=args.include_media,
     )
-    print(path)
+    print(json.dumps(plan, indent=2))
 
 
 def _open(args: argparse.Namespace) -> RobotDataset:
@@ -218,17 +221,6 @@ def cmd_convert(args: argparse.Namespace) -> None:
               f"{', '.join(receipt['streams'])}")  # fmt: skip
 
 
-def cmd_fetch(args: argparse.Namespace) -> None:
-    from .acquire import download_files
-
-    print(
-        json.dumps(
-            download_files(args.repo_id, args.revision, args.file, args.destination, max_bytes=args.max_bytes),
-            indent=2,
-        )
-    )
-
-
 def _progress(event: Mapping[str, JSON]) -> None:
     done, total, seconds = event["episodes"], event["episodes_total"], event["seconds"]
     converted = done - event["episodes_resumed"]  # in this run: resumed units took no time
@@ -273,17 +265,29 @@ def parser() -> argparse.ArgumentParser:
     cmd.add_argument("address")
     cmd.set_defaults(run=cmd_show)
 
-    cmd = sub.add_parser("prepare", parents=[data_root], help="download and verify selected episodes of a collection")
-    cmd.add_argument("address", help="family/release/collection")
-    cmd.add_argument("destination", help="a directory for this selection")
-    cmd.add_argument("--episodes", type=parse_episodes, required=True, help="source episode IDs: 0:10,42")
-    cmd.add_argument("--file", help="a file-set source: the one archive to prepare from")
-    cmd.add_argument("--max-bytes", type=parse_bytes, default=MAX_BYTES, help="download budget (default 512MiB)")
+    cmd = sub.add_parser(
+        "download",
+        parents=[data_root],
+        help="download a release or collection into the local mirror, or episodes of one collection into --local-dir",
+    )
+    cmd.add_argument("address", help="family/release, or family/release/collection (a parent selects its children)")
+    cmd.add_argument("--episodes", type=parse_episodes, help="source episode IDs to prepare into --local-dir: 0:10,42")
+    cmd.add_argument(
+        "--include",
+        action="append",
+        help="only files matching this glob, relative to the source path (repeat); with --episodes, a file set's one "
+        "archive path",
+    )
+    cmd.add_argument("--exclude", action="append", help="leave out files matching this glob (repeat)")
+    cmd.add_argument("--local-dir", type=Path, help="with --episodes: the directory to prepare them in")
+    cmd.add_argument("--max-bytes", type=parse_bytes, help="download nothing if more is missing (default: no limit)")
+    cmd.add_argument("--dry-run", action="store_true", help="print the plan of a whole download; download nothing")
+    cmd.add_argument("--max-workers", type=int, default=8, help="files downloaded at once (whole downloads)")
     cmd.add_argument(
         "--max-source-read-bytes", type=parse_bytes, default=MAX_SOURCE_READ_BYTES, help="archive scan budget"
     )
     cmd.add_argument("--include-media", action="store_true", help="Cortex: also the annotated media")
-    cmd.set_defaults(run=cmd_prepare)
+    cmd.set_defaults(run=cmd_download)
 
     cmd = sub.add_parser("check", parents=[opening, output], help="open a dataset and read sampled steps")
     cmd.add_argument("--episodes", type=parse_episodes, help="episode indices (default: first, middle, last)")
@@ -305,13 +309,6 @@ def parser() -> argparse.ArgumentParser:
     cmd.add_argument("--quiet", action="store_true", help="no progress lines on stderr")
     cmd.set_defaults(run=cmd_convert)
 
-    cmd = sub.add_parser("fetch", help="download named files of a Hub dataset repository at a commit")
-    cmd.add_argument("repo_id")
-    cmd.add_argument("destination")
-    cmd.add_argument("--revision", required=True)
-    cmd.add_argument("--file", action="append", required=True)
-    cmd.add_argument("--max-bytes", type=parse_bytes, required=True)
-    cmd.set_defaults(run=cmd_fetch)
     return root
 
 

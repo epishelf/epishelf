@@ -1,11 +1,12 @@
-"""Prepare explicit episode subsets of a cataloged source into a destination: bounded downloads, verified files and
-a marker that `RobotDataset.open` and `Release.load` read."""
+"""Prepare explicit episode subsets of a cataloged source into a destination (`download` with `local_dir`): verified
+files and a marker that `RobotDataset.open` and `Release.load` read."""
 
 from __future__ import annotations
 
 import functools
 import json
 import operator
+import sys
 import tarfile
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from importlib import import_module
@@ -26,7 +27,6 @@ if TYPE_CHECKING:
     from ._typing import JSON, PathLike, Row
     from .catalog.model import Source
 
-MAX_BYTES = 512 * 1024**2  # default download budget of a preparation
 MAX_SOURCE_READ_BYTES = 8 * 1024**3  # default budget of archive bytes scanned to select from
 
 
@@ -36,7 +36,7 @@ def prepare(
     *,
     destination: PathLike,
     episodes: Iterable[SupportsIndex],
-    max_bytes: int = MAX_BYTES,
+    max_bytes: int | None = None,
     include_media: bool = False,
     root: PathLike | None = None,
     max_source_read_bytes: int = MAX_SOURCE_READ_BYTES,
@@ -45,7 +45,8 @@ def prepare(
 
     A destination belongs to one source and episode selection. Use another destination for a different selection;
     this keeps existing reader handles valid. `root` is the data root holding local mirrors that preparation may read
-    instead of downloading (RoboTwin ZIPs, AgiBot archives, Cortex media)."""
+    instead of downloading (RoboTwin ZIPs, AgiBot archives, Cortex media). `max_bytes` None sets no budget."""
+    max_bytes = sys.maxsize if max_bytes is None else max_bytes
     episodes = sorted(set(operator.index(i) for i in episodes))
     if not episodes or any(i < 0 for i in episodes) or max_bytes <= 0:
         raise ValueError("Explicit nonnegative episodes and a positive budget are required")

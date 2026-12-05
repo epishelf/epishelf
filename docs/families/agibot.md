@@ -17,9 +17,8 @@ import epishelf
 
 release = epishelf.families["agibot"].release("official-2026")
 archive = "RichInteraction/CommercialSpaces/task_4439/458713_458713"
-path = release.prepare(
-    archive, "data/agibot", episodes=[0], max_bytes=512 * 1024**2, max_source_read_bytes=512 * 1024**2
-)
+path = "data/agibot"
+release.download([archive], local_dir=path, episodes=[0], max_bytes=512 * 1024**2, max_source_read_bytes=512 * 1024**2)
 dataset = release.load(archive, path=path)
 ```
 

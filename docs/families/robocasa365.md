@@ -16,7 +16,8 @@ silently substituting Ember.
 import epishelf
 
 release = epishelf.families["robocasa365"].release("ember")
-path = release.prepare("pretrain-atomic", "data/robocasa365-pretrain-atomic", episodes=[0])
+path = "data/robocasa365-pretrain-atomic"
+release.download(["pretrain-atomic"], local_dir=path, episodes=[0])
 dataset = release.load("pretrain-atomic", path=path)
 human300 = release.select(["pretrain-atomic", "pretrain-composite"])  # Ember's exports of the human pretraining data
 ```

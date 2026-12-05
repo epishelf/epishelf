@@ -16,7 +16,8 @@ population.
 import epishelf
 
 release = epishelf.families["robocasa"].release("davian-h50")
-path = release.prepare("all", "data/robocasa-h50", episodes=[0, 1])
+path = "data/robocasa-h50"
+release.download(["all"], local_dir=path, episodes=[0, 1])
 dataset = release.load("all", path=path)
 ```
 

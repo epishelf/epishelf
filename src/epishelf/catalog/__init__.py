@@ -62,9 +62,7 @@ from .model import (
 from .recipes import recipes
 
 if TYPE_CHECKING:
-    from pathlib import Path
-
-    from .._typing import Option, PathLike
+    from .._typing import JSON, Option, PathLike
     from ..collections import Collection
     from ..dataset import RobotDataset
 
@@ -168,10 +166,13 @@ def load(address: str, **options: Option) -> RobotDataset:
     return found.load(collection, **options)
 
 
-def prepare(address: str, destination: PathLike, **options: Option) -> Path:
-    """Prepare selected episodes of the collection at `family/release/collection` (see Release.prepare)."""
-    found, collection = _collection(address)
-    return found.prepare(collection, destination, **options)
+def download(address: str, **options: Option) -> dict[str, JSON]:
+    """Download `family/release` (every collection) or the collections a `family/release/collection` address selects
+    (a parent name selects its children); see Release.download."""
+    family, name, collection = resolve(address)
+    if name is None:
+        raise ValueError(f"{address!r} names a family; add a release")
+    return family.releases[name].download(None if collection is None else [collection], **options)
 
 
 def select(
@@ -211,10 +212,10 @@ __all__ = [
     "Transformation",
     "Use",
     "default_root",
+    "download",
     "families",
     "load",
     "maintained",
-    "prepare",
     "recipes",
     "release",
     "resolve",

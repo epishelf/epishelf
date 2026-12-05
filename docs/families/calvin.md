@@ -15,7 +15,8 @@ benchmark training split.
 import epishelf
 
 release = epishelf.families["calvin"].release("official")
-path = release.prepare("debug/validation", "data/calvin-debug", episodes=[0])
+path = "data/calvin-debug"
+release.download(["debug/validation"], local_dir=path, episodes=[0])
 dataset = release.load("debug/validation", path=path)  # trust_pickle=True also loads the language pickle
 ```
 

@@ -16,7 +16,8 @@ There is one release, `nvidia`, with one collection per task.
 import epishelf
 
 release = epishelf.families["robocasa-gr1"].release("nvidia")
-path = release.prepare("PnPCanToDrawerClose", "data/gr1", episodes=[0], max_bytes=64 << 20)
+path = "data/gr1"
+release.download(["PnPCanToDrawerClose"], local_dir=path, episodes=[0], max_bytes=64 << 20)
 episode = release.load("PnPCanToDrawerClose", path=path)[0]
 episode.metadata["source_modality"]["action"]  # {'left_arm': {'start': 0, 'end': 7, ...}, ...}
 ```

@@ -16,7 +16,8 @@ the StarVLA conversions only when matching a recipe that names them.
 import epishelf
 
 release = epishelf.families["robotwin2"].release("official")
-path = release.prepare("all", "data/robotwin2", episodes=[0], file="adjust_bottle/aloha-agilex_clean_50.zip")
+path = "data/robotwin2"
+release.download(["all"], local_dir=path, episodes=[0], include=["adjust_bottle/aloha-agilex_clean_50.zip"])
 dataset = release.load("all", path=path)
 clean = epishelf.load("robotwin2/official/all", files=["*/aloha-agilex_clean_50.zip"])  # local mirror
 ```
@@ -65,7 +66,7 @@ error. For archives at the upstream path `<task>/<config>.zip`, episode metadata
 collections filter on them and conversion keeps them. Episode IDs are `<task>/<config>.zip::<config>/<N>`: unique
 across tasks and splits and stable for a file selection.
 
-Preparation (`file=` names one archive) extracts the selected native HDF5 files and their instruction JSONs, with byte
+Preparation (`include=` names one archive) extracts the selected native HDF5 files and their instruction JSONs, with byte
 budgets and content receipts; frame access then reads HDF5 directly. Instruction lookup works at both task-directory
 and config-directory depth. The episode's instruction JSON (`seen`/`unseen` lists) is in
 `episode.metadata["instructions"]` and, as an `annotation.instructions` record over the whole episode with unknown

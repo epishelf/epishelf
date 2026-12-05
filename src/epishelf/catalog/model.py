@@ -378,7 +378,7 @@ class Release:
         address = f"{self.address}/{collection}"
         local = Path(path) if path is not None else source.local_path(root)
         if not local.exists():
-            raise MissingSourceError(f"{address}: missing {local}; pass path= or prepare it (epishelf prepare)")
+            raise MissingSourceError(f"{address}: missing {local}; pass path= or download it (epishelf download)")
         options = {**source.options, **options}
         if source.media and source.media[0] not in options:
             from . import resolve
@@ -466,32 +466,97 @@ class Release:
             opened[parent] = combined
         return Collections(opened)
 
-    def prepare(
+    def download(
         self,
-        collection: str,
-        destination: PathLike,
+        collections: Iterable[str] | None = None,
         *,
-        episodes: Iterable[int],
-        file: str | None = None,
-        **options: Option,
-    ) -> Path:
-        """Download and verify selected source episodes of one collection into `destination`; returns the path to
-        load. `file` picks one archive of a file set (RoboTwin task/config ZIPs, RoboCerebra cases)."""
-        self._require_sources()
-        from ..preparation import prepare
+        episodes: Iterable[int] | None = None,
+        include: Sequence[str] | None = None,
+        exclude: Sequence[str] | None = None,
+        local_dir: PathLike | None = None,
+        root: PathLike | None = None,
+        max_bytes: int | None = None,
+        dry_run: bool = False,
+        max_workers: int = 8,
+        max_source_read_bytes: int | None = None,
+        include_media: bool = False,
+    ) -> dict[str, JSON]:
+        """Download the selected collections (default: all); returns the plan: per collection its local path, files
+        and bytes, and the totals. `max_bytes` (None: no limit) stops a download that needs more.
 
-        source = self.source(collection)
-        if file is not None:
-            if not source.file_set:
-                raise ValueError(f"{self.address}/{collection} is one source; file= is for file sets")
-            if PurePosixPath(file).is_absolute() or ".." in PurePosixPath(file).parts:
-                raise ValueError(f"Unsafe file {file!r}")
-            source = replace(
-                source, backend=source.backend.removesuffix("-files"), path=str(PurePosixPath(source.path, file))
+        Without `episodes`, every file of each pinned Hub source (narrowed by `include` / `exclude`, globs relative to
+        the source's path; companions always kept) goes to its local mirror under `root`, where `load` and `select`
+        read it; `max_workers` files download at once, and `dry_run` only plans. With `episodes` and `local_dir`, those
+        episodes of one collection are prepared there, verified and marked, to load with `path=local_dir`; a file set
+        takes the one archive path in `include`."""
+        self._require_sources()
+        if isinstance(collections, str):
+            raise TypeError("collections is a list of names")
+        selected = self.collection_names(collections)
+        if episodes is None and local_dir is None:
+            from ..acquire import mirror
+
+            if include_media:
+                raise ValueError("include_media prepares the media of selected episodes; give episodes and local_dir")
+            plan = mirror(
+                {label: self.sources[label] for label in selected},
+                Path(root) if root is not None else default_root(),
+                max_bytes=max_bytes,
+                include=include,
+                exclude=exclude,
+                dry_run=dry_run,
+                max_workers=max_workers,
             )
-        elif source.file_set:
-            raise ValueError(f"{self.address}/{collection} is a file set; choose one with file=")
-        return prepare(source, f"{self.address}/{collection}", destination=destination, episodes=episodes, **options)
+            return {"release": self.address, "mode": "whole", **plan}
+        if local_dir is None:
+            raise ValueError("episodes needs local_dir: a partial copy in the mirror would pass for a whole one")
+        if episodes is None:
+            raise ValueError(
+                "local_dir holds selected episodes; give episodes, or omit local_dir to download the whole collection "
+                "into the mirror"
+            )
+        if len(selected) != 1:
+            raise ValueError(f"episodes and local_dir take one collection; the selection has {len(selected)}")
+        if dry_run:
+            raise ValueError("dry_run plans a whole download; a selection is small by construction")
+        from ..dataset import PREPARED
+        from ..preparation import MAX_SOURCE_READ_BYTES, prepare
+
+        label = selected[0]
+        source = self.sources[label]
+        if source.file_set:
+            if exclude or not include or len(include) != 1 or any(c in include[0] for c in "*?["):
+                raise ValueError(f"{self.address}/{label} is a file set; give the one archive as include=[path]")
+            file = PurePosixPath(include[0])
+            if file.is_absolute() or ".." in file.parts:
+                raise ValueError(f"Unsafe file {include[0]!r}")
+            source = replace(source, backend=source.backend.removesuffix("-files"), path=str(source.path / file))
+        elif include or exclude:
+            raise ValueError(f"{self.address}/{label} is one source; include and exclude select files of a file set")
+        episodes = sorted(set(episodes))
+        path = prepare(
+            source,
+            f"{self.address}/{label}",
+            destination=local_dir,
+            episodes=episodes,
+            max_bytes=max_bytes,
+            include_media=include_media,
+            root=root,
+            max_source_read_bytes=MAX_SOURCE_READ_BYTES if max_source_read_bytes is None else max_source_read_bytes,
+        )
+        sizes = json.loads((Path(local_dir).resolve() / PREPARED).read_text())["file_sizes"]
+        prepared = {"local": str(path), "files": len(sizes), "bytes": sum(sizes.values())}
+        return {
+            "release": self.address,
+            "mode": "episodes",
+            "episodes": episodes,
+            "local_dir": str(local_dir),
+            "collections": [{"collection": label, **source.identity, **prepared}],
+            "files": prepared["files"],
+            "bytes": prepared["bytes"],
+            "max_bytes": max_bytes,
+            "dry_run": False,
+        }
 
     def reported_results(self) -> tuple[ReportedResult, ...]:
         return self.reports

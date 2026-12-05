@@ -8,7 +8,7 @@ from epishelf.rangeio import HTTPRangeFile
 
 
 def test_missing_source_does_not_download(tmp_path):
-    with pytest.raises(MissingSourceError, match="prepare"):
+    with pytest.raises(MissingSourceError, match="download"):
         load("libero/nvidia/spatial", root=tmp_path)
 
 

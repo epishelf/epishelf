@@ -16,7 +16,8 @@ since episodes share LeRobot v3.0 files with their neighbours.
 import epishelf
 
 release = epishelf.families["oxe"].release("molmoact2")
-path = release.prepare("bridge", "data/bridge", episodes=[0], max_bytes=1024**3)
+path = "data/bridge"
+release.download(["bridge"], local_dir=path, episodes=[0], max_bytes=1024**3)
 dataset = release.load("bridge", path=path)
 ```
 

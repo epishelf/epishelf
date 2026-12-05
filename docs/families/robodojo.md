@@ -23,7 +23,8 @@ poses and gripper, but its converter and pose frame are unpublished, and it show
 import epishelf
 
 release = epishelf.families["robodojo"].release("official-joint-v21")
-path = release.prepare("all", "data/robodojo-v21", episodes=[0, 100], max_bytes=64 * 1024**2)
+path = "data/robodojo-v21"
+release.download(["all"], local_dir=path, episodes=[0, 100], max_bytes=64 * 1024**2)
 dataset = release.load("all", path=path)
 episode = dataset[0]
 episode["annotation.tasks"].records[0].payload  # {'tasks': ['Arrange the numbers ...']}

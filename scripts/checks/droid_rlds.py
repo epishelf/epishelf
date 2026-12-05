@@ -16,11 +16,11 @@ from io import BytesIO
 from pathlib import Path
 
 import numpy as np
-from common import PROJECT, header
+from common import PROJECT, header, prepared
 from PIL import Image
 from rlds import Shards
 
-from epishelf import load, prepare, release
+from epishelf import load, release
 from epishelf.dataset import SELECTION
 
 CADENE = "droid/cadene-1.0.0/all"
@@ -108,7 +108,7 @@ def main():
     }
     downloaded = 0
     for e in EPISODES:
-        path = prepare(CADENE, args.destination / str(e), episodes=[e], max_bytes=128 << 20)
+        path = prepared(CADENE, args.destination / str(e), episodes=[e], max_bytes=128 << 20)
         downloaded += json.loads((path / SELECTION).read_text())["download_bytes"]
         dataset = load(CADENE, path=path)
         episode, tasks = dataset[0], dataset.reader.episode_metadata()[0]["tasks"]

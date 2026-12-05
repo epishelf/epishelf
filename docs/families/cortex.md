@@ -17,9 +17,8 @@ the exact camera videos those rows reference.
 import epishelf
 
 release = epishelf.families["cortex"].release("official")
-path = release.prepare(
-    "behavior/train", "data/cortex-behavior", episodes=[0], include_media=True, max_bytes=2 * 1024**3
-)
+path = "data/cortex-behavior"
+release.download(["behavior/train"], local_dir=path, episodes=[0], include_media=True, max_bytes=2 * 1024**3)
 dataset = release.load("behavior/train", path=path)  # annotation.subgoals, annotation.memory and three cameras
 ```
 

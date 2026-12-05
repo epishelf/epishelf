@@ -8,9 +8,9 @@ import numpy as np
 import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
-from builders import fake_hub, lerobot_v2
+from builders import fake_hub, lerobot_v2, prepared
 
-from epishelf import DataError, RobotDataset, families, prepare, release
+from epishelf import DataError, RobotDataset, families, release
 from epishelf.catalog.robotwin2 import TASKS as ROBOTWIN_TASKS
 
 
@@ -59,7 +59,7 @@ def test_preparation_extracts_selected_files_from_published_chunk_tars(tmp_path,
             archive.add(upstream / f"data/chunk-000/episode_{e:06d}.parquet", f"chunk-000/episode_{e:06d}.parquet")
     files[prefix + "data/chunk-000.tar"] = buffer.getvalue()
     asked, _, fetched = fake_hub(monkeypatch, files)
-    path = prepare("droid/robointer/all", tmp_path / "prepared", episodes=[1], max_bytes=1 << 20)
+    path = prepared("droid/robointer/all", tmp_path / "prepared", episodes=[1], max_bytes=1 << 20)
     assert prefix + "data/chunk-000.tar" in fetched and prefix + "data/chunk-000/episode_000001.parquet" in asked
     assert sorted(p.name for p in (path / "data/chunk-000").iterdir()) == ["episode_000001.parquet"]
     assert not (path / "data/chunk-000.tar").exists()
@@ -79,7 +79,7 @@ def test_preparation_without_file_or_tar_names_the_absent_file(tmp_path, monkeyp
     )
     fake_hub(monkeypatch, {prefix + n: (upstream / n).read_bytes() for n in ("meta/info.json", "meta/episodes.jsonl")})
     with pytest.raises(DataError, match="absent"):
-        prepare("droid/robointer/all", tmp_path / "prepared", episodes=[0], max_bytes=1 << 20)
+        prepared("droid/robointer/all", tmp_path / "prepared", episodes=[0], max_bytes=1 << 20)
 
 
 def test_v3_preparation_lists_only_the_episode_metadata_folder(tmp_path, monkeypatch):
@@ -114,7 +114,7 @@ def test_v3_preparation_lists_only_the_episode_metadata_folder(tmp_path, monkeyp
         "data/chunk-000/file-000.parquet": data.getvalue(),
     }
     _, listed, fetched = fake_hub(monkeypatch, files)
-    path = prepare("droid/lerobot-1.0.1/all", tmp_path / "out", episodes=[1], max_bytes=1 << 20)
+    path = prepared("droid/lerobot-1.0.1/all", tmp_path / "out", episodes=[1], max_bytes=1 << 20)
     assert listed == ["meta/episodes"] and sorted(set(fetched)) == sorted(files)
     assert RobotDataset.open(path)[0]["action"][0].tolist() == [2.0]
 

@@ -15,7 +15,8 @@ RLDS field as its own feature.
 import epishelf
 
 release = epishelf.families["droid"].release("cadene-1.0.1")
-path = release.prepare("all", "data/droid-1.0.1", episodes=[0], max_bytes=64 * 1024**2)
+path = "data/droid-1.0.1"
+release.download(["all"], local_dir=path, episodes=[0], max_bytes=64 * 1024**2)
 dataset = release.load("all", path=path)
 ```
 

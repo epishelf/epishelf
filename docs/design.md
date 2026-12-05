@@ -9,7 +9,8 @@ establishes controller meaning or guarantees throughput on arbitrary hardware.
 Make heterogeneous robot demonstrations usable in an existing trainer with minimal preparation, stable meaning and
 predictable resource costs. The design aims at three goals:
 
-- **Convenience**: a pinned source, bounded preparation and offline reopen, without manual conversion or file repair.
+- **Convenience**: a pinned source, one explicit download and offline reopen, without manual conversion or file
+  repair.
 - **Standardization**: source-backed mappings that behave the same on every backend, keep native values and mark
   unknown, missing and lossy fields explicitly.
 - **Performance**: throughput, batch wait, memory, disk and bytes read that can be measured on a declared workload and
@@ -70,8 +71,11 @@ padding and causal admissibility are distinct; trainer-specific attention/loss m
 subgoals should not be broadcast across frames without an explicit weighting policy. Batch execution may reorder
 physical I/O but must restore sample order and never replace failed samples or alter sampling.
 
-Preparation is resolve -> acquire -> verify -> stage -> validate -> publish. Use bounded selections, checksums where
-available, immutable published artifacts, resumable interrupted state and explicit partial-coverage labels. Do not keep
+Nothing downloads implicitly: `download` is the one explicit acquisition, of a whole release or collection or of
+selected episodes. A dry run shows what a whole download would take; a byte budget (`max_bytes`) is an optional
+guard, not a requirement. Preparing selected episodes is resolve -> acquire -> verify -> stage -> validate -> publish.
+Use explicit selections, checksums where available, immutable published artifacts, resumable interrupted state and
+explicit partial-coverage labels. Do not keep
 duplicate media merely to serve alternate views. Materialize an index or representation only when equivalent-content
 measurements justify its construction and storage cost. A persistent cache (none exists yet) must bind source, reader,
 selection, view, clock and overlay revisions; a mutable filename is insufficient.
