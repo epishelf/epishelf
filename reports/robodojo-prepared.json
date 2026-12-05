@@ -1,0 +1,1324 @@
+{
+  "purpose": "Bounded RoboDojo LeRobot preparations and sampled reads; not full-corpus certification",
+  "environment": {
+    "epishelf": "0.1.0",
+    "pyav": "18.1.0",
+    "pyarrow": "25.0.1"
+  },
+  "releases": [
+    {
+      "release": "joint-v21",
+      "preset": "robodojo/joint-v21",
+      "revision": "35efbc7dedfdbeeb6e95fb749bd885d73d483e41",
+      "episodes": [
+        0,
+        1,
+        100,
+        3499
+      ],
+      "max_bytes": 134217728,
+      "download_bytes": 74576942,
+      "files": 19,
+      "prepare_seconds": 0.1,
+      "per_episode": [
+        {
+          "id": "0",
+          "steps": 578,
+          "streams": [
+            "action",
+            "annotation.tasks",
+            "episode_index",
+            "frame_index",
+            "index",
+            "observation.images.cam_high",
+            "observation.images.cam_left_wrist",
+            "observation.images.cam_right_wrist",
+            "observation.state",
+            "task_index",
+            "timestamp"
+          ],
+          "state_dim": [
+            14
+          ],
+          "action_dim": [
+            14
+          ],
+          "values_equal_source_parquet": true,
+          "action_t_equals_state_t_plus_1": "577/577",
+          "action_t_minus_state_t_plus_1_max_abs": 0.0,
+          "state_min": [
+            -0.8410999774932861,
+            -0.0,
+            0.0,
+            -1.3730000257492065,
+            -0.023499999195337296,
+            -0.8185999989509583,
+            0.29330000281333923,
+            0.0,
+            -0.0,
+            0.0,
+            -1.3702000379562378,
+            -0.007400000002235174,
+            -0.0,
+            0.22540000081062317
+          ],
+          "state_max": [
+            0.2775000035762787,
+            2.2909998893737793,
+            2.09689998626709,
+            0.0,
+            0.0015999999595806003,
+            0.8611000180244446,
+            1.0,
+            0.8417999744415283,
+            2.289799928665161,
+            2.0964999198913574,
+            0.0,
+            0.14350000023841858,
+            0.8528000116348267,
+            1.0
+          ],
+          "frames": {
+            "observation.images.cam_high": {
+              "steps": [
+                0,
+                289,
+                577
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                85.49,
+                86.55,
+                85.72
+              ]
+            },
+            "observation.images.cam_left_wrist": {
+              "steps": [
+                0,
+                289,
+                577
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                81.53,
+                83.77,
+                82.81
+              ]
+            },
+            "observation.images.cam_right_wrist": {
+              "steps": [
+                0,
+                289,
+                577
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                88.2,
+                75.95,
+                87.85
+              ]
+            }
+          },
+          "task_record": {
+            "scope": [
+              0,
+              578
+            ],
+            "available_at": null,
+            "tasks": [
+              "Arrange the numbers from left to right to form the largest possible number, and place them on the pad."
+            ],
+            "in_meta_tasks": true
+          },
+          "view_30_actions": {
+            "anchors": 549,
+            "first_anchor": 0,
+            "last_anchor": 548,
+            "shape": [
+              30,
+              14
+            ],
+            "last_window_equals_stream": true,
+            "mask_all_true": true
+          }
+        },
+        {
+          "id": "1",
+          "steps": 561,
+          "streams": [
+            "action",
+            "annotation.tasks",
+            "episode_index",
+            "frame_index",
+            "index",
+            "observation.images.cam_high",
+            "observation.images.cam_left_wrist",
+            "observation.images.cam_right_wrist",
+            "observation.state",
+            "task_index",
+            "timestamp"
+          ],
+          "state_dim": [
+            14
+          ],
+          "action_dim": [
+            14
+          ],
+          "values_equal_source_parquet": true,
+          "action_t_equals_state_t_plus_1": "560/560",
+          "action_t_minus_state_t_plus_1_max_abs": 0.0,
+          "state_min": [
+            -0.8526999950408936,
+            -0.0,
+            0.0,
+            -1.3294999599456787,
+            -0.01640000008046627,
+            -0.8500000238418579,
+            0.21860000491142273,
+            -0.07660000026226044,
+            -9.999999747378752e-05,
+            -9.999999747378752e-05,
+            -1.3592000007629395,
+            -0.020899999886751175,
+            -0.29339998960494995,
+            0.18549999594688416
+          ],
+          "state_max": [
+            0.0,
+            2.2249999046325684,
+            1.973099946975708,
+            0.0,
+            0.008100000210106373,
+            0.0,
+            1.0,
+            0.8525000214576721,
+            2.2629001140594482,
+            2.0448999404907227,
+            9.999999747378752e-05,
+            0.007899999618530273,
+            0.8535000085830688,
+            1.0
+          ],
+          "frames": {
+            "observation.images.cam_high": {
+              "steps": [
+                0,
+                280,
+                560
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                85.36,
+                81.15,
+                85.56
+              ]
+            },
+            "observation.images.cam_left_wrist": {
+              "steps": [
+                0,
+                280,
+                560
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                81.36,
+                83.82,
+                82.85
+              ]
+            },
+            "observation.images.cam_right_wrist": {
+              "steps": [
+                0,
+                280,
+                560
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                87.0,
+                90.15,
+                87.83
+              ]
+            }
+          },
+          "task_record": {
+            "scope": [
+              0,
+              561
+            ],
+            "available_at": null,
+            "tasks": [
+              "Arrange the numbers from left to right to form the largest possible number, and place them on the pad."
+            ],
+            "in_meta_tasks": true
+          },
+          "view_30_actions": {
+            "anchors": 532,
+            "first_anchor": 0,
+            "last_anchor": 531,
+            "shape": [
+              30,
+              14
+            ],
+            "last_window_equals_stream": true,
+            "mask_all_true": true
+          }
+        },
+        {
+          "id": "100",
+          "steps": 722,
+          "streams": [
+            "action",
+            "annotation.tasks",
+            "episode_index",
+            "frame_index",
+            "index",
+            "observation.images.cam_high",
+            "observation.images.cam_left_wrist",
+            "observation.images.cam_right_wrist",
+            "observation.state",
+            "task_index",
+            "timestamp"
+          ],
+          "state_dim": [
+            14
+          ],
+          "action_dim": [
+            14
+          ],
+          "values_equal_source_parquet": true,
+          "action_t_equals_state_t_plus_1": "721/721",
+          "action_t_minus_state_t_plus_1_max_abs": 0.0,
+          "state_min": [
+            -0.8572999835014343,
+            -0.0,
+            0.0,
+            -1.5532000064849854,
+            -0.5569999814033508,
+            -0.6722000241279602,
+            0.32690000534057617,
+            -0.3165999948978424,
+            -0.0,
+            -0.0,
+            -1.2206000089645386,
+            -0.7135000228881836,
+            -1.720900058746338,
+            0.32710000872612
+          ],
+          "state_max": [
+            0.30880001187324524,
+            2.1868999004364014,
+            2.023900032043457,
+            0.18029999732971191,
+            0.7146000266075134,
+            1.9114999771118164,
+            1.0,
+            0.8826000094413757,
+            2.025899887084961,
+            1.937999963760376,
+            0.14169999957084656,
+            0.5842000246047974,
+            0.7228000164031982,
+            1.0
+          ],
+          "frames": {
+            "observation.images.cam_high": {
+              "steps": [
+                0,
+                361,
+                721
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                88.56,
+                87.98,
+                86.51
+              ]
+            },
+            "observation.images.cam_left_wrist": {
+              "steps": [
+                0,
+                361,
+                721
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                87.0,
+                87.27,
+                84.14
+              ]
+            },
+            "observation.images.cam_right_wrist": {
+              "steps": [
+                0,
+                361,
+                721
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                90.93,
+                87.64,
+                85.74
+              ]
+            }
+          },
+          "task_record": {
+            "scope": [
+              0,
+              722
+            ],
+            "available_at": null,
+            "tasks": [
+              "Build a tower using the wooden blocks and wooden boards."
+            ],
+            "in_meta_tasks": true
+          },
+          "view_30_actions": {
+            "anchors": 693,
+            "first_anchor": 0,
+            "last_anchor": 692,
+            "shape": [
+              30,
+              14
+            ],
+            "last_window_equals_stream": true,
+            "mask_all_true": true
+          }
+        },
+        {
+          "id": "3499",
+          "steps": 527,
+          "streams": [
+            "action",
+            "annotation.tasks",
+            "episode_index",
+            "frame_index",
+            "index",
+            "observation.images.cam_high",
+            "observation.images.cam_left_wrist",
+            "observation.images.cam_right_wrist",
+            "observation.state",
+            "task_index",
+            "timestamp"
+          ],
+          "state_dim": [
+            14
+          ],
+          "action_dim": [
+            14
+          ],
+          "values_equal_source_parquet": true,
+          "action_t_equals_state_t_plus_1": "526/526",
+          "action_t_minus_state_t_plus_1_max_abs": 0.0,
+          "state_min": [
+            -0.6000000238418579,
+            -0.0,
+            0.0,
+            -0.9950000047683716,
+            -0.21359999477863312,
+            -1.0815000534057617,
+            0.1543000042438507,
+            -0.8256999850273132,
+            -0.0,
+            0.0,
+            -1.7243000268936157,
+            -0.7520999908447266,
+            -0.6765000224113464,
+            0.11349999904632568
+          ],
+          "state_max": [
+            0.1972000002861023,
+            2.236599922180176,
+            1.780400037765503,
+            0.03799999877810478,
+            0.9645000100135803,
+            1.312000036239624,
+            1.0,
+            0.5669999718666077,
+            2.186199903488159,
+            1.8136999607086182,
+            0.0019000000320374966,
+            -0.0,
+            0.4487999975681305,
+            1.0
+          ],
+          "frames": {
+            "observation.images.cam_high": {
+              "steps": [
+                0,
+                263,
+                526
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                85.86,
+                88.96,
+                86.85
+              ]
+            },
+            "observation.images.cam_left_wrist": {
+              "steps": [
+                0,
+                263,
+                526
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                88.42,
+                104.36,
+                82.99
+              ]
+            },
+            "observation.images.cam_right_wrist": {
+              "steps": [
+                0,
+                263,
+                526
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                89.99,
+                88.99,
+                90.3
+              ]
+            }
+          },
+          "task_record": {
+            "scope": [
+              0,
+              527
+            ],
+            "available_at": null,
+            "tasks": [
+              "Pick up the broom, hand it over to the right hand, then use the dustpan to sweep the blocks."
+            ],
+            "in_meta_tasks": true
+          },
+          "view_30_actions": {
+            "anchors": 498,
+            "first_anchor": 0,
+            "last_anchor": 497,
+            "shape": [
+              30,
+              14
+            ],
+            "last_window_equals_stream": true,
+            "mask_all_true": true
+          }
+        }
+      ]
+    },
+    {
+      "release": "joint-v3",
+      "preset": "robodojo/joint-v3",
+      "revision": "35efbc7dedfdbeeb6e95fb749bd885d73d483e41",
+      "episodes": [
+        0,
+        1
+      ],
+      "max_bytes": 1073741824,
+      "download_bytes": 737229737,
+      "files": 8,
+      "prepare_seconds": 0.5,
+      "per_episode": [
+        {
+          "id": "0",
+          "steps": 578,
+          "streams": [
+            "action",
+            "annotation.tasks",
+            "episode_index",
+            "frame_index",
+            "index",
+            "observation.images.cam_high",
+            "observation.images.cam_left_wrist",
+            "observation.images.cam_right_wrist",
+            "observation.state",
+            "task_index",
+            "timestamp"
+          ],
+          "state_dim": [
+            14
+          ],
+          "action_dim": [
+            14
+          ],
+          "values_equal_source_parquet": true,
+          "action_t_equals_state_t_plus_1": "577/577",
+          "action_t_minus_state_t_plus_1_max_abs": 0.0,
+          "state_min": [
+            -0.8410999774932861,
+            -0.0,
+            0.0,
+            -1.3730000257492065,
+            -0.023499999195337296,
+            -0.8185999989509583,
+            0.29330000281333923,
+            0.0,
+            -0.0,
+            0.0,
+            -1.3702000379562378,
+            -0.007400000002235174,
+            -0.0,
+            0.22540000081062317
+          ],
+          "state_max": [
+            0.2775000035762787,
+            2.2909998893737793,
+            2.09689998626709,
+            0.0,
+            0.0015999999595806003,
+            0.8611000180244446,
+            1.0,
+            0.8417999744415283,
+            2.289799928665161,
+            2.0964999198913574,
+            0.0,
+            0.14350000023841858,
+            0.8528000116348267,
+            1.0
+          ],
+          "frames": {
+            "observation.images.cam_high": {
+              "steps": [
+                0,
+                289,
+                577
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                85.41,
+                86.51,
+                85.28
+              ]
+            },
+            "observation.images.cam_left_wrist": {
+              "steps": [
+                0,
+                289,
+                577
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                81.52,
+                83.14,
+                81.34
+              ]
+            },
+            "observation.images.cam_right_wrist": {
+              "steps": [
+                0,
+                289,
+                577
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                88.09,
+                75.91,
+                87.86
+              ]
+            }
+          },
+          "task_record": {
+            "scope": [
+              0,
+              578
+            ],
+            "available_at": null,
+            "tasks": [
+              "Arrange the numbers from left to right to form the largest possible number, and place them on the pad."
+            ],
+            "in_meta_tasks": true
+          },
+          "view_30_actions": {
+            "anchors": 549,
+            "first_anchor": 0,
+            "last_anchor": 548,
+            "shape": [
+              30,
+              14
+            ],
+            "last_window_equals_stream": true,
+            "mask_all_true": true
+          }
+        },
+        {
+          "id": "1",
+          "steps": 561,
+          "streams": [
+            "action",
+            "annotation.tasks",
+            "episode_index",
+            "frame_index",
+            "index",
+            "observation.images.cam_high",
+            "observation.images.cam_left_wrist",
+            "observation.images.cam_right_wrist",
+            "observation.state",
+            "task_index",
+            "timestamp"
+          ],
+          "state_dim": [
+            14
+          ],
+          "action_dim": [
+            14
+          ],
+          "values_equal_source_parquet": true,
+          "action_t_equals_state_t_plus_1": "560/560",
+          "action_t_minus_state_t_plus_1_max_abs": 0.0,
+          "state_min": [
+            -0.8526999950408936,
+            -0.0,
+            0.0,
+            -1.3294999599456787,
+            -0.01640000008046627,
+            -0.8500000238418579,
+            0.21860000491142273,
+            -0.07660000026226044,
+            -9.999999747378752e-05,
+            -9.999999747378752e-05,
+            -1.3592000007629395,
+            -0.020899999886751175,
+            -0.29339998960494995,
+            0.18549999594688416
+          ],
+          "state_max": [
+            0.0,
+            2.2249999046325684,
+            1.973099946975708,
+            0.0,
+            0.008100000210106373,
+            0.0,
+            1.0,
+            0.8525000214576721,
+            2.2629001140594482,
+            2.0448999404907227,
+            9.999999747378752e-05,
+            0.007899999618530273,
+            0.8535000085830688,
+            1.0
+          ],
+          "frames": {
+            "observation.images.cam_high": {
+              "steps": [
+                0,
+                280,
+                560
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                85.28,
+                81.37,
+                85.12
+              ]
+            },
+            "observation.images.cam_left_wrist": {
+              "steps": [
+                0,
+                280,
+                560
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                81.34,
+                83.84,
+                82.85
+              ]
+            },
+            "observation.images.cam_right_wrist": {
+              "steps": [
+                0,
+                280,
+                560
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                86.9,
+                90.1,
+                87.85
+              ]
+            }
+          },
+          "task_record": {
+            "scope": [
+              0,
+              561
+            ],
+            "available_at": null,
+            "tasks": [
+              "Arrange the numbers from left to right to form the largest possible number, and place them on the pad."
+            ],
+            "in_meta_tasks": true
+          },
+          "view_30_actions": {
+            "anchors": 532,
+            "first_anchor": 0,
+            "last_anchor": 531,
+            "shape": [
+              30,
+              14
+            ],
+            "last_window_equals_stream": true,
+            "mask_all_true": true
+          }
+        }
+      ]
+    },
+    {
+      "release": "ee-v3",
+      "preset": "robodojo/ee-v3",
+      "revision": "35efbc7dedfdbeeb6e95fb749bd885d73d483e41",
+      "episodes": [
+        0,
+        1
+      ],
+      "max_bytes": 1073741824,
+      "download_bytes": 735875973,
+      "files": 8,
+      "prepare_seconds": 0.5,
+      "per_episode": [
+        {
+          "id": "0",
+          "steps": 578,
+          "streams": [
+            "action",
+            "annotation.tasks",
+            "episode_index",
+            "frame_index",
+            "index",
+            "observation.images.cam_high",
+            "observation.images.cam_left_wrist",
+            "observation.images.cam_right_wrist",
+            "observation.state",
+            "task_index",
+            "timestamp"
+          ],
+          "state_dim": [
+            16
+          ],
+          "action_dim": [
+            16
+          ],
+          "values_equal_source_parquet": true,
+          "action_t_equals_state_t_plus_1": "0/577",
+          "action_t_minus_state_t_plus_1_max_abs": 0.00011494755744934082,
+          "state_min": [
+            -0.40130001306533813,
+            -0.3522999882698059,
+            0.921500027179718,
+            0.4659999907016754,
+            -0.532800018787384,
+            -0.0,
+            0.3142000138759613,
+            0.29330000281333923,
+            -0.0019000000320374966,
+            -0.3522999882698059,
+            0.921500027179718,
+            0.4503999948501587,
+            -0.5428000092506409,
+            -0.0,
+            0.27000001072883606,
+            0.22540000081062317
+          ],
+          "state_max": [
+            0.0005000000237487257,
+            -0.06920000165700912,
+            1.0757999420166016,
+            0.7462999820709229,
+            -0.0,
+            0.6334999799728394,
+            0.7123000025749207,
+            1.0,
+            0.3005000054836273,
+            -0.08630000054836273,
+            1.075700044631958,
+            0.7070000171661377,
+            -0.0,
+            0.656000018119812,
+            0.7447999715805054,
+            1.0
+          ],
+          "frames": {
+            "observation.images.cam_high": {
+              "steps": [
+                0,
+                289,
+                577
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                85.51,
+                86.56,
+                85.74
+              ]
+            },
+            "observation.images.cam_left_wrist": {
+              "steps": [
+                0,
+                289,
+                577
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                81.55,
+                83.78,
+                82.83
+              ]
+            },
+            "observation.images.cam_right_wrist": {
+              "steps": [
+                0,
+                289,
+                577
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                88.19,
+                75.93,
+                87.87
+              ]
+            }
+          },
+          "task_record": {
+            "scope": [
+              0,
+              578
+            ],
+            "available_at": null,
+            "tasks": [
+              "Arrange the numbers from left to right to form the largest possible number, and place them on the pad."
+            ],
+            "in_meta_tasks": true
+          },
+          "view_30_actions": {
+            "anchors": 549,
+            "first_anchor": 0,
+            "last_anchor": 548,
+            "shape": [
+              30,
+              16
+            ],
+            "last_window_equals_stream": true,
+            "mask_all_true": true
+          },
+          "state_quaternion_norm_range": [
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "id": "1",
+          "steps": 561,
+          "streams": [
+            "action",
+            "annotation.tasks",
+            "episode_index",
+            "frame_index",
+            "index",
+            "observation.images.cam_high",
+            "observation.images.cam_left_wrist",
+            "observation.images.cam_right_wrist",
+            "observation.state",
+            "task_index",
+            "timestamp"
+          ],
+          "state_dim": [
+            16
+          ],
+          "action_dim": [
+            16
+          ],
+          "values_equal_source_parquet": true,
+          "action_t_equals_state_t_plus_1": "0/560",
+          "action_t_minus_state_t_plus_1_max_abs": 0.00012217462062835693,
+          "state_min": [
+            -0.2994999885559082,
+            -0.3522999882698059,
+            0.921500027179718,
+            0.3894999921321869,
+            -0.5891000032424927,
+            -0.0,
+            0.48489999771118164,
+            0.21860000491142273,
+            -0.0017999999690800905,
+            -0.3522999882698059,
+            0.921500027179718,
+            0.3492000102996826,
+            -0.6093999743461609,
+            -0.0,
+            0.29919999837875366,
+            0.18549999594688416
+          ],
+          "state_max": [
+            0.002099999925121665,
+            -0.09099999815225601,
+            1.0652999877929688,
+            0.7468000054359436,
+            -0.0,
+            0.5133000016212463,
+            0.7071999907493591,
+            1.0,
+            0.3303000032901764,
+            -0.04470000043511391,
+            1.0717999935150146,
+            0.7088000178337097,
+            0.0,
+            0.6434000134468079,
+            0.7484999895095825,
+            1.0
+          ],
+          "frames": {
+            "observation.images.cam_high": {
+              "steps": [
+                0,
+                280,
+                560
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                85.38,
+                81.16,
+                85.56
+              ]
+            },
+            "observation.images.cam_left_wrist": {
+              "steps": [
+                0,
+                280,
+                560
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                81.36,
+                81.72,
+                81.19
+              ]
+            },
+            "observation.images.cam_right_wrist": {
+              "steps": [
+                0,
+                280,
+                560
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                87.01,
+                90.15,
+                87.83
+              ]
+            }
+          },
+          "task_record": {
+            "scope": [
+              0,
+              561
+            ],
+            "available_at": null,
+            "tasks": [
+              "Arrange the numbers from left to right to form the largest possible number, and place them on the pad."
+            ],
+            "in_meta_tasks": true
+          },
+          "view_30_actions": {
+            "anchors": 532,
+            "first_anchor": 0,
+            "last_anchor": 531,
+            "shape": [
+              30,
+              16
+            ],
+            "last_window_equals_stream": true,
+            "mask_all_true": true
+          },
+          "state_quaternion_norm_range": [
+            1.0,
+            1.0
+          ]
+        }
+      ]
+    }
+  ],
+  "joint_v3_vs_v21_values": {
+    "episode": "0",
+    "steps": [
+      578,
+      578
+    ],
+    "state_and_action_equal": true
+  },
+  "frame_alignment": {
+    "against_v21": {
+      "joint-v3 episode 0 cam_high": {
+        "offsets": {
+          "0": 19,
+          "1": 294,
+          "2": 4
+        },
+        "first_shifted_step": 36
+      },
+      "joint-v3 episode 0 cam_left_wrist": {
+        "offsets": {
+          "0": 30,
+          "1": 260,
+          "2": 4
+        },
+        "first_shifted_step": 33
+      },
+      "joint-v3 episode 0 cam_right_wrist": {
+        "offsets": {
+          "0": 288
+        },
+        "first_shifted_step": null
+      },
+      "joint-v3 episode 1 cam_high": {
+        "offsets": {
+          "0": 27,
+          "1": 279,
+          "2": 3
+        },
+        "first_shifted_step": 55
+      },
+      "joint-v3 episode 1 cam_left_wrist": {
+        "offsets": {
+          "0": 270
+        },
+        "first_shifted_step": null
+      },
+      "joint-v3 episode 1 cam_right_wrist": {
+        "offsets": {
+          "0": 296
+        },
+        "first_shifted_step": null
+      },
+      "ee-v3 episode 0 cam_high": {
+        "offsets": {
+          "0": 317
+        },
+        "first_shifted_step": null
+      },
+      "ee-v3 episode 0 cam_left_wrist": {
+        "offsets": {
+          "0": 294
+        },
+        "first_shifted_step": null
+      },
+      "ee-v3 episode 0 cam_right_wrist": {
+        "offsets": {
+          "0": 288
+        },
+        "first_shifted_step": null
+      },
+      "ee-v3 episode 1 cam_high": {
+        "offsets": {
+          "0": 309
+        },
+        "first_shifted_step": null
+      },
+      "ee-v3 episode 1 cam_left_wrist": {
+        "offsets": {
+          "0": 33,
+          "1": 237
+        },
+        "first_shifted_step": 48
+      },
+      "ee-v3 episode 1 cam_right_wrist": {
+        "offsets": {
+          "0": 296
+        },
+        "first_shifted_step": null
+      }
+    },
+    "against_native_hdf5_episode_0": {
+      "joint-v21 cam_high": {
+        "offsets": {
+          "0": 319
+        },
+        "first_shifted_step": null
+      },
+      "joint-v21 cam_left_wrist": {
+        "offsets": {
+          "0": 294
+        },
+        "first_shifted_step": null
+      },
+      "joint-v21 cam_right_wrist": {
+        "offsets": {
+          "0": 291
+        },
+        "first_shifted_step": null
+      },
+      "joint-v3 cam_high": {
+        "offsets": {
+          "0": 19,
+          "1": 300
+        },
+        "first_shifted_step": 34
+      },
+      "joint-v3 cam_left_wrist": {
+        "offsets": {
+          "0": 30,
+          "1": 264
+        },
+        "first_shifted_step": 33
+      },
+      "joint-v3 cam_right_wrist": {
+        "offsets": {
+          "0": 291
+        },
+        "first_shifted_step": null
+      },
+      "ee-v3 cam_high": {
+        "offsets": {
+          "0": 319
+        },
+        "first_shifted_step": null
+      },
+      "ee-v3 cam_left_wrist": {
+        "offsets": {
+          "0": 294
+        },
+        "first_shifted_step": null
+      },
+      "ee-v3 cam_right_wrist": {
+        "offsets": {
+          "0": 291
+        },
+        "first_shifted_step": null
+      }
+    },
+    "native_hdf5": {
+      "file": "data/RoboDojo/arrange_largest_number/arx_x5/data/episode_0000000.hdf5",
+      "steps": 578,
+      "attributes": {
+        "fix_obs_shift_rgb": "shift_drop_first_drop_last+rgb_jpeg"
+      },
+      "state_and_action_equal_v21_as_float32": true,
+      "action_t_equals_state_t_plus_1": "577/577",
+      "ee_v3": {
+        "state_equals_ee_poses_and_gripper_as_float32": true,
+        "action_equals_ee_poses_and_gripper_as_float32": true,
+        "action_t_minus_state_t_plus_1_max_abs": 0.00011494755744934082
+      }
+    }
+  }
+}

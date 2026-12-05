@@ -1,0 +1,2550 @@
+{
+  "robotwin/adjust_bottle/aloha-agilex_clean_50": {
+    "spec": {
+      "backend": "robotwin",
+      "path": "<DATA_ROOT>/robotwin2/repository/dataset/adjust_bottle/aloha-agilex_clean_50.zip",
+      "status": "experimental",
+      "episodes": 1,
+      "coverage": "unverified",
+      "selection": null,
+      "preset": {
+        "name": "robotwin/adjust_bottle/aloha-agilex_clean_50",
+        "backend": "robotwin",
+        "relative_path": "robotwin2/repository/dataset/adjust_bottle/aloha-agilex_clean_50.zip",
+        "source": "TianxingChen/RoboTwin2.0",
+        "revision": "c15cc97be71e35244b6605d2d84c187f8565cc4d",
+        "status": "experimental",
+        "note": "Explicit native task/config selection; source existence is checked on open or preparation."
+      },
+      "source_identity": "declared preset; local content verification not performed on open"
+    },
+    "episodes": 1,
+    "read_evidence": "sampled",
+    "selected_episodes": [
+      0
+    ],
+    "results": [
+      {
+        "episode_index": 0,
+        "episode_id": "aloha-agilex_clean_50/0",
+        "issues": [],
+        "streams": {
+          "endpose/left_endpose": {
+            "spec": {
+              "name": "endpose/left_endpose",
+              "kind": "source",
+              "dtype": "float64",
+              "shape": [
+                7
+              ],
+              "clock": "episode/frame",
+              "units": null,
+              "semantics": {
+                "source_layout": "RoboTwin2 native",
+                "encoding": "native",
+                "units": "unknown; no controller conversion"
+              },
+              "schema": "robotrajectory/stream@1"
+            },
+            "length": 140,
+            "status": "read_pass",
+            "samples": [
+              {
+                "index": 0,
+                "shape": [
+                  7
+                ],
+                "dtype": "float64",
+                "seconds": 0.0007894942536950111
+              },
+              {
+                "index": 70,
+                "shape": [
+                  7
+                ],
+                "dtype": "float64",
+                "seconds": 0.0004628971219062805
+              },
+              {
+                "index": 139,
+                "shape": [
+                  7
+                ],
+                "dtype": "float64",
+                "seconds": 0.00041031092405319214
+              }
+            ]
+          },
+          "endpose/left_gripper": {
+            "spec": {
+              "name": "endpose/left_gripper",
+              "kind": "source",
+              "dtype": "float64",
+              "shape": [],
+              "clock": "episode/frame",
+              "units": null,
+              "semantics": {
+                "source_layout": "RoboTwin2 native",
+                "encoding": "native",
+                "units": "unknown; no controller conversion"
+              },
+              "schema": "robotrajectory/stream@1"
+            },
+            "length": 140,
+            "status": "read_pass",
+            "samples": [
+              {
+                "index": 0,
+                "shape": [],
+                "dtype": "float64",
+                "seconds": 0.0004053814336657524
+              },
+              {
+                "index": 70,
+                "shape": [],
+                "dtype": "float64",
+                "seconds": 0.0003816615790128708
+              },
+              {
+                "index": 139,
+                "shape": [],
+                "dtype": "float64",
+                "seconds": 0.0003621913492679596
+              }
+            ]
+          },
+          "endpose/right_endpose": {
+            "spec": {
+              "name": "endpose/right_endpose",
+              "kind": "source",
+              "dtype": "float64",
+              "shape": [
+                7
+              ],
+              "clock": "episode/frame",
+              "units": null,
+              "semantics": {
+                "source_layout": "RoboTwin2 native",
+                "encoding": "native",
+                "units": "unknown; no controller conversion"
+              },
+              "schema": "robotrajectory/stream@1"
+            },
+            "length": 140,
+            "status": "read_pass",
+            "samples": [
+              {
+                "index": 0,
+                "shape": [
+                  7
+                ],
+                "dtype": "float64",
+                "seconds": 0.0004217177629470825
+              },
+              {
+                "index": 70,
+                "shape": [
+                  7
+                ],
+                "dtype": "float64",
+                "seconds": 0.0003975536674261093
+              },
+              {
+                "index": 139,
+                "shape": [
+                  7
+                ],
+                "dtype": "float64",
+                "seconds": 0.000364166684448719
+              }
+            ]
+          },
+          "endpose/right_gripper": {
+            "spec": {
+              "name": "endpose/right_gripper",
+              "kind": "source",
+              "dtype": "float64",
+              "shape": [],
+              "clock": "episode/frame",
+              "units": null,
+              "semantics": {
+                "source_layout": "RoboTwin2 native",
+                "encoding": "native",
+                "units": "unknown; no controller conversion"
+              },
+              "schema": "robotrajectory/stream@1"
+            },
+            "length": 140,
+            "status": "read_pass",
+            "samples": [
+              {
+                "index": 0,
+                "shape": [],
+                "dtype": "float64",
+                "seconds": 0.0003662062808871269
+              },
+              {
+                "index": 70,
+                "shape": [],
+                "dtype": "float64",
+                "seconds": 0.00034683849662542343
+              },
+              {
+                "index": 139,
+                "shape": [],
+                "dtype": "float64",
+                "seconds": 0.00041266437619924545
+              }
+            ]
+          },
+          "joint_action/left_arm": {
+            "spec": {
+              "name": "joint_action/left_arm",
+              "kind": "action",
+              "dtype": "float64",
+              "shape": [
+                6
+              ],
+              "clock": "episode/frame",
+              "units": null,
+              "semantics": {
+                "source_layout": "RoboTwin2 native",
+                "encoding": "native",
+                "units": "unknown; no controller conversion"
+              },
+              "schema": "robotrajectory/stream@1"
+            },
+            "length": 140,
+            "status": "read_pass",
+            "samples": [
+              {
+                "index": 0,
+                "shape": [
+                  6
+                ],
+                "dtype": "float64",
+                "seconds": 0.00042027421295642853
+              },
+              {
+                "index": 70,
+                "shape": [
+                  6
+                ],
+                "dtype": "float64",
+                "seconds": 0.0003667762503027916
+              },
+              {
+                "index": 139,
+                "shape": [
+                  6
+                ],
+                "dtype": "float64",
+                "seconds": 0.0003631496801972389
+              }
+            ]
+          },
+          "joint_action/left_gripper": {
+            "spec": {
+              "name": "joint_action/left_gripper",
+              "kind": "action",
+              "dtype": "float64",
+              "shape": [],
+              "clock": "episode/frame",
+              "units": null,
+              "semantics": {
+                "source_layout": "RoboTwin2 native",
+                "encoding": "native",
+                "units": "unknown; no controller conversion"
+              },
+              "schema": "robotrajectory/stream@1"
+            },
+            "length": 140,
+            "status": "read_pass",
+            "samples": [
+              {
+                "index": 0,
+                "shape": [],
+                "dtype": "float64",
+                "seconds": 0.0003520473837852478
+              },
+              {
+                "index": 70,
+                "shape": [],
+                "dtype": "float64",
+                "seconds": 0.0003718007355928421
+              },
+              {
+                "index": 139,
+                "shape": [],
+                "dtype": "float64",
+                "seconds": 0.0003708275035023689
+              }
+            ]
+          },
+          "joint_action/right_arm": {
+            "spec": {
+              "name": "joint_action/right_arm",
+              "kind": "action",
+              "dtype": "float64",
+              "shape": [
+                6
+              ],
+              "clock": "episode/frame",
+              "units": null,
+              "semantics": {
+                "source_layout": "RoboTwin2 native",
+                "encoding": "native",
+                "units": "unknown; no controller conversion"
+              },
+              "schema": "robotrajectory/stream@1"
+            },
+            "length": 140,
+            "status": "read_pass",
+            "samples": [
+              {
+                "index": 0,
+                "shape": [
+                  6
+                ],
+                "dtype": "float64",
+                "seconds": 0.00036935973912477493
+              },
+              {
+                "index": 70,
+                "shape": [
+                  6
+                ],
+                "dtype": "float64",
+                "seconds": 0.00035138148814439774
+              },
+              {
+                "index": 139,
+                "shape": [
+                  6
+                ],
+                "dtype": "float64",
+                "seconds": 0.0003421613946557045
+              }
+            ]
+          },
+          "joint_action/right_gripper": {
+            "spec": {
+              "name": "joint_action/right_gripper",
+              "kind": "action",
+              "dtype": "float64",
+              "shape": [],
+              "clock": "episode/frame",
+              "units": null,
+              "semantics": {
+                "source_layout": "RoboTwin2 native",
+                "encoding": "native",
+                "units": "unknown; no controller conversion"
+              },
+              "schema": "robotrajectory/stream@1"
+            },
+            "length": 140,
+            "status": "read_pass",
+            "samples": [
+              {
+                "index": 0,
+                "shape": [],
+                "dtype": "float64",
+                "seconds": 0.00043261051177978516
+              },
+              {
+                "index": 70,
+                "shape": [],
+                "dtype": "float64",
+                "seconds": 0.00039015617221593857
+              },
+              {
+                "index": 139,
+                "shape": [],
+                "dtype": "float64",
+                "seconds": 0.00036116596311330795
+              }
+            ]
+          },
+          "joint_action/vector": {
+            "spec": {
+              "name": "joint_action/vector",
+              "kind": "action",
+              "dtype": "float64",
+              "shape": [
+                14
+              ],
+              "clock": "episode/frame",
+              "units": null,
+              "semantics": {
+                "source_layout": "RoboTwin2 native",
+                "encoding": "native",
+                "units": "unknown; no controller conversion"
+              },
+              "schema": "robotrajectory/stream@1"
+            },
+            "length": 140,
+            "status": "read_pass",
+            "samples": [
+              {
+                "index": 0,
+                "shape": [
+                  14
+                ],
+                "dtype": "float64",
+                "seconds": 0.00037085358053445816
+              },
+              {
+                "index": 70,
+                "shape": [
+                  14
+                ],
+                "dtype": "float64",
+                "seconds": 0.0003482801839709282
+              },
+              {
+                "index": 139,
+                "shape": [
+                  14
+                ],
+                "dtype": "float64",
+                "seconds": 0.000331253744661808
+              }
+            ]
+          },
+          "observation/front_camera/cam2world_gl": {
+            "spec": {
+              "name": "observation/front_camera/cam2world_gl",
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                4,
+                4
+              ],
+              "clock": "episode/frame",
+              "units": null,
+              "semantics": {
+                "source_layout": "RoboTwin2 native",
+                "encoding": "native",
+                "units": "unknown; no controller conversion"
+              },
+              "schema": "robotrajectory/stream@1"
+            },
+            "length": 140,
+            "status": "read_pass",
+            "samples": [
+              {
+                "index": 0,
+                "shape": [
+                  4,
+                  4
+                ],
+                "dtype": "float32",
+                "seconds": 0.0003789253532886505
+              },
+              {
+                "index": 70,
+                "shape": [
+                  4,
+                  4
+                ],
+                "dtype": "float32",
+                "seconds": 0.0003550862893462181
+              },
+              {
+                "index": 139,
+                "shape": [
+                  4,
+                  4
+                ],
+                "dtype": "float32",
+                "seconds": 0.00034629926085472107
+              }
+            ]
+          },
+          "observation/front_camera/extrinsic_cv": {
+            "spec": {
+              "name": "observation/front_camera/extrinsic_cv",
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                3,
+                4
+              ],
+              "clock": "episode/frame",
+              "units": null,
+              "semantics": {
+                "source_layout": "RoboTwin2 native",
+                "encoding": "native",
+                "units": "unknown; no controller conversion"
+              },
+              "schema": "robotrajectory/stream@1"
+            },
+            "length": 140,
+            "status": "read_pass",
+            "samples": [
+              {
+                "index": 0,
+                "shape": [
+                  3,
+                  4
+                ],
+                "dtype": "float32",
+                "seconds": 0.00035020243376493454
+              },
+              {
+                "index": 70,
+                "shape": [
+                  3,
+                  4
+                ],
+                "dtype": "float32",
+                "seconds": 0.0003430228680372238
+              },
+              {
+                "index": 139,
+                "shape": [
+                  3,
+                  4
+                ],
+                "dtype": "float32",
+                "seconds": 0.0003820713609457016
+              }
+            ]
+          },
+          "observation/front_camera/intrinsic_cv": {
+            "spec": {
+              "name": "observation/front_camera/intrinsic_cv",
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                3,
+                3
+              ],
+              "clock": "episode/frame",
+              "units": null,
+              "semantics": {
+                "source_layout": "RoboTwin2 native",
+                "encoding": "native",
+                "units": "unknown; no controller conversion"
+              },
+              "schema": "robotrajectory/stream@1"
+            },
+            "length": 140,
+            "status": "read_pass",
+            "samples": [
+              {
+                "index": 0,
+                "shape": [
+                  3,
+                  3
+                ],
+                "dtype": "float32",
+                "seconds": 0.00038750655949115753
+              },
+              {
+                "index": 70,
+                "shape": [
+                  3,
+                  3
+                ],
+                "dtype": "float32",
+                "seconds": 0.0003468776121735573
+              },
+              {
+                "index": 139,
+                "shape": [
+                  3,
+                  3
+                ],
+                "dtype": "float32",
+                "seconds": 0.0003423849120736122
+              }
+            ]
+          },
+          "observation/front_camera/rgb": {
+            "spec": {
+              "name": "observation/front_camera/rgb",
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [],
+              "clock": "episode/frame",
+              "units": null,
+              "semantics": {
+                "source_layout": "RoboTwin2 native",
+                "encoding": "source JPEG to HWC RGB",
+                "units": "unknown; no controller conversion"
+              },
+              "schema": "robotrajectory/stream@1"
+            },
+            "length": 140,
+            "status": "read_pass",
+            "samples": [
+              {
+                "index": 0,
+                "shape": [
+                  240,
+                  320,
+                  3
+                ],
+                "dtype": "uint8",
+                "seconds": 0.05091413203626871
+              },
+              {
+                "index": 70,
+                "shape": [
+                  240,
+                  320,
+                  3
+                ],
+                "dtype": "uint8",
+                "seconds": 0.0017908001318573952
+              },
+              {
+                "index": 139,
+                "shape": [
+                  240,
+                  320,
+                  3
+                ],
+                "dtype": "uint8",
+                "seconds": 0.0014577312394976616
+              }
+            ]
+          },
+          "observation/head_camera/cam2world_gl": {
+            "spec": {
+              "name": "observation/head_camera/cam2world_gl",
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                4,
+                4
+              ],
+              "clock": "episode/frame",
+              "units": null,
+              "semantics": {
+                "source_layout": "RoboTwin2 native",
+                "encoding": "native",
+                "units": "unknown; no controller conversion"
+              },
+              "schema": "robotrajectory/stream@1"
+            },
+            "length": 140,
+            "status": "read_pass",
+            "samples": [
+              {
+                "index": 0,
+                "shape": [
+                  4,
+                  4
+                ],
+                "dtype": "float32",
+                "seconds": 0.0006118053570389748
+              },
+              {
+                "index": 70,
+                "shape": [
+                  4,
+                  4
+                ],
+                "dtype": "float32",
+                "seconds": 0.00047055818140506744
+              },
+              {
+                "index": 139,
+                "shape": [
+                  4,
+                  4
+                ],
+                "dtype": "float32",
+                "seconds": 0.00045352615416049957
+              }
+            ]
+          },
+          "observation/head_camera/extrinsic_cv": {
+            "spec": {
+              "name": "observation/head_camera/extrinsic_cv",
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                3,
+                4
+              ],
+              "clock": "episode/frame",
+              "units": null,
+              "semantics": {
+                "source_layout": "RoboTwin2 native",
+                "encoding": "native",
+                "units": "unknown; no controller conversion"
+              },
+              "schema": "robotrajectory/stream@1"
+            },
+            "length": 140,
+            "status": "read_pass",
+            "samples": [
+              {
+                "index": 0,
+                "shape": [
+                  3,
+                  4
+                ],
+                "dtype": "float32",
+                "seconds": 0.00042556319385766983
+              },
+              {
+                "index": 70,
+                "shape": [
+                  3,
+                  4
+                ],
+                "dtype": "float32",
+                "seconds": 0.00038458965718746185
+              },
+              {
+                "index": 139,
+                "shape": [
+                  3,
+                  4
+                ],
+                "dtype": "float32",
+                "seconds": 0.0003590676933526993
+              }
+            ]
+          },
+          "observation/head_camera/intrinsic_cv": {
+            "spec": {
+              "name": "observation/head_camera/intrinsic_cv",
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                3,
+                3
+              ],
+              "clock": "episode/frame",
+              "units": null,
+              "semantics": {
+                "source_layout": "RoboTwin2 native",
+                "encoding": "native",
+                "units": "unknown; no controller conversion"
+              },
+              "schema": "robotrajectory/stream@1"
+            },
+            "length": 140,
+            "status": "read_pass",
+            "samples": [
+              {
+                "index": 0,
+                "shape": [
+                  3,
+                  3
+                ],
+                "dtype": "float32",
+                "seconds": 0.000541340559720993
+              },
+              {
+                "index": 70,
+                "shape": [
+                  3,
+                  3
+                ],
+                "dtype": "float32",
+                "seconds": 0.0004724198952317238
+              },
+              {
+                "index": 139,
+                "shape": [
+                  3,
+                  3
+                ],
+                "dtype": "float32",
+                "seconds": 0.00039931200444698334
+              }
+            ]
+          },
+          "observation/head_camera/rgb": {
+            "spec": {
+              "name": "observation/head_camera/rgb",
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [],
+              "clock": "episode/frame",
+              "units": null,
+              "semantics": {
+                "source_layout": "RoboTwin2 native",
+                "encoding": "source JPEG to HWC RGB",
+                "units": "unknown; no controller conversion"
+              },
+              "schema": "robotrajectory/stream@1"
+            },
+            "length": 140,
+            "status": "read_pass",
+            "samples": [
+              {
+                "index": 0,
+                "shape": [
+                  240,
+                  320,
+                  3
+                ],
+                "dtype": "uint8",
+                "seconds": 0.0011735567823052406
+              },
+              {
+                "index": 70,
+                "shape": [
+                  240,
+                  320,
+                  3
+                ],
+                "dtype": "uint8",
+                "seconds": 0.0015649432316422462
+              },
+              {
+                "index": 139,
+                "shape": [
+                  240,
+                  320,
+                  3
+                ],
+                "dtype": "uint8",
+                "seconds": 0.001485537737607956
+              }
+            ]
+          },
+          "observation/left_camera/cam2world_gl": {
+            "spec": {
+              "name": "observation/left_camera/cam2world_gl",
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                4,
+                4
+              ],
+              "clock": "episode/frame",
+              "units": null,
+              "semantics": {
+                "source_layout": "RoboTwin2 native",
+                "encoding": "native",
+                "units": "unknown; no controller conversion"
+              },
+              "schema": "robotrajectory/stream@1"
+            },
+            "length": 140,
+            "status": "read_pass",
+            "samples": [
+              {
+                "index": 0,
+                "shape": [
+                  4,
+                  4
+                ],
+                "dtype": "float32",
+                "seconds": 0.0005698222666978836
+              },
+              {
+                "index": 70,
+                "shape": [
+                  4,
+                  4
+                ],
+                "dtype": "float32",
+                "seconds": 0.0004432573914527893
+              },
+              {
+                "index": 139,
+                "shape": [
+                  4,
+                  4
+                ],
+                "dtype": "float32",
+                "seconds": 0.0004062941297888756
+              }
+            ]
+          },
+          "observation/left_camera/extrinsic_cv": {
+            "spec": {
+              "name": "observation/left_camera/extrinsic_cv",
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                3,
+                4
+              ],
+              "clock": "episode/frame",
+              "units": null,
+              "semantics": {
+                "source_layout": "RoboTwin2 native",
+                "encoding": "native",
+                "units": "unknown; no controller conversion"
+              },
+              "schema": "robotrajectory/stream@1"
+            },
+            "length": 140,
+            "status": "read_pass",
+            "samples": [
+              {
+                "index": 0,
+                "shape": [
+                  3,
+                  4
+                ],
+                "dtype": "float32",
+                "seconds": 0.0004067057743668556
+              },
+              {
+                "index": 70,
+                "shape": [
+                  3,
+                  4
+                ],
+                "dtype": "float32",
+                "seconds": 0.0003642560914158821
+              },
+              {
+                "index": 139,
+                "shape": [
+                  3,
+                  4
+                ],
+                "dtype": "float32",
+                "seconds": 0.00034771207720041275
+              }
+            ]
+          },
+          "observation/left_camera/intrinsic_cv": {
+            "spec": {
+              "name": "observation/left_camera/intrinsic_cv",
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                3,
+                3
+              ],
+              "clock": "episode/frame",
+              "units": null,
+              "semantics": {
+                "source_layout": "RoboTwin2 native",
+                "encoding": "native",
+                "units": "unknown; no controller conversion"
+              },
+              "schema": "robotrajectory/stream@1"
+            },
+            "length": 140,
+            "status": "read_pass",
+            "samples": [
+              {
+                "index": 0,
+                "shape": [
+                  3,
+                  3
+                ],
+                "dtype": "float32",
+                "seconds": 0.00036531873047351837
+              },
+              {
+                "index": 70,
+                "shape": [
+                  3,
+                  3
+                ],
+                "dtype": "float32",
+                "seconds": 0.00039570778608322144
+              },
+              {
+                "index": 139,
+                "shape": [
+                  3,
+                  3
+                ],
+                "dtype": "float32",
+                "seconds": 0.0003631599247455597
+              }
+            ]
+          },
+          "observation/left_camera/rgb": {
+            "spec": {
+              "name": "observation/left_camera/rgb",
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [],
+              "clock": "episode/frame",
+              "units": null,
+              "semantics": {
+                "source_layout": "RoboTwin2 native",
+                "encoding": "source JPEG to HWC RGB",
+                "units": "unknown; no controller conversion"
+              },
+              "schema": "robotrajectory/stream@1"
+            },
+            "length": 140,
+            "status": "read_pass",
+            "samples": [
+              {
+                "index": 0,
+                "shape": [
+                  240,
+                  320,
+                  3
+                ],
+                "dtype": "uint8",
+                "seconds": 0.0012080464512109756
+              },
+              {
+                "index": 70,
+                "shape": [
+                  240,
+                  320,
+                  3
+                ],
+                "dtype": "uint8",
+                "seconds": 0.0014738459140062332
+              },
+              {
+                "index": 139,
+                "shape": [
+                  240,
+                  320,
+                  3
+                ],
+                "dtype": "uint8",
+                "seconds": 0.001279766671359539
+              }
+            ]
+          },
+          "observation/right_camera/cam2world_gl": {
+            "spec": {
+              "name": "observation/right_camera/cam2world_gl",
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                4,
+                4
+              ],
+              "clock": "episode/frame",
+              "units": null,
+              "semantics": {
+                "source_layout": "RoboTwin2 native",
+                "encoding": "native",
+                "units": "unknown; no controller conversion"
+              },
+              "schema": "robotrajectory/stream@1"
+            },
+            "length": 140,
+            "status": "read_pass",
+            "samples": [
+              {
+                "index": 0,
+                "shape": [
+                  4,
+                  4
+                ],
+                "dtype": "float32",
+                "seconds": 0.0005341637879610062
+              },
+              {
+                "index": 70,
+                "shape": [
+                  4,
+                  4
+                ],
+                "dtype": "float32",
+                "seconds": 0.00044303853064775467
+              },
+              {
+                "index": 139,
+                "shape": [
+                  4,
+                  4
+                ],
+                "dtype": "float32",
+                "seconds": 0.0004033902660012245
+              }
+            ]
+          },
+          "observation/right_camera/extrinsic_cv": {
+            "spec": {
+              "name": "observation/right_camera/extrinsic_cv",
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                3,
+                4
+              ],
+              "clock": "episode/frame",
+              "units": null,
+              "semantics": {
+                "source_layout": "RoboTwin2 native",
+                "encoding": "native",
+                "units": "unknown; no controller conversion"
+              },
+              "schema": "robotrajectory/stream@1"
+            },
+            "length": 140,
+            "status": "read_pass",
+            "samples": [
+              {
+                "index": 0,
+                "shape": [
+                  3,
+                  4
+                ],
+                "dtype": "float32",
+                "seconds": 0.0004071006551384926
+              },
+              {
+                "index": 70,
+                "shape": [
+                  3,
+                  4
+                ],
+                "dtype": "float32",
+                "seconds": 0.0003744717687368393
+              },
+              {
+                "index": 139,
+                "shape": [
+                  3,
+                  4
+                ],
+                "dtype": "float32",
+                "seconds": 0.00036303699016571045
+              }
+            ]
+          },
+          "observation/right_camera/intrinsic_cv": {
+            "spec": {
+              "name": "observation/right_camera/intrinsic_cv",
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                3,
+                3
+              ],
+              "clock": "episode/frame",
+              "units": null,
+              "semantics": {
+                "source_layout": "RoboTwin2 native",
+                "encoding": "native",
+                "units": "unknown; no controller conversion"
+              },
+              "schema": "robotrajectory/stream@1"
+            },
+            "length": 140,
+            "status": "read_pass",
+            "samples": [
+              {
+                "index": 0,
+                "shape": [
+                  3,
+                  3
+                ],
+                "dtype": "float32",
+                "seconds": 0.0003717159852385521
+              },
+              {
+                "index": 70,
+                "shape": [
+                  3,
+                  3
+                ],
+                "dtype": "float32",
+                "seconds": 0.0005005821585655212
+              },
+              {
+                "index": 139,
+                "shape": [
+                  3,
+                  3
+                ],
+                "dtype": "float32",
+                "seconds": 0.00041464250534772873
+              }
+            ]
+          },
+          "observation/right_camera/rgb": {
+            "spec": {
+              "name": "observation/right_camera/rgb",
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [],
+              "clock": "episode/frame",
+              "units": null,
+              "semantics": {
+                "source_layout": "RoboTwin2 native",
+                "encoding": "source JPEG to HWC RGB",
+                "units": "unknown; no controller conversion"
+              },
+              "schema": "robotrajectory/stream@1"
+            },
+            "length": 140,
+            "status": "read_pass",
+            "samples": [
+              {
+                "index": 0,
+                "shape": [
+                  240,
+                  320,
+                  3
+                ],
+                "dtype": "uint8",
+                "seconds": 0.0012355782091617584
+              },
+              {
+                "index": 70,
+                "shape": [
+                  240,
+                  320,
+                  3
+                ],
+                "dtype": "uint8",
+                "seconds": 0.0013082055374979973
+              },
+              {
+                "index": 139,
+                "shape": [
+                  240,
+                  320,
+                  3
+                ],
+                "dtype": "uint8",
+                "seconds": 0.0012508835643529892
+              }
+            ]
+          },
+          "pointcloud": {
+            "spec": {
+              "name": "pointcloud",
+              "kind": "source",
+              "dtype": "float64",
+              "shape": [
+                0
+              ],
+              "clock": "episode/frame",
+              "units": null,
+              "semantics": {
+                "source_layout": "RoboTwin2 native",
+                "encoding": "native",
+                "units": "unknown; no controller conversion"
+              },
+              "schema": "robotrajectory/stream@1"
+            },
+            "length": 140,
+            "status": "read_pass",
+            "samples": [
+              {
+                "index": 0,
+                "shape": [
+                  0
+                ],
+                "dtype": "float64",
+                "seconds": 0.0005042171105742455
+              },
+              {
+                "index": 70,
+                "shape": [
+                  0
+                ],
+                "dtype": "float64",
+                "seconds": 0.00039689522236585617
+              },
+              {
+                "index": 139,
+                "shape": [
+                  0
+                ],
+                "dtype": "float64",
+                "seconds": 0.0003474494442343712
+              }
+            ]
+          }
+        },
+        "seconds": 0.1841861829161644
+      }
+    ],
+    "metrics": {
+      "sample_count": 78,
+      "sample_read_p95_ms": 1.4755996875464914,
+      "samples_per_s": 839.7959225169669,
+      "peak_rss_bytes": 67555328,
+      "cache_state": "uncontrolled; not a cold-storage benchmark",
+      "host": "<HOST>"
+    },
+    "support_status": "experimental",
+    "certification": "not established by sampled getitem checks",
+    "selection_read_equality": true
+  },
+  "robotwin/dump_bin_bigbin/aloha-agilex_clean_50": {
+    "spec": {
+      "backend": "robotwin",
+      "path": "<DATA_ROOT>/robotwin2/repository/dataset/dump_bin_bigbin/aloha-agilex_clean_50.zip",
+      "status": "experimental",
+      "episodes": 1,
+      "coverage": "unverified",
+      "selection": null,
+      "preset": {
+        "name": "robotwin/dump_bin_bigbin/aloha-agilex_clean_50",
+        "backend": "robotwin",
+        "relative_path": "robotwin2/repository/dataset/dump_bin_bigbin/aloha-agilex_clean_50.zip",
+        "source": "TianxingChen/RoboTwin2.0",
+        "revision": "c15cc97be71e35244b6605d2d84c187f8565cc4d",
+        "status": "experimental",
+        "note": "Explicit native task/config selection; source existence is checked on open or preparation."
+      },
+      "source_identity": "declared preset; local content verification not performed on open"
+    },
+    "episodes": 1,
+    "read_evidence": "sampled",
+    "selected_episodes": [
+      0
+    ],
+    "results": [
+      {
+        "episode_index": 0,
+        "episode_id": "aloha-agilex_clean_50/0",
+        "issues": [],
+        "streams": {
+          "endpose/left_endpose": {
+            "spec": {
+              "name": "endpose/left_endpose",
+              "kind": "source",
+              "dtype": "float64",
+              "shape": [
+                7
+              ],
+              "clock": "episode/frame",
+              "units": null,
+              "semantics": {
+                "source_layout": "RoboTwin2 native",
+                "encoding": "native",
+                "units": "unknown; no controller conversion"
+              },
+              "schema": "robotrajectory/stream@1"
+            },
+            "length": 171,
+            "status": "read_pass",
+            "samples": [
+              {
+                "index": 0,
+                "shape": [
+                  7
+                ],
+                "dtype": "float64",
+                "seconds": 0.0007074037566781044
+              },
+              {
+                "index": 85,
+                "shape": [
+                  7
+                ],
+                "dtype": "float64",
+                "seconds": 0.00044819246977567673
+              },
+              {
+                "index": 170,
+                "shape": [
+                  7
+                ],
+                "dtype": "float64",
+                "seconds": 0.000422406941652298
+              }
+            ]
+          },
+          "endpose/left_gripper": {
+            "spec": {
+              "name": "endpose/left_gripper",
+              "kind": "source",
+              "dtype": "float64",
+              "shape": [],
+              "clock": "episode/frame",
+              "units": null,
+              "semantics": {
+                "source_layout": "RoboTwin2 native",
+                "encoding": "native",
+                "units": "unknown; no controller conversion"
+              },
+              "schema": "robotrajectory/stream@1"
+            },
+            "length": 171,
+            "status": "read_pass",
+            "samples": [
+              {
+                "index": 0,
+                "shape": [],
+                "dtype": "float64",
+                "seconds": 0.0003925766795873642
+              },
+              {
+                "index": 85,
+                "shape": [],
+                "dtype": "float64",
+                "seconds": 0.0003730636090040207
+              },
+              {
+                "index": 170,
+                "shape": [],
+                "dtype": "float64",
+                "seconds": 0.00037019047886133194
+              }
+            ]
+          },
+          "endpose/right_endpose": {
+            "spec": {
+              "name": "endpose/right_endpose",
+              "kind": "source",
+              "dtype": "float64",
+              "shape": [
+                7
+              ],
+              "clock": "episode/frame",
+              "units": null,
+              "semantics": {
+                "source_layout": "RoboTwin2 native",
+                "encoding": "native",
+                "units": "unknown; no controller conversion"
+              },
+              "schema": "robotrajectory/stream@1"
+            },
+            "length": 171,
+            "status": "read_pass",
+            "samples": [
+              {
+                "index": 0,
+                "shape": [
+                  7
+                ],
+                "dtype": "float64",
+                "seconds": 0.00037708692252635956
+              },
+              {
+                "index": 85,
+                "shape": [
+                  7
+                ],
+                "dtype": "float64",
+                "seconds": 0.0003516264259815216
+              },
+              {
+                "index": 170,
+                "shape": [
+                  7
+                ],
+                "dtype": "float64",
+                "seconds": 0.0003379741683602333
+              }
+            ]
+          },
+          "endpose/right_gripper": {
+            "spec": {
+              "name": "endpose/right_gripper",
+              "kind": "source",
+              "dtype": "float64",
+              "shape": [],
+              "clock": "episode/frame",
+              "units": null,
+              "semantics": {
+                "source_layout": "RoboTwin2 native",
+                "encoding": "native",
+                "units": "unknown; no controller conversion"
+              },
+              "schema": "robotrajectory/stream@1"
+            },
+            "length": 171,
+            "status": "read_pass",
+            "samples": [
+              {
+                "index": 0,
+                "shape": [],
+                "dtype": "float64",
+                "seconds": 0.00037061143666505814
+              },
+              {
+                "index": 85,
+                "shape": [],
+                "dtype": "float64",
+                "seconds": 0.00035359151661396027
+              },
+              {
+                "index": 170,
+                "shape": [],
+                "dtype": "float64",
+                "seconds": 0.00036359578371047974
+              }
+            ]
+          },
+          "joint_action/left_arm": {
+            "spec": {
+              "name": "joint_action/left_arm",
+              "kind": "action",
+              "dtype": "float64",
+              "shape": [
+                6
+              ],
+              "clock": "episode/frame",
+              "units": null,
+              "semantics": {
+                "source_layout": "RoboTwin2 native",
+                "encoding": "native",
+                "units": "unknown; no controller conversion"
+              },
+              "schema": "robotrajectory/stream@1"
+            },
+            "length": 171,
+            "status": "read_pass",
+            "samples": [
+              {
+                "index": 0,
+                "shape": [
+                  6
+                ],
+                "dtype": "float64",
+                "seconds": 0.0004008067771792412
+              },
+              {
+                "index": 85,
+                "shape": [
+                  6
+                ],
+                "dtype": "float64",
+                "seconds": 0.00035835523158311844
+              },
+              {
+                "index": 170,
+                "shape": [
+                  6
+                ],
+                "dtype": "float64",
+                "seconds": 0.00034487247467041016
+              }
+            ]
+          },
+          "joint_action/left_gripper": {
+            "spec": {
+              "name": "joint_action/left_gripper",
+              "kind": "action",
+              "dtype": "float64",
+              "shape": [],
+              "clock": "episode/frame",
+              "units": null,
+              "semantics": {
+                "source_layout": "RoboTwin2 native",
+                "encoding": "native",
+                "units": "unknown; no controller conversion"
+              },
+              "schema": "robotrajectory/stream@1"
+            },
+            "length": 171,
+            "status": "read_pass",
+            "samples": [
+              {
+                "index": 0,
+                "shape": [],
+                "dtype": "float64",
+                "seconds": 0.0003787549212574959
+              },
+              {
+                "index": 85,
+                "shape": [],
+                "dtype": "float64",
+                "seconds": 0.00035876594483852386
+              },
+              {
+                "index": 170,
+                "shape": [],
+                "dtype": "float64",
+                "seconds": 0.0003461204469203949
+              }
+            ]
+          },
+          "joint_action/right_arm": {
+            "spec": {
+              "name": "joint_action/right_arm",
+              "kind": "action",
+              "dtype": "float64",
+              "shape": [
+                6
+              ],
+              "clock": "episode/frame",
+              "units": null,
+              "semantics": {
+                "source_layout": "RoboTwin2 native",
+                "encoding": "native",
+                "units": "unknown; no controller conversion"
+              },
+              "schema": "robotrajectory/stream@1"
+            },
+            "length": 171,
+            "status": "read_pass",
+            "samples": [
+              {
+                "index": 0,
+                "shape": [
+                  6
+                ],
+                "dtype": "float64",
+                "seconds": 0.000364585779607296
+              },
+              {
+                "index": 85,
+                "shape": [
+                  6
+                ],
+                "dtype": "float64",
+                "seconds": 0.000357678160071373
+              },
+              {
+                "index": 170,
+                "shape": [
+                  6
+                ],
+                "dtype": "float64",
+                "seconds": 0.00034385453909635544
+              }
+            ]
+          },
+          "joint_action/right_gripper": {
+            "spec": {
+              "name": "joint_action/right_gripper",
+              "kind": "action",
+              "dtype": "float64",
+              "shape": [],
+              "clock": "episode/frame",
+              "units": null,
+              "semantics": {
+                "source_layout": "RoboTwin2 native",
+                "encoding": "native",
+                "units": "unknown; no controller conversion"
+              },
+              "schema": "robotrajectory/stream@1"
+            },
+            "length": 171,
+            "status": "read_pass",
+            "samples": [
+              {
+                "index": 0,
+                "shape": [],
+                "dtype": "float64",
+                "seconds": 0.0003743348643183708
+              },
+              {
+                "index": 85,
+                "shape": [],
+                "dtype": "float64",
+                "seconds": 0.0004272172227501869
+              },
+              {
+                "index": 170,
+                "shape": [],
+                "dtype": "float64",
+                "seconds": 0.00036313850432634354
+              }
+            ]
+          },
+          "joint_action/vector": {
+            "spec": {
+              "name": "joint_action/vector",
+              "kind": "action",
+              "dtype": "float64",
+              "shape": [
+                14
+              ],
+              "clock": "episode/frame",
+              "units": null,
+              "semantics": {
+                "source_layout": "RoboTwin2 native",
+                "encoding": "native",
+                "units": "unknown; no controller conversion"
+              },
+              "schema": "robotrajectory/stream@1"
+            },
+            "length": 171,
+            "status": "read_pass",
+            "samples": [
+              {
+                "index": 0,
+                "shape": [
+                  14
+                ],
+                "dtype": "float64",
+                "seconds": 0.00036199018359184265
+              },
+              {
+                "index": 85,
+                "shape": [
+                  14
+                ],
+                "dtype": "float64",
+                "seconds": 0.0003436300903558731
+              },
+              {
+                "index": 170,
+                "shape": [
+                  14
+                ],
+                "dtype": "float64",
+                "seconds": 0.0003460794687271118
+              }
+            ]
+          },
+          "observation/front_camera/cam2world_gl": {
+            "spec": {
+              "name": "observation/front_camera/cam2world_gl",
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                4,
+                4
+              ],
+              "clock": "episode/frame",
+              "units": null,
+              "semantics": {
+                "source_layout": "RoboTwin2 native",
+                "encoding": "native",
+                "units": "unknown; no controller conversion"
+              },
+              "schema": "robotrajectory/stream@1"
+            },
+            "length": 171,
+            "status": "read_pass",
+            "samples": [
+              {
+                "index": 0,
+                "shape": [
+                  4,
+                  4
+                ],
+                "dtype": "float32",
+                "seconds": 0.0003900304436683655
+              },
+              {
+                "index": 85,
+                "shape": [
+                  4,
+                  4
+                ],
+                "dtype": "float32",
+                "seconds": 0.00036512408405542374
+              },
+              {
+                "index": 170,
+                "shape": [
+                  4,
+                  4
+                ],
+                "dtype": "float32",
+                "seconds": 0.0003502918407320976
+              }
+            ]
+          },
+          "observation/front_camera/extrinsic_cv": {
+            "spec": {
+              "name": "observation/front_camera/extrinsic_cv",
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                3,
+                4
+              ],
+              "clock": "episode/frame",
+              "units": null,
+              "semantics": {
+                "source_layout": "RoboTwin2 native",
+                "encoding": "native",
+                "units": "unknown; no controller conversion"
+              },
+              "schema": "robotrajectory/stream@1"
+            },
+            "length": 171,
+            "status": "read_pass",
+            "samples": [
+              {
+                "index": 0,
+                "shape": [
+                  3,
+                  4
+                ],
+                "dtype": "float32",
+                "seconds": 0.0003569936379790306
+              },
+              {
+                "index": 85,
+                "shape": [
+                  3,
+                  4
+                ],
+                "dtype": "float32",
+                "seconds": 0.0003477521240711212
+              },
+              {
+                "index": 170,
+                "shape": [
+                  3,
+                  4
+                ],
+                "dtype": "float32",
+                "seconds": 0.0003530168905854225
+              }
+            ]
+          },
+          "observation/front_camera/intrinsic_cv": {
+            "spec": {
+              "name": "observation/front_camera/intrinsic_cv",
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                3,
+                3
+              ],
+              "clock": "episode/frame",
+              "units": null,
+              "semantics": {
+                "source_layout": "RoboTwin2 native",
+                "encoding": "native",
+                "units": "unknown; no controller conversion"
+              },
+              "schema": "robotrajectory/stream@1"
+            },
+            "length": 171,
+            "status": "read_pass",
+            "samples": [
+              {
+                "index": 0,
+                "shape": [
+                  3,
+                  3
+                ],
+                "dtype": "float32",
+                "seconds": 0.00038392189890146255
+              },
+              {
+                "index": 85,
+                "shape": [
+                  3,
+                  3
+                ],
+                "dtype": "float32",
+                "seconds": 0.0003576921299099922
+              },
+              {
+                "index": 170,
+                "shape": [
+                  3,
+                  3
+                ],
+                "dtype": "float32",
+                "seconds": 0.00034434814006090164
+              }
+            ]
+          },
+          "observation/front_camera/rgb": {
+            "spec": {
+              "name": "observation/front_camera/rgb",
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [],
+              "clock": "episode/frame",
+              "units": null,
+              "semantics": {
+                "source_layout": "RoboTwin2 native",
+                "encoding": "source JPEG to HWC RGB",
+                "units": "unknown; no controller conversion"
+              },
+              "schema": "robotrajectory/stream@1"
+            },
+            "length": 171,
+            "status": "read_pass",
+            "samples": [
+              {
+                "index": 0,
+                "shape": [
+                  240,
+                  320,
+                  3
+                ],
+                "dtype": "uint8",
+                "seconds": 0.0014535030350089073
+              },
+              {
+                "index": 85,
+                "shape": [
+                  240,
+                  320,
+                  3
+                ],
+                "dtype": "uint8",
+                "seconds": 0.0012675505131483078
+              },
+              {
+                "index": 170,
+                "shape": [
+                  240,
+                  320,
+                  3
+                ],
+                "dtype": "uint8",
+                "seconds": 0.0011331373825669289
+              }
+            ]
+          },
+          "observation/head_camera/cam2world_gl": {
+            "spec": {
+              "name": "observation/head_camera/cam2world_gl",
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                4,
+                4
+              ],
+              "clock": "episode/frame",
+              "units": null,
+              "semantics": {
+                "source_layout": "RoboTwin2 native",
+                "encoding": "native",
+                "units": "unknown; no controller conversion"
+              },
+              "schema": "robotrajectory/stream@1"
+            },
+            "length": 171,
+            "status": "read_pass",
+            "samples": [
+              {
+                "index": 0,
+                "shape": [
+                  4,
+                  4
+                ],
+                "dtype": "float32",
+                "seconds": 0.0005173133686184883
+              },
+              {
+                "index": 85,
+                "shape": [
+                  4,
+                  4
+                ],
+                "dtype": "float32",
+                "seconds": 0.00044025853276252747
+              },
+              {
+                "index": 170,
+                "shape": [
+                  4,
+                  4
+                ],
+                "dtype": "float32",
+                "seconds": 0.0003977641463279724
+              }
+            ]
+          },
+          "observation/head_camera/extrinsic_cv": {
+            "spec": {
+              "name": "observation/head_camera/extrinsic_cv",
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                3,
+                4
+              ],
+              "clock": "episode/frame",
+              "units": null,
+              "semantics": {
+                "source_layout": "RoboTwin2 native",
+                "encoding": "native",
+                "units": "unknown; no controller conversion"
+              },
+              "schema": "robotrajectory/stream@1"
+            },
+            "length": 171,
+            "status": "read_pass",
+            "samples": [
+              {
+                "index": 0,
+                "shape": [
+                  3,
+                  4
+                ],
+                "dtype": "float32",
+                "seconds": 0.00037945806980133057
+              },
+              {
+                "index": 85,
+                "shape": [
+                  3,
+                  4
+                ],
+                "dtype": "float32",
+                "seconds": 0.0003548767417669296
+              },
+              {
+                "index": 170,
+                "shape": [
+                  3,
+                  4
+                ],
+                "dtype": "float32",
+                "seconds": 0.00036645960062742233
+              }
+            ]
+          },
+          "observation/head_camera/intrinsic_cv": {
+            "spec": {
+              "name": "observation/head_camera/intrinsic_cv",
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                3,
+                3
+              ],
+              "clock": "episode/frame",
+              "units": null,
+              "semantics": {
+                "source_layout": "RoboTwin2 native",
+                "encoding": "native",
+                "units": "unknown; no controller conversion"
+              },
+              "schema": "robotrajectory/stream@1"
+            },
+            "length": 171,
+            "status": "read_pass",
+            "samples": [
+              {
+                "index": 0,
+                "shape": [
+                  3,
+                  3
+                ],
+                "dtype": "float32",
+                "seconds": 0.0004501175135374069
+              },
+              {
+                "index": 85,
+                "shape": [
+                  3,
+                  3
+                ],
+                "dtype": "float32",
+                "seconds": 0.0003694957122206688
+              },
+              {
+                "index": 170,
+                "shape": [
+                  3,
+                  3
+                ],
+                "dtype": "float32",
+                "seconds": 0.00036998558789491653
+              }
+            ]
+          },
+          "observation/head_camera/rgb": {
+            "spec": {
+              "name": "observation/head_camera/rgb",
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [],
+              "clock": "episode/frame",
+              "units": null,
+              "semantics": {
+                "source_layout": "RoboTwin2 native",
+                "encoding": "source JPEG to HWC RGB",
+                "units": "unknown; no controller conversion"
+              },
+              "schema": "robotrajectory/stream@1"
+            },
+            "length": 171,
+            "status": "read_pass",
+            "samples": [
+              {
+                "index": 0,
+                "shape": [
+                  240,
+                  320,
+                  3
+                ],
+                "dtype": "uint8",
+                "seconds": 0.0012779179960489273
+              },
+              {
+                "index": 85,
+                "shape": [
+                  240,
+                  320,
+                  3
+                ],
+                "dtype": "uint8",
+                "seconds": 0.0012133121490478516
+              },
+              {
+                "index": 170,
+                "shape": [
+                  240,
+                  320,
+                  3
+                ],
+                "dtype": "uint8",
+                "seconds": 0.0014143679291009903
+              }
+            ]
+          },
+          "observation/left_camera/cam2world_gl": {
+            "spec": {
+              "name": "observation/left_camera/cam2world_gl",
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                4,
+                4
+              ],
+              "clock": "episode/frame",
+              "units": null,
+              "semantics": {
+                "source_layout": "RoboTwin2 native",
+                "encoding": "native",
+                "units": "unknown; no controller conversion"
+              },
+              "schema": "robotrajectory/stream@1"
+            },
+            "length": 171,
+            "status": "read_pass",
+            "samples": [
+              {
+                "index": 0,
+                "shape": [
+                  4,
+                  4
+                ],
+                "dtype": "float32",
+                "seconds": 0.0005334373563528061
+              },
+              {
+                "index": 85,
+                "shape": [
+                  4,
+                  4
+                ],
+                "dtype": "float32",
+                "seconds": 0.000405031256377697
+              },
+              {
+                "index": 170,
+                "shape": [
+                  4,
+                  4
+                ],
+                "dtype": "float32",
+                "seconds": 0.0003819148987531662
+              }
+            ]
+          },
+          "observation/left_camera/extrinsic_cv": {
+            "spec": {
+              "name": "observation/left_camera/extrinsic_cv",
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                3,
+                4
+              ],
+              "clock": "episode/frame",
+              "units": null,
+              "semantics": {
+                "source_layout": "RoboTwin2 native",
+                "encoding": "native",
+                "units": "unknown; no controller conversion"
+              },
+              "schema": "robotrajectory/stream@1"
+            },
+            "length": 171,
+            "status": "read_pass",
+            "samples": [
+              {
+                "index": 0,
+                "shape": [
+                  3,
+                  4
+                ],
+                "dtype": "float32",
+                "seconds": 0.00038754940032958984
+              },
+              {
+                "index": 85,
+                "shape": [
+                  3,
+                  4
+                ],
+                "dtype": "float32",
+                "seconds": 0.00035759899765253067
+              },
+              {
+                "index": 170,
+                "shape": [
+                  3,
+                  4
+                ],
+                "dtype": "float32",
+                "seconds": 0.0003476729616522789
+              }
+            ]
+          },
+          "observation/left_camera/intrinsic_cv": {
+            "spec": {
+              "name": "observation/left_camera/intrinsic_cv",
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                3,
+                3
+              ],
+              "clock": "episode/frame",
+              "units": null,
+              "semantics": {
+                "source_layout": "RoboTwin2 native",
+                "encoding": "native",
+                "units": "unknown; no controller conversion"
+              },
+              "schema": "robotrajectory/stream@1"
+            },
+            "length": 171,
+            "status": "read_pass",
+            "samples": [
+              {
+                "index": 0,
+                "shape": [
+                  3,
+                  3
+                ],
+                "dtype": "float32",
+                "seconds": 0.0003826729953289032
+              },
+              {
+                "index": 85,
+                "shape": [
+                  3,
+                  3
+                ],
+                "dtype": "float32",
+                "seconds": 0.0003684498369693756
+              },
+              {
+                "index": 170,
+                "shape": [
+                  3,
+                  3
+                ],
+                "dtype": "float32",
+                "seconds": 0.0003527458757162094
+              }
+            ]
+          },
+          "observation/left_camera/rgb": {
+            "spec": {
+              "name": "observation/left_camera/rgb",
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [],
+              "clock": "episode/frame",
+              "units": null,
+              "semantics": {
+                "source_layout": "RoboTwin2 native",
+                "encoding": "source JPEG to HWC RGB",
+                "units": "unknown; no controller conversion"
+              },
+              "schema": "robotrajectory/stream@1"
+            },
+            "length": 171,
+            "status": "read_pass",
+            "samples": [
+              {
+                "index": 0,
+                "shape": [
+                  240,
+                  320,
+                  3
+                ],
+                "dtype": "uint8",
+                "seconds": 0.0011170785874128342
+              },
+              {
+                "index": 85,
+                "shape": [
+                  240,
+                  320,
+                  3
+                ],
+                "dtype": "uint8",
+                "seconds": 0.001302557997405529
+              },
+              {
+                "index": 170,
+                "shape": [
+                  240,
+                  320,
+                  3
+                ],
+                "dtype": "uint8",
+                "seconds": 0.0011549564078450203
+              }
+            ]
+          },
+          "observation/right_camera/cam2world_gl": {
+            "spec": {
+              "name": "observation/right_camera/cam2world_gl",
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                4,
+                4
+              ],
+              "clock": "episode/frame",
+              "units": null,
+              "semantics": {
+                "source_layout": "RoboTwin2 native",
+                "encoding": "native",
+                "units": "unknown; no controller conversion"
+              },
+              "schema": "robotrajectory/stream@1"
+            },
+            "length": 171,
+            "status": "read_pass",
+            "samples": [
+              {
+                "index": 0,
+                "shape": [
+                  4,
+                  4
+                ],
+                "dtype": "float32",
+                "seconds": 0.0005203802138566971
+              },
+              {
+                "index": 85,
+                "shape": [
+                  4,
+                  4
+                ],
+                "dtype": "float32",
+                "seconds": 0.0004221983253955841
+              },
+              {
+                "index": 170,
+                "shape": [
+                  4,
+                  4
+                ],
+                "dtype": "float32",
+                "seconds": 0.0003779260441660881
+              }
+            ]
+          },
+          "observation/right_camera/extrinsic_cv": {
+            "spec": {
+              "name": "observation/right_camera/extrinsic_cv",
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                3,
+                4
+              ],
+              "clock": "episode/frame",
+              "units": null,
+              "semantics": {
+                "source_layout": "RoboTwin2 native",
+                "encoding": "native",
+                "units": "unknown; no controller conversion"
+              },
+              "schema": "robotrajectory/stream@1"
+            },
+            "length": 171,
+            "status": "read_pass",
+            "samples": [
+              {
+                "index": 0,
+                "shape": [
+                  3,
+                  4
+                ],
+                "dtype": "float32",
+                "seconds": 0.0003935638815164566
+              },
+              {
+                "index": 85,
+                "shape": [
+                  3,
+                  4
+                ],
+                "dtype": "float32",
+                "seconds": 0.00036872923374176025
+              },
+              {
+                "index": 170,
+                "shape": [
+                  3,
+                  4
+                ],
+                "dtype": "float32",
+                "seconds": 0.0003607729449868202
+              }
+            ]
+          },
+          "observation/right_camera/intrinsic_cv": {
+            "spec": {
+              "name": "observation/right_camera/intrinsic_cv",
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                3,
+                3
+              ],
+              "clock": "episode/frame",
+              "units": null,
+              "semantics": {
+                "source_layout": "RoboTwin2 native",
+                "encoding": "native",
+                "units": "unknown; no controller conversion"
+              },
+              "schema": "robotrajectory/stream@1"
+            },
+            "length": 171,
+            "status": "read_pass",
+            "samples": [
+              {
+                "index": 0,
+                "shape": [
+                  3,
+                  3
+                ],
+                "dtype": "float32",
+                "seconds": 0.0003788648173213005
+              },
+              {
+                "index": 85,
+                "shape": [
+                  3,
+                  3
+                ],
+                "dtype": "float32",
+                "seconds": 0.0003870464861392975
+              },
+              {
+                "index": 170,
+                "shape": [
+                  3,
+                  3
+                ],
+                "dtype": "float32",
+                "seconds": 0.00036558322608470917
+              }
+            ]
+          },
+          "observation/right_camera/rgb": {
+            "spec": {
+              "name": "observation/right_camera/rgb",
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [],
+              "clock": "episode/frame",
+              "units": null,
+              "semantics": {
+                "source_layout": "RoboTwin2 native",
+                "encoding": "source JPEG to HWC RGB",
+                "units": "unknown; no controller conversion"
+              },
+              "schema": "robotrajectory/stream@1"
+            },
+            "length": 171,
+            "status": "read_pass",
+            "samples": [
+              {
+                "index": 0,
+                "shape": [
+                  240,
+                  320,
+                  3
+                ],
+                "dtype": "uint8",
+                "seconds": 0.0010649189352989197
+              },
+              {
+                "index": 85,
+                "shape": [
+                  240,
+                  320,
+                  3
+                ],
+                "dtype": "uint8",
+                "seconds": 0.0011466741561889648
+              },
+              {
+                "index": 170,
+                "shape": [
+                  240,
+                  320,
+                  3
+                ],
+                "dtype": "uint8",
+                "seconds": 0.0013632383197546005
+              }
+            ]
+          },
+          "pointcloud": {
+            "spec": {
+              "name": "pointcloud",
+              "kind": "source",
+              "dtype": "float64",
+              "shape": [
+                0
+              ],
+              "clock": "episode/frame",
+              "units": null,
+              "semantics": {
+                "source_layout": "RoboTwin2 native",
+                "encoding": "native",
+                "units": "unknown; no controller conversion"
+              },
+              "schema": "robotrajectory/stream@1"
+            },
+            "length": 171,
+            "status": "read_pass",
+            "samples": [
+              {
+                "index": 0,
+                "shape": [
+                  0
+                ],
+                "dtype": "float64",
+                "seconds": 0.0004971260204911232
+              },
+              {
+                "index": 85,
+                "shape": [
+                  0
+                ],
+                "dtype": "float64",
+                "seconds": 0.00038249604403972626
+              },
+              {
+                "index": 170,
+                "shape": [
+                  0
+                ],
+                "dtype": "float64",
+                "seconds": 0.0003621913492679596
+              }
+            ]
+          }
+        },
+        "seconds": 0.10829665325582027
+      }
+    ],
+    "metrics": {
+      "sample_count": 78,
+      "sample_read_p95_ms": 1.2816139962524173,
+      "samples_per_s": 1927.040714830385,
+      "peak_rss_bytes": 81780736,
+      "cache_state": "uncontrolled; not a cold-storage benchmark",
+      "host": "<HOST>"
+    },
+    "support_status": "experimental",
+    "certification": "not established by sampled getitem checks",
+    "selection_read_equality": true
+  }
+}

@@ -1,0 +1,229 @@
+{
+  "spec": {
+    "backend": "cortex",
+    "path": "<PROJECT_ROOT>/artifacts/cortex-beta-prepared/agibot_norm_mem_train.jsonl",
+    "status": "experimental",
+    "episodes": 1,
+    "coverage": "partial",
+    "selection": {
+      "preset": "cortex/agibot/train",
+      "revision": "1b561c78c94e931b56eb1464158ead5c9445abc5",
+      "episodes": [
+        0
+      ],
+      "include_media": true
+    }
+  },
+  "episodes": 1,
+  "read_evidence": "sampled",
+  "selected_episodes": [
+    0
+  ],
+  "results": [
+    {
+      "episode_index": 0,
+      "episode_id": "task_327:0",
+      "issues": [
+        "segment 0: gap or overlap at 0:36",
+        "annotation coverage ends at 1232, declared length 1295"
+      ],
+      "streams": {
+        "annotation.subgoals": {
+          "spec": {
+            "name": "annotation.subgoals",
+            "kind": "annotation",
+            "dtype": "record",
+            "shape": [],
+            "clock": "episode/frame",
+            "units": null,
+            "semantics": {
+              "index_kind": "ordinal"
+            },
+            "schema": "robotrajectory/stream@1"
+          },
+          "length": 6,
+          "status": "annotation_pass",
+          "records": 6
+        },
+        "annotation.memory": {
+          "spec": {
+            "name": "annotation.memory",
+            "kind": "annotation",
+            "dtype": "record",
+            "shape": [],
+            "clock": "episode/frame",
+            "units": null,
+            "semantics": {
+              "index_kind": "ordinal"
+            },
+            "schema": "robotrajectory/stream@1"
+          },
+          "length": 6,
+          "status": "annotation_pass",
+          "records": 6
+        },
+        "observation.images.head": {
+          "spec": {
+            "name": "observation.images.head",
+            "kind": "image",
+            "dtype": "uint8",
+            "shape": [],
+            "clock": "episode/frame",
+            "units": null,
+            "semantics": {
+              "source_path": "task_327/videos/chunk-000/{video_key}/episode_000000.mp4",
+              "fps": null,
+              "availability": "unknown"
+            },
+            "schema": "robotrajectory/stream@1"
+          },
+          "length": 1295,
+          "status": "read_pass",
+          "samples": [
+            {
+              "index": 0,
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "seconds": 0.01053426880389452
+            },
+            {
+              "index": 647,
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "seconds": 0.009601239114999771
+            },
+            {
+              "index": 1294,
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "seconds": 0.008228711783885956
+            }
+          ]
+        },
+        "observation.images.hand_left": {
+          "spec": {
+            "name": "observation.images.hand_left",
+            "kind": "image",
+            "dtype": "uint8",
+            "shape": [],
+            "clock": "episode/frame",
+            "units": null,
+            "semantics": {
+              "source_path": "task_327/videos/chunk-000/{video_key}/episode_000000.mp4",
+              "fps": null,
+              "availability": "unknown"
+            },
+            "schema": "robotrajectory/stream@1"
+          },
+          "length": 1295,
+          "status": "read_pass",
+          "samples": [
+            {
+              "index": 0,
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "seconds": 0.009751158766448498
+            },
+            {
+              "index": 647,
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "seconds": 0.008901922963559628
+            },
+            {
+              "index": 1294,
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "seconds": 0.007631425745785236
+            }
+          ]
+        },
+        "observation.images.hand_right": {
+          "spec": {
+            "name": "observation.images.hand_right",
+            "kind": "image",
+            "dtype": "uint8",
+            "shape": [],
+            "clock": "episode/frame",
+            "units": null,
+            "semantics": {
+              "source_path": "task_327/videos/chunk-000/{video_key}/episode_000000.mp4",
+              "fps": null,
+              "availability": "unknown"
+            },
+            "schema": "robotrajectory/stream@1"
+          },
+          "length": 1295,
+          "status": "read_pass",
+          "samples": [
+            {
+              "index": 0,
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "seconds": 0.008605707436800003
+            },
+            {
+              "index": 647,
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "seconds": 0.00684509240090847
+            },
+            {
+              "index": 1294,
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "seconds": 0.006825816817581654
+            }
+          ]
+        }
+      },
+      "seconds": 0.07901964150369167
+    }
+  ],
+  "metrics": {
+    "sample_count": 9,
+    "sample_read_p95_ms": 10.22102478891611,
+    "samples_per_s": 116.99655213030142,
+    "peak_rss_bytes": 213147648,
+    "cache_state": "uncontrolled; not a cold-storage benchmark",
+    "host": "<HOST>"
+  },
+  "support_status": "experimental",
+  "certification": "not established by sampled getitem checks"
+}

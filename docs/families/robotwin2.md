@@ -1,0 +1,101 @@
+# RoboTwin 2.0
+
+Benchmark · simulation · [paper](https://arxiv.org/abs/2506.18088) ·
+[all families](../catalog.md) · [usage](../usage.md) · [evidence](../catalog.md#evidence)
+
+Bimanual demonstrations of RoboTwin 2.0's 50 tasks across robot embodiments, clean and domain-randomized: the
+authors' native task/config archives, LeRobot's unified export and StarVLA's per-task LeRobot conversions of the
+aloha-agilex demonstrations. [DOMINO](domino.md) publishes its data in the same native layout.
+
+## Start here
+
+Start with the native archives (`official`), which keep the robot configuration explicit. Choose `lerobot-unified` or
+the StarVLA conversions only when matching a recipe that names them.
+
+```python
+import epishelf
+
+release = epishelf.families["robotwin2"].release("official")
+path = release.prepare("all", "data/robotwin2", episodes=[0], file="adjust_bottle/aloha-agilex_clean_50.zip")
+dataset = release.load("all", path=path)
+clean = epishelf.load("robotwin2/official/all", files=["*/aloha-agilex_clean_50.zip"])  # local mirror
+```
+
+## Releases
+
+<!-- generated:releases -->
+| Release | Format | Collections | Source | Evidence | Maintained |
+| --- | --- | --- | --- | --- | --- |
+| `official` | robotwin-native | `all` | [TianxingChen/RoboTwin2.0](https://huggingface.co/datasets/TianxingChen/RoboTwin2.0/tree/c15cc97be71e35244b6605d2d84c187f8565cc4d/dataset) | [sampled](#checks) | fine-tuning |
+| `lerobot-unified` | lerobot-v3.0 | `all` | [lerobot/robotwin_unified](https://huggingface.co/datasets/lerobot/robotwin_unified/tree/1287871839fae2296bc27b88a5457c3e1eba8e1f) | reader | — |
+| `starvla-clean` | lerobot-v2.1 | 50: `adjust_bottle`, `beat_block_hammer`, `blocks_ranking_rgb`, `blocks_ranking_size`, `click_alarmclock`, … | [StarVLA/RoboTwin-Clean](https://huggingface.co/datasets/StarVLA/RoboTwin-Clean/tree/070d3b86d7db06f924702a82725dba0f4d89a433) | [sampled](#checks) | — |
+| `starvla-all` | lerobot-v2.1 | 100: `clean/adjust_bottle`, `clean/beat_block_hammer`, `clean/blocks_ranking_rgb`, `clean/blocks_ranking_size`, `clean/click_alarmclock`, … | [StarVLA/RoboTwin-Randomized](https://huggingface.co/datasets/StarVLA/RoboTwin-Randomized/tree/188c8b372b8945621726a70f4a9399047a922009) | [sampled](#checks) | — |
+
+- `official`: The authors' native data: one ZIP of per-episode HDF5 files and instructions per task and configuration (`<task>/<embodiment>_<clean|randomized>_<count>.zip`). Source JPEGs decode to RGB; controller semantics stay native.
+- `lerobot-unified`: LeRobot's unified v3.0 export; task_index counts language labels, not the 50 benchmark tasks.
+- `starvla-clean`: StarVLA's LeRobot v2.1 conversion of the 50 aloha-agilex clean demonstrations of each task: 15 fps, three 640x480 cameras, 14-D joint state; its converter takes action[t] from the next step's joint vector.
+- `starvla-all`: StarVLA's LeRobot v2.1 conversion of the aloha-agilex clean (50 per task) and domain-randomized (500 per task) demonstrations, 15 fps, three 640x480 cameras, 14-D joint state.
+<!-- /generated:releases -->
+
+**Native archives.** `official/all` holds the task/config ZIPs present in the local mirror; the reader discovers
+compatible archives, so the sampled task names are not a whitelist. `files=` selects relative paths or globs
+(`"*/aloha-agilex_clean_50.zip"`: every task's clean aloha-agilex demonstrations); a pattern matching no file is an
+error. For archives at the upstream path `<task>/<config>.zip`, episode metadata adds `robotwin_task`,
+`robotwin_config`, `robotwin_embodiment` and `robotwin_split` (`clean`/`randomized`, from the config name), so
+collections filter on them and conversion keeps them. Episode IDs are `<task>/<config>.zip::<config>/<N>`: unique
+across tasks and splits and stable for a file selection.
+
+Preparation (`file=` names one archive) extracts the selected native HDF5 files and their instruction JSONs, with byte
+budgets and content receipts; frame access then reads HDF5 directly. Instruction lookup works at both task-directory
+and config-directory depth. The episode's instruction JSON (`seen`/`unseen` lists) is in
+`episode.metadata["instructions"]` and, as an `annotation.instructions` record over the whole episode with unknown
+availability, converts into the BRCD dataset's annotation layer `layers/source/`. Convert straight from the upstream
+archives, no extraction:
+
+```sh
+epishelf convert robotwin2/official/all ./robotwin-clean \
+    --file "*/aloha-agilex_clean_50.zip" --file "*/aloha-agilex_randomized_500.zip"
+```
+
+Episode numbers restart in every `<config>/data/` directory. Opening one extracted directory with
+`RobotDataset.open(path, backend="robotwin")` keeps IDs `<directory name>/<N>`; a directory holding several (an
+extracted tree spanning tasks or splits) names each episode `<config directory relative to it>/<N>` and orders
+episodes by directory, so its IDs no longer repeat. Selecting such a tree by `episodes=[N]` is ambiguous and refused.
+
+**StarVLA conversions.** One LeRobot v2.1 dataset per task: `starvla-clean` names collections by task, `starvla-all`
+by `clean/<task>` and `randomized/<task>` (`release.select(["clean"])` selects every `clean/<task>`). `clean/<task>`
+mostly shares files with `starvla-clean` (10,251 of 10,404 identical). Each holds three 480×640 cameras
+(`observation.images.cam_high`, `cam_left_wrist`, `cam_right_wrist`) and a 14-D joint state and action. Against the
+pinned native archive, the clean `adjust_bottle` export is **a permutation of all 50 native episodes** (its episode 0
+is native episode 37), one step shorter: `observation.state[t]` is the native `joint_action/vector[t]` and `action[t]`
+is `joint_action/vector[t + 1]`, so the native last vector appears only as the last action
+([evidence](../../reports/vlact-sources.json)). StarVLA's published converter instead writes
+`action[t] = vector[min(t + 1, last)]` over every step; the two agree on all but the final step.
+
+## Caveats
+
+- Use native episode indices with the StarVLA exports only through the permutation above; it is checked for
+  `adjust_bottle` only.
+- Opening a ZIP directly is for inspection or small samples: it buffers one decompressed episode per worker, so
+  shuffled access across episodes repeatedly decompresses whole members. Opening a ZIP never extracts it.
+- [Cortex](cortex.md)'s referenced collect_100 conversion is not interchangeable with the native archives.
+
+## Published use and results
+
+[Match strength](../catalog.md#match-strength) describes how closely the named data corresponds to a release, not
+score reproduction.
+
+| Project / experiment | Release | Collections | Match | Reported result | Limits |
+| --- | --- | --- | --- | --- | --- |
+| [VLAct, Table 2 Base](https://arxiv.org/html/2608.27550v1#S4.SS2) ([data map](../recipes/vlact.md)) | `starvla-clean` | all 50 tasks | Source | 80.5% Clean / 41.5% Random (OFT head) | StarVLA's own conversion; revision unreported. |
+| [VLAct, Table 2 Data Scaling](https://arxiv.org/html/2608.27550v1#S4.SS2) | `starvla-all` | `clean` and `randomized` | Source | 92.5% Clean / 90.8% Random (OFT head) | Mixture `robotwin_all_wrap_32` over `Clean/<task>` and `Randomized/<task>`; revision unreported. |
+
+## Checks
+
+<!-- generated:checks -->
+- `official`: `adjust_bottle` and `dump_bin_bigbin` sampled, the latter on five embodiments. [Report](../../reports/robotwin-task-selectors.json).
+- `official`: All 510 archive paths of the pinned revision (50 tasks) parse into task, config, embodiment and split.
+- `starvla-clean` (`adjust_bottle`): All 50 `adjust_bottle` episodes mapped onto the 50 native episodes of the pinned archive: a permutation, one native step fewer each; `action[t]` is the native vector at `t + 1`. [Report](../../reports/vlact-sources.json).
+- `starvla-all` (`randomized/turn_switch`): `randomized/turn_switch` episodes 0 and 499 read. [Report](../../reports/vlact-sources.json).
+- Reader scope only, nothing sampled: `lerobot-unified`.
+<!-- /generated:checks -->

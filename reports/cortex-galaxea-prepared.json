@@ -1,0 +1,226 @@
+{
+  "spec": {
+    "backend": "cortex",
+    "path": "<PROJECT_ROOT>/artifacts/cortex-galaxea-prepared/galaxea_norm_mem_train.jsonl",
+    "status": "experimental",
+    "episodes": 1,
+    "coverage": "partial",
+    "selection": {
+      "preset": "cortex/galaxea/train",
+      "revision": "1b561c78c94e931b56eb1464158ead5c9445abc5",
+      "episodes": [
+        0
+      ],
+      "include_media": true
+    }
+  },
+  "episodes": 1,
+  "read_evidence": "sampled",
+  "selected_episodes": [
+    0
+  ],
+  "results": [
+    {
+      "episode_index": 0,
+      "episode_id": "Adjust_The_Air_Conditioner_Temperature_20250711_006:0",
+      "issues": [],
+      "streams": {
+        "annotation.subgoals": {
+          "spec": {
+            "name": "annotation.subgoals",
+            "kind": "annotation",
+            "dtype": "record",
+            "shape": [],
+            "clock": "episode/frame",
+            "units": null,
+            "semantics": {
+              "index_kind": "ordinal"
+            },
+            "schema": "robotrajectory/stream@1"
+          },
+          "length": 5,
+          "status": "annotation_pass",
+          "records": 5
+        },
+        "annotation.memory": {
+          "spec": {
+            "name": "annotation.memory",
+            "kind": "annotation",
+            "dtype": "record",
+            "shape": [],
+            "clock": "episode/frame",
+            "units": null,
+            "semantics": {
+              "index_kind": "ordinal"
+            },
+            "schema": "robotrajectory/stream@1"
+          },
+          "length": 5,
+          "status": "annotation_pass",
+          "records": 5
+        },
+        "observation.images.head_rgb": {
+          "spec": {
+            "name": "observation.images.head_rgb",
+            "kind": "image",
+            "dtype": "uint8",
+            "shape": [],
+            "clock": "episode/frame",
+            "units": null,
+            "semantics": {
+              "source_path": "Adjust_The_Air_Conditioner_Temperature_20250711_006/videos/chunk-000/{video_key}/episode_000000.mp4",
+              "fps": null,
+              "availability": "unknown"
+            },
+            "schema": "robotrajectory/stream@1"
+          },
+          "length": 649,
+          "status": "read_pass",
+          "samples": [
+            {
+              "index": 0,
+              "shape": [
+                720,
+                1280,
+                3
+              ],
+              "dtype": "uint8",
+              "seconds": 0.008883699774742126
+            },
+            {
+              "index": 324,
+              "shape": [
+                720,
+                1280,
+                3
+              ],
+              "dtype": "uint8",
+              "seconds": 0.01144713256508112
+            },
+            {
+              "index": 648,
+              "shape": [
+                720,
+                1280,
+                3
+              ],
+              "dtype": "uint8",
+              "seconds": 0.009291242808103561
+            }
+          ]
+        },
+        "observation.images.left_wrist_rgb": {
+          "spec": {
+            "name": "observation.images.left_wrist_rgb",
+            "kind": "image",
+            "dtype": "uint8",
+            "shape": [],
+            "clock": "episode/frame",
+            "units": null,
+            "semantics": {
+              "source_path": "Adjust_The_Air_Conditioner_Temperature_20250711_006/videos/chunk-000/{video_key}/episode_000000.mp4",
+              "fps": null,
+              "availability": "unknown"
+            },
+            "schema": "robotrajectory/stream@1"
+          },
+          "length": 649,
+          "status": "read_pass",
+          "samples": [
+            {
+              "index": 0,
+              "shape": [
+                720,
+                1280,
+                3
+              ],
+              "dtype": "uint8",
+              "seconds": 0.0200475649908185
+            },
+            {
+              "index": 324,
+              "shape": [
+                720,
+                1280,
+                3
+              ],
+              "dtype": "uint8",
+              "seconds": 0.017274172976613045
+            },
+            {
+              "index": 648,
+              "shape": [
+                720,
+                1280,
+                3
+              ],
+              "dtype": "uint8",
+              "seconds": 0.018735471181571484
+            }
+          ]
+        },
+        "observation.images.right_wrist_rgb": {
+          "spec": {
+            "name": "observation.images.right_wrist_rgb",
+            "kind": "image",
+            "dtype": "uint8",
+            "shape": [],
+            "clock": "episode/frame",
+            "units": null,
+            "semantics": {
+              "source_path": "Adjust_The_Air_Conditioner_Temperature_20250711_006/videos/chunk-000/{video_key}/episode_000000.mp4",
+              "fps": null,
+              "availability": "unknown"
+            },
+            "schema": "robotrajectory/stream@1"
+          },
+          "length": 649,
+          "status": "read_pass",
+          "samples": [
+            {
+              "index": 0,
+              "shape": [
+                720,
+                1280,
+                3
+              ],
+              "dtype": "uint8",
+              "seconds": 0.017956840805709362
+            },
+            {
+              "index": 324,
+              "shape": [
+                720,
+                1280,
+                3
+              ],
+              "dtype": "uint8",
+              "seconds": 0.01662833709269762
+            },
+            {
+              "index": 648,
+              "shape": [
+                720,
+                1280,
+                3
+              ],
+              "dtype": "uint8",
+              "seconds": 0.013170325197279453
+            }
+          ]
+        }
+      },
+      "seconds": 0.13544288743287325
+    }
+  ],
+  "metrics": {
+    "sample_count": 9,
+    "sample_read_p95_ms": 19.522727467119694,
+    "samples_per_s": 67.44867793372767,
+    "peak_rss_bytes": 131170304,
+    "cache_state": "uncontrolled; not a cold-storage benchmark",
+    "host": "<HOST>"
+  },
+  "support_status": "experimental",
+  "certification": "not established by sampled getitem checks"
+}

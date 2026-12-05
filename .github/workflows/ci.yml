@@ -1,0 +1,53 @@
+name: CI
+
+# Lint, format and type-check once; tests, the torch-free video path and the package build on every supported Python.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e  # v10.4.1
+        with:
+          python-version: "3.11"
+          enable-cache: true
+          cache-dependency-glob: pyproject.toml
+      - run: uv sync --group dev
+      - run: uv run --no-sync ruff check .
+      - run: uv run --no-sync ruff format --check .
+      - run: uv run --no-sync ty check
+
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e  # v10.4.1
+        with:
+          python-version: ${{ matrix.python }}
+          enable-cache: true
+          cache-dependency-glob: pyproject.toml
+      - run: uv sync --group dev
+      - name: Video decoding without torch
+        run: >-
+          uv run --no-sync python -c "from mediaref.video_decoder import PyAVVideoDecoder;
+          import importlib.util; assert importlib.util.find_spec('torch') is None"
+      - run: uv run --no-sync pytest -q
+      - name: CLI smoke
+        run: |
+          uv run --no-sync epishelf list > /dev/null
+          uv run --no-sync epishelf show libero/nvidia/goal > /dev/null
+      - run: uv build

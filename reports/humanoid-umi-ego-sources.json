@@ -1,0 +1,4664 @@
+{
+  "script": "scripts/checks/humanoid_umi_ego.py",
+  "argv": [
+    "--destination",
+    "<PROJECT_ROOT>/artifacts/humanoid-umi-ego",
+    "--report",
+    "<PROJECT_ROOT>/reports/humanoid-umi-ego-sources.json"
+  ],
+  "commit": "ddb61f432de39cda34d4afd47e955fa636a939ce",
+  "environment": {
+    "epishelf": "0.2.0",
+    "pyav": "18.1.0",
+    "pyarrow": "25.0.1"
+  },
+  "purpose": "Bounded preparations, published totals and range reads of the releases added for UnifoLM-WBT, HIW-500, HiFi-UMI-2K and Egocentric-100K; not certification",
+  "releases": [
+    {
+      "address": "unifolm-wbt/unitree/G1_WBT_Brainco_Adjust_Sickbed",
+      "repo": "unitreerobotics/G1_WBT_Brainco_Adjust_Sickbed",
+      "revision": "8075ab58574720543e812e07ac291dc1e5074925",
+      "path": "",
+      "episodes": [
+        0
+      ],
+      "max_bytes": 3221225472,
+      "download_bytes": 912907198,
+      "archives": [],
+      "files": 11,
+      "prepare_seconds": 0.8,
+      "per_episode": [
+        {
+          "id": "0",
+          "streams": {
+            "action.action_base_pose": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                7
+              ],
+              "length": 1051
+            },
+            "action.action_base_rot": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                4
+              ],
+              "length": 1051
+            },
+            "action.action_d435": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 1051
+            },
+            "action.action_torso": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 1051
+            },
+            "action.base_command": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                4
+              ],
+              "length": 1051
+            },
+            "action.hand_cmd": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                12
+              ],
+              "length": 1051
+            },
+            "action.left_arm": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                7
+              ],
+              "length": 1051
+            },
+            "action.left_ee_pose_gripper_base": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 1051
+            },
+            "action.left_ee_pose_gripper_torso": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 1051
+            },
+            "action.left_fig6d": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 1051
+            },
+            "action.left_leg": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 1051
+            },
+            "action.lower_body": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                15
+              ],
+              "length": 1051
+            },
+            "action.right_arm": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                7
+              ],
+              "length": 1051
+            },
+            "action.right_ee_pose_gripper_base": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 1051
+            },
+            "action.right_ee_pose_gripper_torso": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 1051
+            },
+            "action.right_fig6d": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 1051
+            },
+            "action.right_leg": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 1051
+            },
+            "action.waist_action_joint": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                3
+              ],
+              "length": 1051
+            },
+            "annotation.tasks": {
+              "record": 1
+            },
+            "episode_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 1051
+            },
+            "frame_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 1051
+            },
+            "index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 1051
+            },
+            "observation.images.head_stereo_left": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "length": 1051
+            },
+            "observation.images.head_stereo_right": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "length": 1051
+            },
+            "observation.images.wrist_left": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "length": 1051
+            },
+            "observation.images.wrist_left_ir": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "length": 1051
+            },
+            "observation.images.wrist_right": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "length": 1051
+            },
+            "observation.images.wrist_right_ir": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "length": 1051
+            },
+            "observation.infrared_valid": {
+              "kind": "source",
+              "dtype": "int8",
+              "shape": [
+                1
+              ],
+              "length": 1051
+            },
+            "observation.state.hand_state": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                12
+              ],
+              "length": 1051
+            },
+            "observation.state.left_arm": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                7
+              ],
+              "length": 1051
+            },
+            "observation.state.left_ee_pose_gripper_base": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 1051
+            },
+            "observation.state.left_ee_pose_gripper_torso": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 1051
+            },
+            "observation.state.left_fig6d": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 1051
+            },
+            "observation.state.left_leg": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 1051
+            },
+            "observation.state.lower_body": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                15
+              ],
+              "length": 1051
+            },
+            "observation.state.recomputed_ee_valid": {
+              "kind": "source",
+              "dtype": "int8",
+              "shape": [
+                1
+              ],
+              "length": 1051
+            },
+            "observation.state.right_arm": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                7
+              ],
+              "length": 1051
+            },
+            "observation.state.right_ee_pose_gripper_base": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 1051
+            },
+            "observation.state.right_ee_pose_gripper_torso": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 1051
+            },
+            "observation.state.right_fig6d": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 1051
+            },
+            "observation.state.right_leg": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 1051
+            },
+            "observation.state.state_base_pose": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                7
+              ],
+              "length": 1051
+            },
+            "observation.state.state_base_rot": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 1051
+            },
+            "observation.state.state_base_rot_quat": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                4
+              ],
+              "length": 1051
+            },
+            "observation.state.state_d435": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 1051
+            },
+            "observation.state.state_torso": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 1051
+            },
+            "observation.state.waist_state_joint": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                3
+              ],
+              "length": 1051
+            },
+            "task_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 1051
+            },
+            "timestamp": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                1
+              ],
+              "length": 1051
+            }
+          },
+          "values_equal_source_parquet": [
+            "observation.infrared_valid",
+            "observation.state.lower_body",
+            "observation.state.left_arm",
+            "observation.state.right_arm",
+            "observation.state.left_leg",
+            "observation.state.right_leg",
+            "observation.state.hand_state",
+            "observation.state.left_ee_pose_gripper_base",
+            "observation.state.right_ee_pose_gripper_base",
+            "observation.state.state_torso",
+            "observation.state.state_d435",
+            "observation.state.left_ee_pose_gripper_torso",
+            "observation.state.right_ee_pose_gripper_torso",
+            "observation.state.state_base_pose",
+            "observation.state.waist_state_joint",
+            "observation.state.left_fig6d",
+            "observation.state.right_fig6d",
+            "observation.state.recomputed_ee_valid",
+            "action.lower_body",
+            "action.left_arm",
+            "action.right_arm",
+            "action.left_leg",
+            "action.right_leg",
+            "action.hand_cmd",
+            "action.left_ee_pose_gripper_base",
+            "action.right_ee_pose_gripper_base",
+            "action.action_torso",
+            "action.action_d435",
+            "action.left_ee_pose_gripper_torso",
+            "action.right_ee_pose_gripper_torso",
+            "action.action_base_pose",
+            "action.base_command",
+            "action.waist_action_joint",
+            "action.left_fig6d",
+            "action.right_fig6d",
+            "timestamp",
+            "frame_index",
+            "episode_index",
+            "index",
+            "task_index",
+            "observation.state.state_base_rot",
+            "observation.state.state_base_rot_quat",
+            "action.action_base_rot"
+          ],
+          "values_differ_from_source_parquet": [],
+          "frames": {
+            "observation.images.head_stereo_left": {
+              "steps": [
+                0,
+                525,
+                1050
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                115.2,
+                142.87,
+                111.29
+              ]
+            },
+            "observation.images.head_stereo_right": {
+              "steps": [
+                0,
+                525,
+                1050
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                121.57,
+                147.32,
+                116.74
+              ]
+            },
+            "observation.images.wrist_left": {
+              "steps": [
+                0,
+                525,
+                1050
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                115.77,
+                120.4,
+                121.76
+              ]
+            },
+            "observation.images.wrist_right": {
+              "steps": [
+                0,
+                525,
+                1050
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                99.98,
+                118.48,
+                102.84
+              ]
+            },
+            "observation.images.wrist_left_ir": {
+              "steps": [
+                0,
+                525,
+                1050
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "observation.images.wrist_right_ir": {
+              "steps": [
+                0,
+                525,
+                1050
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "task_record": {
+            "scope": [
+              0,
+              1051
+            ],
+            "tasks": [
+              "raise the hospital bed"
+            ],
+            "in_meta_tasks": true
+          },
+          "probe": {
+            "action_base_pose": {
+              "state": "observation.state.state_base_pose",
+              "action_t_equals_state_t": "1/1051",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "0/1050",
+                "max_abs": 0.12992802262306213
+              },
+              "action_minus_state_max_abs": 0.04388931393623352
+            },
+            "action_base_rot": {
+              "state": "observation.state.state_base_rot_quat",
+              "action_t_equals_state_t": "1/1051",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "0/1050",
+                "max_abs": 0.08868234604597092
+              },
+              "action_minus_state_max_abs": 0.04388931393623352
+            },
+            "action_d435": {
+              "state": "observation.state.state_d435",
+              "action_t_equals_state_t": "0/1051",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "0/1050",
+                "max_abs": 0.4127064645290375
+              },
+              "action_minus_state_max_abs": 0.4284341633319855
+            },
+            "action_torso": {
+              "state": "observation.state.state_torso",
+              "action_t_equals_state_t": "0/1051",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "0/1050",
+                "max_abs": 0.17681223154067993
+              },
+              "action_minus_state_max_abs": 0.18256737291812897
+            },
+            "hand_cmd": {
+              "state": "observation.state.hand_state",
+              "action_t_equals_state_t": "0/1051",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "0/1050",
+                "max_abs": 0.6930000185966492
+              },
+              "action_minus_state_max_abs": 0.7509999871253967
+            },
+            "left_arm": {
+              "state": "observation.state.left_arm",
+              "action_t_equals_state_t": "0/1051",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "0/1050",
+                "max_abs": 0.09027714282274246
+              },
+              "action_minus_state_max_abs": 0.10453209280967712
+            },
+            "left_ee_pose_gripper_base": {
+              "state": "observation.state.left_ee_pose_gripper_base",
+              "action_t_equals_state_t": "0/1051",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "0/1050",
+                "max_abs": 0.20833224058151245
+              },
+              "action_minus_state_max_abs": 0.2366999387741089
+            },
+            "left_ee_pose_gripper_torso": {
+              "state": "observation.state.left_ee_pose_gripper_torso",
+              "action_t_equals_state_t": "0/1051",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "0/1050",
+                "max_abs": 0.14316591620445251
+              },
+              "action_minus_state_max_abs": 0.1624407172203064
+            },
+            "left_fig6d": {
+              "state": "observation.state.left_fig6d",
+              "action_t_equals_state_t": "0/1051",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "0/1050",
+                "max_abs": 0.12300002574920654
+              },
+              "action_minus_state_max_abs": 0.12300002574920654
+            },
+            "left_leg": {
+              "state": "observation.state.left_leg",
+              "action_t_equals_state_t": "0/1051",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "0/1050",
+                "max_abs": 0.26833948493003845
+              },
+              "action_minus_state_max_abs": 0.2735125422477722
+            },
+            "lower_body": {
+              "state": "observation.state.lower_body",
+              "action_t_equals_state_t": "0/1051",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "0/1050",
+                "max_abs": 0.26833948493003845
+              },
+              "action_minus_state_max_abs": 0.2735125422477722
+            },
+            "right_arm": {
+              "state": "observation.state.right_arm",
+              "action_t_equals_state_t": "0/1051",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "0/1050",
+                "max_abs": 0.3872312903404236
+              },
+              "action_minus_state_max_abs": 0.4072449505329132
+            },
+            "right_ee_pose_gripper_base": {
+              "state": "observation.state.right_ee_pose_gripper_base",
+              "action_t_equals_state_t": "0/1051",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "0/1050",
+                "max_abs": 0.9011181592941284
+              },
+              "action_minus_state_max_abs": 0.9104397296905518
+            },
+            "right_ee_pose_gripper_torso": {
+              "state": "observation.state.right_ee_pose_gripper_torso",
+              "action_t_equals_state_t": "0/1051",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "0/1050",
+                "max_abs": 0.8298959136009216
+              },
+              "action_minus_state_max_abs": 0.8331068754196167
+            },
+            "right_fig6d": {
+              "state": "observation.state.right_fig6d",
+              "action_t_equals_state_t": "26/1051",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "25/1050",
+                "max_abs": 0.6930000185966492
+              },
+              "action_minus_state_max_abs": 0.7509999871253967
+            },
+            "right_leg": {
+              "state": "observation.state.right_leg",
+              "action_t_equals_state_t": "0/1051",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "0/1050",
+                "max_abs": 0.25962480902671814
+              },
+              "action_minus_state_max_abs": 0.26403525471687317
+            },
+            "waist_action_joint": {
+              "state": "observation.state.waist_state_joint",
+              "action_t_equals_state_t": "0/1051",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "0/1050",
+                "max_abs": 0.15615525841712952
+              },
+              "action_minus_state_max_abs": 0.1612612009048462
+            },
+            "infrared_valid": "0/1051"
+          }
+        }
+      ]
+    },
+    {
+      "address": "unifolm-wbt/unitree/G1_WBT_Inspire_Sort_Fruit",
+      "repo": "unitreerobotics/G1_WBT_Inspire_Sort_Fruit",
+      "revision": "1802ff1ec721e494296b14af77e2dc961a143a80",
+      "path": "",
+      "episodes": [
+        0
+      ],
+      "max_bytes": 3221225472,
+      "download_bytes": 958458971,
+      "archives": [],
+      "files": 11,
+      "prepare_seconds": 0.8,
+      "per_episode": [
+        {
+          "id": "0",
+          "streams": {
+            "action.action_base_pose": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                7
+              ],
+              "length": 1291
+            },
+            "action.action_base_rot": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                4
+              ],
+              "length": 1291
+            },
+            "action.action_d435": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 1291
+            },
+            "action.action_torso": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 1291
+            },
+            "action.base_command": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                4
+              ],
+              "length": 1291
+            },
+            "action.hand_cmd": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                12
+              ],
+              "length": 1291
+            },
+            "action.left_arm": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                7
+              ],
+              "length": 1291
+            },
+            "action.left_ee_pose_gripper_base": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 1291
+            },
+            "action.left_ee_pose_gripper_torso": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 1291
+            },
+            "action.left_fig6d": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 1291
+            },
+            "action.left_leg": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 1291
+            },
+            "action.lower_body": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                15
+              ],
+              "length": 1291
+            },
+            "action.right_arm": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                7
+              ],
+              "length": 1291
+            },
+            "action.right_ee_pose_gripper_base": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 1291
+            },
+            "action.right_ee_pose_gripper_torso": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 1291
+            },
+            "action.right_fig6d": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 1291
+            },
+            "action.right_leg": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 1291
+            },
+            "action.waist_action_joint": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                3
+              ],
+              "length": 1291
+            },
+            "annotation.tasks": {
+              "record": 1
+            },
+            "episode_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 1291
+            },
+            "frame_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 1291
+            },
+            "index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 1291
+            },
+            "observation.images.head_stereo_left": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "length": 1291
+            },
+            "observation.images.head_stereo_right": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "length": 1291
+            },
+            "observation.images.wrist_left": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "length": 1291
+            },
+            "observation.images.wrist_left_ir": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "length": 1291
+            },
+            "observation.images.wrist_right": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "length": 1291
+            },
+            "observation.images.wrist_right_ir": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "length": 1291
+            },
+            "observation.infrared_valid": {
+              "kind": "source",
+              "dtype": "int8",
+              "shape": [
+                1
+              ],
+              "length": 1291
+            },
+            "observation.state.hand_state": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                12
+              ],
+              "length": 1291
+            },
+            "observation.state.left_arm": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                7
+              ],
+              "length": 1291
+            },
+            "observation.state.left_ee_pose_gripper_base": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 1291
+            },
+            "observation.state.left_ee_pose_gripper_torso": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 1291
+            },
+            "observation.state.left_fig6d": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 1291
+            },
+            "observation.state.left_leg": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 1291
+            },
+            "observation.state.lower_body": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                15
+              ],
+              "length": 1291
+            },
+            "observation.state.recomputed_ee_valid": {
+              "kind": "source",
+              "dtype": "int8",
+              "shape": [
+                1
+              ],
+              "length": 1291
+            },
+            "observation.state.right_arm": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                7
+              ],
+              "length": 1291
+            },
+            "observation.state.right_ee_pose_gripper_base": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 1291
+            },
+            "observation.state.right_ee_pose_gripper_torso": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 1291
+            },
+            "observation.state.right_fig6d": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 1291
+            },
+            "observation.state.right_leg": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 1291
+            },
+            "observation.state.state_base_pose": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                7
+              ],
+              "length": 1291
+            },
+            "observation.state.state_base_rot": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 1291
+            },
+            "observation.state.state_base_rot_quat": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                4
+              ],
+              "length": 1291
+            },
+            "observation.state.state_d435": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 1291
+            },
+            "observation.state.state_torso": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 1291
+            },
+            "observation.state.waist_state_joint": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                3
+              ],
+              "length": 1291
+            },
+            "task_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 1291
+            },
+            "timestamp": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                1
+              ],
+              "length": 1291
+            }
+          },
+          "values_equal_source_parquet": [
+            "observation.infrared_valid",
+            "observation.state.lower_body",
+            "observation.state.left_arm",
+            "observation.state.right_arm",
+            "observation.state.left_leg",
+            "observation.state.right_leg",
+            "observation.state.hand_state",
+            "observation.state.left_ee_pose_gripper_base",
+            "observation.state.right_ee_pose_gripper_base",
+            "observation.state.state_torso",
+            "observation.state.state_d435",
+            "observation.state.left_ee_pose_gripper_torso",
+            "observation.state.right_ee_pose_gripper_torso",
+            "observation.state.state_base_pose",
+            "observation.state.waist_state_joint",
+            "observation.state.left_fig6d",
+            "observation.state.right_fig6d",
+            "observation.state.recomputed_ee_valid",
+            "action.lower_body",
+            "action.left_arm",
+            "action.right_arm",
+            "action.left_leg",
+            "action.right_leg",
+            "action.hand_cmd",
+            "action.left_ee_pose_gripper_base",
+            "action.right_ee_pose_gripper_base",
+            "action.action_torso",
+            "action.action_d435",
+            "action.left_ee_pose_gripper_torso",
+            "action.right_ee_pose_gripper_torso",
+            "action.action_base_pose",
+            "action.base_command",
+            "action.waist_action_joint",
+            "action.left_fig6d",
+            "action.right_fig6d",
+            "timestamp",
+            "frame_index",
+            "episode_index",
+            "index",
+            "task_index",
+            "observation.state.state_base_rot",
+            "observation.state.state_base_rot_quat",
+            "action.action_base_rot"
+          ],
+          "values_differ_from_source_parquet": [],
+          "frames": {
+            "observation.images.head_stereo_left": {
+              "steps": [
+                0,
+                645,
+                1290
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                130.59,
+                131.37,
+                128.21
+              ]
+            },
+            "observation.images.head_stereo_right": {
+              "steps": [
+                0,
+                645,
+                1290
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                133.19,
+                133.51,
+                130.41
+              ]
+            },
+            "observation.images.wrist_left": {
+              "steps": [
+                0,
+                645,
+                1290
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                138.47,
+                153.92,
+                129.82
+              ]
+            },
+            "observation.images.wrist_right": {
+              "steps": [
+                0,
+                645,
+                1290
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                142.78,
+                145.96,
+                148.85
+              ]
+            },
+            "observation.images.wrist_left_ir": {
+              "steps": [
+                0,
+                645,
+                1290
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "observation.images.wrist_right_ir": {
+              "steps": [
+                0,
+                645,
+                1290
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "task_record": {
+            "scope": [
+              0,
+              1291
+            ],
+            "tasks": [
+              "pick up the fruits from the basket on one side to the basket on the other side"
+            ],
+            "in_meta_tasks": true
+          },
+          "probe": {
+            "action_base_pose": {
+              "state": "observation.state.state_base_pose",
+              "action_t_equals_state_t": "1/1291",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "0/1290",
+                "max_abs": 0.07586939632892609
+              },
+              "action_minus_state_max_abs": 0.10013125091791153
+            },
+            "action_base_rot": {
+              "state": "observation.state.state_base_rot_quat",
+              "action_t_equals_state_t": "1/1291",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "0/1290",
+                "max_abs": 0.07586939632892609
+              },
+              "action_minus_state_max_abs": 0.10013125091791153
+            },
+            "action_d435": {
+              "state": "observation.state.state_d435",
+              "action_t_equals_state_t": "0/1291",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "0/1290",
+                "max_abs": 1.7555620670318604
+              },
+              "action_minus_state_max_abs": 1.784799575805664
+            },
+            "action_torso": {
+              "state": "observation.state.state_torso",
+              "action_t_equals_state_t": "0/1291",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "0/1290",
+                "max_abs": 0.2055719494819641
+              },
+              "action_minus_state_max_abs": 0.22615991532802582
+            },
+            "hand_cmd": {
+              "state": "observation.state.hand_state",
+              "action_t_equals_state_t": "0/1291",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "0/1290",
+                "max_abs": 0.6009999513626099
+              },
+              "action_minus_state_max_abs": 0.6009999513626099
+            },
+            "left_arm": {
+              "state": "observation.state.left_arm",
+              "action_t_equals_state_t": "0/1291",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "0/1290",
+                "max_abs": 0.2881081700325012
+              },
+              "action_minus_state_max_abs": 0.2885527014732361
+            },
+            "left_ee_pose_gripper_base": {
+              "state": "observation.state.left_ee_pose_gripper_base",
+              "action_t_equals_state_t": "0/1291",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "0/1290",
+                "max_abs": 0.5530698299407959
+              },
+              "action_minus_state_max_abs": 0.5652825832366943
+            },
+            "left_ee_pose_gripper_torso": {
+              "state": "observation.state.left_ee_pose_gripper_torso",
+              "action_t_equals_state_t": "0/1291",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "0/1290",
+                "max_abs": 0.46417132019996643
+              },
+              "action_minus_state_max_abs": 0.4764948785305023
+            },
+            "left_fig6d": {
+              "state": "observation.state.left_fig6d",
+              "action_t_equals_state_t": "0/1291",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "0/1290",
+                "max_abs": 0.6009999513626099
+              },
+              "action_minus_state_max_abs": 0.6009999513626099
+            },
+            "left_leg": {
+              "state": "observation.state.left_leg",
+              "action_t_equals_state_t": "0/1291",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "0/1290",
+                "max_abs": 0.24165984988212585
+              },
+              "action_minus_state_max_abs": 0.2773725092411041
+            },
+            "lower_body": {
+              "state": "observation.state.lower_body",
+              "action_t_equals_state_t": "0/1291",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "0/1290",
+                "max_abs": 0.2936234176158905
+              },
+              "action_minus_state_max_abs": 0.3481692969799042
+            },
+            "right_arm": {
+              "state": "observation.state.right_arm",
+              "action_t_equals_state_t": "0/1291",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "0/1290",
+                "max_abs": 0.24992704391479492
+              },
+              "action_minus_state_max_abs": 0.25147199630737305
+            },
+            "right_ee_pose_gripper_base": {
+              "state": "observation.state.right_ee_pose_gripper_base",
+              "action_t_equals_state_t": "0/1291",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "0/1290",
+                "max_abs": 0.5199024081230164
+              },
+              "action_minus_state_max_abs": 0.5235608220100403
+            },
+            "right_ee_pose_gripper_torso": {
+              "state": "observation.state.right_ee_pose_gripper_torso",
+              "action_t_equals_state_t": "0/1291",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "0/1290",
+                "max_abs": 0.3758549392223358
+              },
+              "action_minus_state_max_abs": 0.42890915274620056
+            },
+            "right_fig6d": {
+              "state": "observation.state.right_fig6d",
+              "action_t_equals_state_t": "0/1291",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "0/1290",
+                "max_abs": 0.6009999513626099
+              },
+              "action_minus_state_max_abs": 0.6009999513626099
+            },
+            "right_leg": {
+              "state": "observation.state.right_leg",
+              "action_t_equals_state_t": "0/1291",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "0/1290",
+                "max_abs": 0.2936234176158905
+              },
+              "action_minus_state_max_abs": 0.3481692969799042
+            },
+            "waist_action_joint": {
+              "state": "observation.state.waist_state_joint",
+              "action_t_equals_state_t": "0/1291",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "0/1290",
+                "max_abs": 0.22362181544303894
+              },
+              "action_minus_state_max_abs": 0.24435360729694366
+            },
+            "infrared_valid": "0/1291"
+          }
+        }
+      ]
+    },
+    {
+      "address": "unifolm-wbt/unitree/G1_WBT_Dex1_Put_Clothes_into_Washing_Machine",
+      "repo": "unitreerobotics/G1_WBT_Dex1_Put_Clothes_into_Washing_Machine",
+      "revision": "9f160f07ff50a99793003242d25be6ba0877c22e",
+      "path": "",
+      "episodes": [
+        0
+      ],
+      "max_bytes": 3221225472,
+      "download_bytes": 919908916,
+      "archives": [],
+      "files": 9,
+      "prepare_seconds": 0.8,
+      "per_episode": [
+        {
+          "id": "0",
+          "streams": {
+            "action.action_base_pose": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                7
+              ],
+              "length": 958
+            },
+            "action.action_base_rot": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                4
+              ],
+              "length": 958
+            },
+            "action.action_d435": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 958
+            },
+            "action.action_torso": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 958
+            },
+            "action.base_command": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                4
+              ],
+              "length": 958
+            },
+            "action.hand_cmd": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                2
+              ],
+              "length": 958
+            },
+            "action.left_arm": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                7
+              ],
+              "length": 958
+            },
+            "action.left_ee_pose_gripper_base": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 958
+            },
+            "action.left_ee_pose_gripper_torso": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 958
+            },
+            "action.left_gripper": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                1
+              ],
+              "length": 958
+            },
+            "action.left_leg": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 958
+            },
+            "action.lower_body": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                15
+              ],
+              "length": 958
+            },
+            "action.right_arm": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                7
+              ],
+              "length": 958
+            },
+            "action.right_ee_pose_gripper_base": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 958
+            },
+            "action.right_ee_pose_gripper_torso": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 958
+            },
+            "action.right_gripper": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                1
+              ],
+              "length": 958
+            },
+            "action.right_leg": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 958
+            },
+            "action.waist_action_joint": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                3
+              ],
+              "length": 958
+            },
+            "annotation.tasks": {
+              "record": 1
+            },
+            "episode_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 958
+            },
+            "frame_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 958
+            },
+            "index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 958
+            },
+            "observation.images.head_stereo_left": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "length": 958
+            },
+            "observation.images.head_stereo_right": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "length": 958
+            },
+            "observation.images.wrist_left": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "length": 958
+            },
+            "observation.images.wrist_right": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "length": 958
+            },
+            "observation.state.hand_state": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                2
+              ],
+              "length": 958
+            },
+            "observation.state.left_arm": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                7
+              ],
+              "length": 958
+            },
+            "observation.state.left_ee_pose_gripper_base": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 958
+            },
+            "observation.state.left_ee_pose_gripper_torso": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 958
+            },
+            "observation.state.left_gripper": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                1
+              ],
+              "length": 958
+            },
+            "observation.state.left_leg": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 958
+            },
+            "observation.state.lower_body": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                15
+              ],
+              "length": 958
+            },
+            "observation.state.recomputed_ee_valid": {
+              "kind": "source",
+              "dtype": "int8",
+              "shape": [
+                1
+              ],
+              "length": 958
+            },
+            "observation.state.right_arm": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                7
+              ],
+              "length": 958
+            },
+            "observation.state.right_ee_pose_gripper_base": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 958
+            },
+            "observation.state.right_ee_pose_gripper_torso": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 958
+            },
+            "observation.state.right_gripper": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                1
+              ],
+              "length": 958
+            },
+            "observation.state.right_leg": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 958
+            },
+            "observation.state.state_base_pose": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                7
+              ],
+              "length": 958
+            },
+            "observation.state.state_base_rot": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 958
+            },
+            "observation.state.state_base_rot_quat": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                4
+              ],
+              "length": 958
+            },
+            "observation.state.state_d435": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 958
+            },
+            "observation.state.state_torso": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 958
+            },
+            "observation.state.waist_state_joint": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                3
+              ],
+              "length": 958
+            },
+            "task_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 958
+            },
+            "timestamp": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                1
+              ],
+              "length": 958
+            }
+          },
+          "values_equal_source_parquet": [
+            "observation.state.lower_body",
+            "observation.state.left_arm",
+            "observation.state.right_arm",
+            "observation.state.left_leg",
+            "observation.state.right_leg",
+            "observation.state.hand_state",
+            "observation.state.left_ee_pose_gripper_base",
+            "observation.state.right_ee_pose_gripper_base",
+            "observation.state.state_torso",
+            "observation.state.state_d435",
+            "observation.state.left_ee_pose_gripper_torso",
+            "observation.state.right_ee_pose_gripper_torso",
+            "observation.state.state_base_pose",
+            "observation.state.waist_state_joint",
+            "observation.state.left_gripper",
+            "observation.state.right_gripper",
+            "observation.state.recomputed_ee_valid",
+            "action.lower_body",
+            "action.left_arm",
+            "action.right_arm",
+            "action.left_leg",
+            "action.right_leg",
+            "action.hand_cmd",
+            "action.left_ee_pose_gripper_base",
+            "action.right_ee_pose_gripper_base",
+            "action.action_torso",
+            "action.action_d435",
+            "action.left_ee_pose_gripper_torso",
+            "action.right_ee_pose_gripper_torso",
+            "action.action_base_pose",
+            "action.base_command",
+            "action.waist_action_joint",
+            "action.left_gripper",
+            "action.right_gripper",
+            "timestamp",
+            "frame_index",
+            "episode_index",
+            "index",
+            "task_index",
+            "observation.state.state_base_rot",
+            "observation.state.state_base_rot_quat",
+            "action.action_base_rot"
+          ],
+          "values_differ_from_source_parquet": [],
+          "frames": {
+            "observation.images.head_stereo_left": {
+              "steps": [
+                0,
+                479,
+                957
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                132.78,
+                124.39,
+                131.6
+              ]
+            },
+            "observation.images.head_stereo_right": {
+              "steps": [
+                0,
+                479,
+                957
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                122.01,
+                116.12,
+                121.43
+              ]
+            },
+            "observation.images.wrist_left": {
+              "steps": [
+                0,
+                479,
+                957
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                97.95,
+                61.21,
+                114.54
+              ]
+            },
+            "observation.images.wrist_right": {
+              "steps": [
+                0,
+                479,
+                957
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                86.78,
+                67.37,
+                104.55
+              ]
+            }
+          },
+          "task_record": {
+            "scope": [
+              0,
+              958
+            ],
+            "tasks": [
+              "Pick up the clothes and place them into the washing machine"
+            ],
+            "in_meta_tasks": true
+          },
+          "probe": {
+            "action_base_pose": {
+              "state": "observation.state.state_base_pose",
+              "action_t_equals_state_t": "0/958",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "0/957",
+                "max_abs": 0.035237766802310944
+              },
+              "action_minus_state_max_abs": 0.035936955362558365
+            },
+            "action_base_rot": {
+              "state": "observation.state.state_base_rot_quat",
+              "action_t_equals_state_t": "0/958",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "0/957",
+                "max_abs": 0.035237766802310944
+              },
+              "action_minus_state_max_abs": 0.035936955362558365
+            },
+            "action_d435": {
+              "state": "observation.state.state_d435",
+              "action_t_equals_state_t": "0/958",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "0/957",
+                "max_abs": 0.3171307444572449
+              },
+              "action_minus_state_max_abs": 0.34118348360061646
+            },
+            "action_torso": {
+              "state": "observation.state.state_torso",
+              "action_t_equals_state_t": "0/958",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "0/957",
+                "max_abs": 0.09173554182052612
+              },
+              "action_minus_state_max_abs": 0.1058090329170227
+            },
+            "hand_cmd": {
+              "state": "observation.state.hand_state",
+              "action_t_equals_state_t": "0/958",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "0/957",
+                "max_abs": 4.346419334411621
+              },
+              "action_minus_state_max_abs": 5.089502811431885
+            },
+            "left_arm": {
+              "state": "observation.state.left_arm",
+              "action_t_equals_state_t": "0/958",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "0/957",
+                "max_abs": 0.26537013053894043
+              },
+              "action_minus_state_max_abs": 0.26710280776023865
+            },
+            "left_ee_pose_gripper_base": {
+              "state": "observation.state.left_ee_pose_gripper_base",
+              "action_t_equals_state_t": "0/958",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "0/957",
+                "max_abs": 0.5093960762023926
+              },
+              "action_minus_state_max_abs": 0.5127050280570984
+            },
+            "left_ee_pose_gripper_torso": {
+              "state": "observation.state.left_ee_pose_gripper_torso",
+              "action_t_equals_state_t": "0/958",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "0/957",
+                "max_abs": 0.4209858775138855
+              },
+              "action_minus_state_max_abs": 0.42137354612350464
+            },
+            "left_gripper": {
+              "state": "observation.state.left_gripper",
+              "action_t_equals_state_t": "0/958",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "0/957",
+                "max_abs": 3.706132411956787
+              },
+              "action_minus_state_max_abs": 4.354101181030273
+            },
+            "left_leg": {
+              "state": "observation.state.left_leg",
+              "action_t_equals_state_t": "0/958",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "0/957",
+                "max_abs": 0.2257515788078308
+              },
+              "action_minus_state_max_abs": 0.2735581398010254
+            },
+            "lower_body": {
+              "state": "observation.state.lower_body",
+              "action_t_equals_state_t": "0/958",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "0/957",
+                "max_abs": 0.2257515788078308
+              },
+              "action_minus_state_max_abs": 0.2735581398010254
+            },
+            "right_arm": {
+              "state": "observation.state.right_arm",
+              "action_t_equals_state_t": "0/958",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "0/957",
+                "max_abs": 0.3327174186706543
+              },
+              "action_minus_state_max_abs": 0.34125685691833496
+            },
+            "right_ee_pose_gripper_base": {
+              "state": "observation.state.right_ee_pose_gripper_base",
+              "action_t_equals_state_t": "0/958",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "0/957",
+                "max_abs": 0.4778355360031128
+              },
+              "action_minus_state_max_abs": 0.4901927709579468
+            },
+            "right_ee_pose_gripper_torso": {
+              "state": "observation.state.right_ee_pose_gripper_torso",
+              "action_t_equals_state_t": "0/958",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "0/957",
+                "max_abs": 0.41568756103515625
+              },
+              "action_minus_state_max_abs": 0.4259757399559021
+            },
+            "right_gripper": {
+              "state": "observation.state.right_gripper",
+              "action_t_equals_state_t": "0/958",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "0/957",
+                "max_abs": 4.346419334411621
+              },
+              "action_minus_state_max_abs": 5.089502811431885
+            },
+            "right_leg": {
+              "state": "observation.state.right_leg",
+              "action_t_equals_state_t": "0/958",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "0/957",
+                "max_abs": 0.16167059540748596
+              },
+              "action_minus_state_max_abs": 0.17790046334266663
+            },
+            "waist_action_joint": {
+              "state": "observation.state.waist_state_joint",
+              "action_t_equals_state_t": "0/958",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "0/957",
+                "max_abs": 0.09218433499336243
+              },
+              "action_minus_state_max_abs": 0.10579937696456909
+            }
+          }
+        }
+      ]
+    },
+    {
+      "address": "unifolm-wbt/unitree/G1_WBT_Inspire_Take_Plates_Into_Dishwasher",
+      "repo": "unitreerobotics/G1_WBT_Inspire_Take_Plates_Into_Dishwasher",
+      "revision": "314cf82c9086a72501364f11f4a9ea18e94265a5",
+      "path": "",
+      "episodes": [
+        0
+      ],
+      "max_bytes": 3221225472,
+      "download_bytes": 893798066,
+      "archives": [],
+      "files": 9,
+      "prepare_seconds": 0.8,
+      "per_episode": [
+        {
+          "id": "0",
+          "streams": {
+            "action.ee_action": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                12
+              ],
+              "length": 1737
+            },
+            "action.hand_cmd": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                12
+              ],
+              "length": 1737
+            },
+            "action.robot_q_desired": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                36
+              ],
+              "length": 1737
+            },
+            "annotation.tasks": {
+              "record": 1
+            },
+            "episode_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 1737
+            },
+            "frame_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 1737
+            },
+            "index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 1737
+            },
+            "observation.images.head_stereo_left": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "length": 1737
+            },
+            "observation.images.head_stereo_right": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "length": 1737
+            },
+            "observation.images.wrist_left": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "length": 1737
+            },
+            "observation.images.wrist_right": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "length": 1737
+            },
+            "observation.state.ee_state": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                12
+              ],
+              "length": 1737
+            },
+            "observation.state.hand_state": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                12
+              ],
+              "length": 1737
+            },
+            "observation.state.robot_q_current": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                36
+              ],
+              "length": 1737
+            },
+            "task_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 1737
+            },
+            "timestamp": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                1
+              ],
+              "length": 1737
+            }
+          },
+          "values_equal_source_parquet": [
+            "observation.state.ee_state",
+            "observation.state.hand_state",
+            "observation.state.robot_q_current",
+            "action.ee_action",
+            "action.hand_cmd",
+            "action.robot_q_desired",
+            "timestamp",
+            "frame_index",
+            "episode_index",
+            "index",
+            "task_index"
+          ],
+          "values_differ_from_source_parquet": [],
+          "frames": {
+            "observation.images.head_stereo_left": {
+              "steps": [
+                0,
+                868,
+                1736
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                129.39,
+                126.45,
+                130.06
+              ]
+            },
+            "observation.images.head_stereo_right": {
+              "steps": [
+                0,
+                868,
+                1736
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                129.84,
+                126.57,
+                130.67
+              ]
+            },
+            "observation.images.wrist_left": {
+              "steps": [
+                0,
+                868,
+                1736
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                148.39,
+                132.87,
+                139.46
+              ]
+            },
+            "observation.images.wrist_right": {
+              "steps": [
+                0,
+                868,
+                1736
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                141.16,
+                131.57,
+                140.91
+              ]
+            }
+          },
+          "task_record": {
+            "scope": [
+              0,
+              1737
+            ],
+            "tasks": [
+              "pick up plates and place into dishwasher."
+            ],
+            "in_meta_tasks": true
+          },
+          "probe": {
+            "ee_action": {
+              "state": "observation.state.ee_state",
+              "action_t_equals_state_t": "0/1737",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "0/1736",
+                "max_abs": 0.8561435341835022
+              },
+              "action_minus_state_max_abs": 0.8651213049888611
+            },
+            "hand_cmd": {
+              "state": "observation.state.hand_state",
+              "action_t_equals_state_t": "0/1737",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "0/1736",
+                "max_abs": 0.7059999704360962
+              },
+              "action_minus_state_max_abs": 0.7059999704360962
+            },
+            "robot_q_desired": {
+              "state": "observation.state.robot_q_current",
+              "action_t_equals_state_t": "0/1737",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "0/1736",
+                "max_abs": 0.3685470521450043
+              },
+              "action_minus_state_max_abs": 0.3735804259777069
+            }
+          }
+        }
+      ]
+    },
+    {
+      "address": "unifolm-wbt/unitree/G1_WBT_Inspire_Pickup_Pillow_MainCamOnly",
+      "repo": "unitreerobotics/G1_WBT_Inspire_Pickup_Pillow_MainCamOnly",
+      "revision": "24e3e4d88a5020bdb4b3046ec09b09dc56f8d1f1",
+      "path": "G1_WB_Dex5_Pickup_Pillow",
+      "episodes": [
+        0
+      ],
+      "max_bytes": 3221225472,
+      "download_bytes": 510005393,
+      "archives": [],
+      "files": 7,
+      "prepare_seconds": 0.4,
+      "per_episode": [
+        {
+          "id": "0",
+          "streams": {
+            "action.ee_action": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                12
+              ],
+              "length": 261
+            },
+            "action.hand_cmd": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                12
+              ],
+              "length": 261
+            },
+            "action.robot_q_desired": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                36
+              ],
+              "length": 261
+            },
+            "annotation.tasks": {
+              "record": 1
+            },
+            "episode_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 261
+            },
+            "frame_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 261
+            },
+            "index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 261
+            },
+            "observation.images.cam_0": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "length": 261
+            },
+            "observation.images.cam_1": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "length": 261
+            },
+            "observation.state.ee_state": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                12
+              ],
+              "length": 261
+            },
+            "observation.state.hand_state": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                12
+              ],
+              "length": 261
+            },
+            "observation.state.robot_q_current": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                36
+              ],
+              "length": 261
+            },
+            "task_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 261
+            },
+            "timestamp": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                1
+              ],
+              "length": 261
+            }
+          },
+          "values_equal_source_parquet": [
+            "observation.state.ee_state",
+            "observation.state.hand_state",
+            "observation.state.robot_q_current",
+            "action.ee_action",
+            "action.hand_cmd",
+            "action.robot_q_desired",
+            "timestamp",
+            "frame_index",
+            "episode_index",
+            "index",
+            "task_index"
+          ],
+          "values_differ_from_source_parquet": [],
+          "frames": {
+            "observation.images.cam_0": {
+              "steps": [
+                0,
+                130,
+                260
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                128.24,
+                127.53,
+                118.16
+              ]
+            },
+            "observation.images.cam_1": {
+              "steps": [
+                0,
+                130,
+                260
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                128.84,
+                127.15,
+                119.26
+              ]
+            }
+          },
+          "task_record": {
+            "scope": [
+              0,
+              261
+            ],
+            "tasks": [
+              "Pick up the pillow and put it on the sofa."
+            ],
+            "in_meta_tasks": true
+          },
+          "probe": {
+            "ee_action": {
+              "state": "observation.state.ee_state",
+              "action_t_equals_state_t": "0/261",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "0/260",
+                "max_abs": 0.5332316756248474
+              },
+              "action_minus_state_max_abs": 0.5531818866729736
+            },
+            "hand_cmd": {
+              "state": "observation.state.hand_state",
+              "action_t_equals_state_t": "0/261",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "0/260",
+                "max_abs": 0.5019999742507935
+              },
+              "action_minus_state_max_abs": 0.5019999742507935
+            },
+            "robot_q_desired": {
+              "state": "observation.state.robot_q_current",
+              "action_t_equals_state_t": "0/261",
+              "action_t_vs_state_t_plus_1": {
+                "equal_steps": "0/260",
+                "max_abs": 0.327688992023468
+              },
+              "action_minus_state_max_abs": 0.3467438817024231
+            }
+          }
+        }
+      ]
+    },
+    {
+      "address": "hiw-500/bitrobot-lerobot/all",
+      "repo": "BitRobot/HIW-500-LeRobot",
+      "revision": "2d32431d3be3b0621c462759b02f7b378e53c2cc",
+      "path": "",
+      "episodes": [
+        0,
+        23742
+      ],
+      "max_bytes": 12884901888,
+      "download_bytes": 1338640894,
+      "archives": [],
+      "files": 13,
+      "prepare_seconds": 1.1,
+      "per_episode": [
+        {
+          "id": "0",
+          "streams": {
+            "action": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                23
+              ],
+              "length": 17265
+            },
+            "annotation.tasks": {
+              "record": 1
+            },
+            "episode_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 17265
+            },
+            "frame_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 17265
+            },
+            "index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 17265
+            },
+            "language_events": {
+              "kind": "source",
+              "dtype": "language",
+              "shape": [
+                1
+              ],
+              "length": 17265
+            },
+            "language_persistent": {
+              "kind": "source",
+              "dtype": "language",
+              "shape": [
+                1
+              ],
+              "length": 17265
+            },
+            "observation.images.head": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                480,
+                1280,
+                3
+              ],
+              "length": 17265
+            },
+            "observation.images.left_wrist": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "length": 17265
+            },
+            "observation.images.right_wrist": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "length": 17265
+            },
+            "observation.state": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                29
+              ],
+              "length": 17265
+            },
+            "observation.state.wbc": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                23
+              ],
+              "length": 17265
+            },
+            "task_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 17265
+            },
+            "timestamp": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                1
+              ],
+              "length": 17265
+            }
+          },
+          "values_equal_source_parquet": [
+            "observation.state",
+            "observation.state.wbc",
+            "action",
+            "timestamp",
+            "frame_index",
+            "episode_index",
+            "index",
+            "task_index",
+            "language_persistent",
+            "language_events"
+          ],
+          "values_differ_from_source_parquet": [],
+          "frames": {
+            "observation.images.head": {
+              "steps": [
+                0,
+                8632,
+                17264
+              ],
+              "shape": [
+                480,
+                1280,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                124.53,
+                128.68,
+                129.11
+              ]
+            },
+            "observation.images.left_wrist": {
+              "steps": [
+                0,
+                8632,
+                17264
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                114.5,
+                113.95,
+                109.99
+              ]
+            },
+            "observation.images.right_wrist": {
+              "steps": [
+                0,
+                8632,
+                17264
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                121.9,
+                111.07,
+                120.7
+              ]
+            }
+          },
+          "task_record": {
+            "scope": [
+              0,
+              17265
+            ],
+            "tasks": [
+              "clean up the room"
+            ],
+            "in_meta_tasks": true
+          },
+          "probe": {
+            "action_equals_state_wbc": "0/17265",
+            "action_t_vs_state_wbc_t_plus_1": {
+              "equal_steps": "0/17264",
+              "max_abs": 10.0
+            },
+            "trigger_squeeze_range": [
+              [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                10.0,
+                1.0,
+                10.0,
+                1.0
+              ]
+            ],
+            "language_persistent_first": "[{'role': 'assistant', 'content': 'clean up the room', 'style': 'subtask', 'timestamp': 0.0, 'camera': None, 'tool_calls': None}, {'role': 'assistant', 'content': 'move to bed', 'style': 'subtask', 't",
+            "language_events_distinct": 1
+          }
+        },
+        {
+          "id": "23742",
+          "streams": {
+            "action": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                23
+              ],
+              "length": 3601
+            },
+            "annotation.tasks": {
+              "record": 1
+            },
+            "episode_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 3601
+            },
+            "frame_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 3601
+            },
+            "index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 3601
+            },
+            "language_events": {
+              "kind": "source",
+              "dtype": "language",
+              "shape": [
+                1
+              ],
+              "length": 3601
+            },
+            "language_persistent": {
+              "kind": "source",
+              "dtype": "language",
+              "shape": [
+                1
+              ],
+              "length": 3601
+            },
+            "observation.images.head": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                480,
+                1280,
+                3
+              ],
+              "length": 3601
+            },
+            "observation.images.left_wrist": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "length": 3601
+            },
+            "observation.images.right_wrist": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "length": 3601
+            },
+            "observation.state": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                29
+              ],
+              "length": 3601
+            },
+            "observation.state.wbc": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                23
+              ],
+              "length": 3601
+            },
+            "task_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 3601
+            },
+            "timestamp": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                1
+              ],
+              "length": 3601
+            }
+          },
+          "values_equal_source_parquet": [
+            "observation.state",
+            "observation.state.wbc",
+            "action",
+            "timestamp",
+            "frame_index",
+            "episode_index",
+            "index",
+            "task_index",
+            "language_persistent",
+            "language_events"
+          ],
+          "values_differ_from_source_parquet": [],
+          "frames": {
+            "observation.images.head": {
+              "steps": [
+                0,
+                1800,
+                3600
+              ],
+              "shape": [
+                480,
+                1280,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                94.55,
+                90.24,
+                92.6
+              ]
+            },
+            "observation.images.left_wrist": {
+              "steps": [
+                0,
+                1800,
+                3600
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                85.44,
+                100.87,
+                57.14
+              ]
+            },
+            "observation.images.right_wrist": {
+              "steps": [
+                0,
+                1800,
+                3600
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                71.69,
+                104.12,
+                57.62
+              ]
+            }
+          },
+          "task_record": {
+            "scope": [
+              0,
+              3601
+            ],
+            "tasks": [
+              "building children table"
+            ],
+            "in_meta_tasks": true
+          },
+          "probe": {
+            "action_equals_state_wbc": "0/3601",
+            "action_t_vs_state_wbc_t_plus_1": {
+              "equal_steps": "0/3600",
+              "max_abs": 10.0
+            },
+            "trigger_squeeze_range": [
+              [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                10.0,
+                1.0,
+                10.0,
+                1.0
+              ]
+            ],
+            "language_persistent_first": "[{'role': 'assistant', 'content': 'building children table', 'style': 'subtask', 'timestamp': 0.0, 'camera': None, 'tool_calls': None}, {'role': 'assistant', 'content': 'move to table', 'style': 'subt",
+            "language_events_distinct": 1
+          }
+        }
+      ]
+    },
+    {
+      "address": "hifi-umi-2k/simpleai/chunk-0397",
+      "repo": "simple-world-lab/HiFi-UMI-2K",
+      "revision": "a53b7b5784afdd50b2fda9195c9f724ef75ffdaf",
+      "path": "chunk-0397/part-0000",
+      "episodes": [
+        0
+      ],
+      "max_bytes": 25769803776,
+      "download_bytes": 20061553921,
+      "archives": [],
+      "files": 12,
+      "prepare_seconds": 17.3,
+      "per_episode": [
+        {
+          "id": "0",
+          "streams": {
+            "action": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                20
+              ],
+              "length": 1581
+            },
+            "action_valid": {
+              "kind": "source",
+              "dtype": "bool",
+              "shape": [
+                20
+              ],
+              "length": 1581
+            },
+            "annotation.tasks": {
+              "record": 1
+            },
+            "episode_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 1581
+            },
+            "frame_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 1581
+            },
+            "index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 1581
+            },
+            "observation.images.head_main": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                512,
+                640,
+                3
+              ],
+              "length": 1581
+            },
+            "observation.images.head_main_stereo_right": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                512,
+                640,
+                3
+              ],
+              "length": 1581
+            },
+            "observation.images.left_hand_down": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                512,
+                640,
+                3
+              ],
+              "length": 1581
+            },
+            "observation.images.left_hand_up": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                512,
+                640,
+                3
+              ],
+              "length": 1581
+            },
+            "observation.images.right_hand_down": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                512,
+                640,
+                3
+              ],
+              "length": 1581
+            },
+            "observation.images.right_hand_up": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                512,
+                640,
+                3
+              ],
+              "length": 1581
+            },
+            "observation.state": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                20
+              ],
+              "length": 1581
+            },
+            "observation.state_valid": {
+              "kind": "source",
+              "dtype": "bool",
+              "shape": [
+                20
+              ],
+              "length": 1581
+            },
+            "task_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 1581
+            },
+            "timestamp": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                1
+              ],
+              "length": 1581
+            },
+            "valid.frame": {
+              "kind": "source",
+              "dtype": "bool",
+              "shape": [
+                1
+              ],
+              "length": 1581
+            }
+          },
+          "values_equal_source_parquet": [
+            "observation.state",
+            "observation.state_valid",
+            "action",
+            "action_valid",
+            "timestamp",
+            "frame_index",
+            "episode_index",
+            "index",
+            "task_index",
+            "valid.frame"
+          ],
+          "values_differ_from_source_parquet": [],
+          "frames": {
+            "observation.images.head_main": {
+              "steps": [
+                0,
+                790,
+                1580
+              ],
+              "shape": [
+                512,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                87.37,
+                87.87,
+                87.55
+              ]
+            },
+            "observation.images.head_main_stereo_right": {
+              "steps": [
+                0,
+                790,
+                1580
+              ],
+              "shape": [
+                512,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                87.1,
+                87.86,
+                87.59
+              ]
+            },
+            "observation.images.left_hand_down": {
+              "steps": [
+                0,
+                790,
+                1580
+              ],
+              "shape": [
+                512,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                101.61,
+                101.32,
+                101.91
+              ]
+            },
+            "observation.images.left_hand_up": {
+              "steps": [
+                0,
+                790,
+                1580
+              ],
+              "shape": [
+                512,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                100.35,
+                102.74,
+                102.89
+              ]
+            },
+            "observation.images.right_hand_down": {
+              "steps": [
+                0,
+                790,
+                1580
+              ],
+              "shape": [
+                512,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                98.91,
+                99.88,
+                99.69
+              ]
+            },
+            "observation.images.right_hand_up": {
+              "steps": [
+                0,
+                790,
+                1580
+              ],
+              "shape": [
+                512,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                101.73,
+                101.76,
+                101.85
+              ]
+            }
+          },
+          "task_record": {
+            "scope": [
+              0,
+              1581
+            ],
+            "tasks": [
+              "Turn the faucet on and off."
+            ],
+            "in_meta_tasks": true
+          },
+          "probe": {
+            "action_t_vs_state_t_plus_1": {
+              "equal_steps": "1580/1580",
+              "max_abs": 0.0
+            },
+            "last_action_equals_last_state": true,
+            "valid_frames": "1581/1581",
+            "state_valid_all": "1581/1581",
+            "action_valid_all": "1581/1581",
+            "gripper_rad_range": [
+              -0.0,
+              0.3006608784198761
+            ],
+            "rot6d_row_norms": [
+              1.0,
+              1.0
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "unifolm_wbt_totals": {
+    "repositories": 59,
+    "episodes": 14343,
+    "frames": 15014476,
+    "hours_at_30fps": 139.0,
+    "fps": [
+      30
+    ],
+    "robot_types": {
+      "unitree_g1_brainco": 29,
+      "unitree_g1_dex1": 1,
+      "unitree_g1_inspire": 25,
+      "unitree_g1": 4
+    },
+    "feature_layouts": [
+      {
+        "repositories": 32,
+        "features": [
+          "action.action_base_pose",
+          "action.action_base_rot",
+          "action.action_d435",
+          "action.action_torso",
+          "action.base_command",
+          "action.hand_cmd",
+          "action.left_arm",
+          "action.left_ee_pose_gripper_base",
+          "action.left_ee_pose_gripper_torso",
+          "action.left_fig6d",
+          "action.left_leg",
+          "action.lower_body",
+          "action.right_arm",
+          "action.right_ee_pose_gripper_base",
+          "action.right_ee_pose_gripper_torso",
+          "action.right_fig6d",
+          "action.right_leg",
+          "action.waist_action_joint",
+          "observation.images.head_stereo_left",
+          "observation.images.head_stereo_right",
+          "observation.images.wrist_left",
+          "observation.images.wrist_right",
+          "observation.state.hand_state",
+          "observation.state.left_arm",
+          "observation.state.left_ee_pose_gripper_base",
+          "observation.state.left_ee_pose_gripper_torso",
+          "observation.state.left_fig6d",
+          "observation.state.left_leg",
+          "observation.state.lower_body",
+          "observation.state.recomputed_ee_valid",
+          "observation.state.right_arm",
+          "observation.state.right_ee_pose_gripper_base",
+          "observation.state.right_ee_pose_gripper_torso",
+          "observation.state.right_fig6d",
+          "observation.state.right_leg",
+          "observation.state.state_base_pose",
+          "observation.state.state_base_rot",
+          "observation.state.state_base_rot_quat",
+          "observation.state.state_d435",
+          "observation.state.state_torso",
+          "observation.state.waist_state_joint"
+        ]
+      },
+      {
+        "repositories": 20,
+        "features": [
+          "action.action_base_pose",
+          "action.action_base_rot",
+          "action.action_d435",
+          "action.action_torso",
+          "action.base_command",
+          "action.hand_cmd",
+          "action.left_arm",
+          "action.left_ee_pose_gripper_base",
+          "action.left_ee_pose_gripper_torso",
+          "action.left_fig6d",
+          "action.left_leg",
+          "action.lower_body",
+          "action.right_arm",
+          "action.right_ee_pose_gripper_base",
+          "action.right_ee_pose_gripper_torso",
+          "action.right_fig6d",
+          "action.right_leg",
+          "action.waist_action_joint",
+          "observation.images.head_stereo_left",
+          "observation.images.head_stereo_right",
+          "observation.images.wrist_left",
+          "observation.images.wrist_left_ir",
+          "observation.images.wrist_right",
+          "observation.images.wrist_right_ir",
+          "observation.infrared_valid",
+          "observation.state.hand_state",
+          "observation.state.left_arm",
+          "observation.state.left_ee_pose_gripper_base",
+          "observation.state.left_ee_pose_gripper_torso",
+          "observation.state.left_fig6d",
+          "observation.state.left_leg",
+          "observation.state.lower_body",
+          "observation.state.recomputed_ee_valid",
+          "observation.state.right_arm",
+          "observation.state.right_ee_pose_gripper_base",
+          "observation.state.right_ee_pose_gripper_torso",
+          "observation.state.right_fig6d",
+          "observation.state.right_leg",
+          "observation.state.state_base_pose",
+          "observation.state.state_base_rot",
+          "observation.state.state_base_rot_quat",
+          "observation.state.state_d435",
+          "observation.state.state_torso",
+          "observation.state.waist_state_joint"
+        ]
+      },
+      {
+        "repositories": 3,
+        "features": [
+          "action.ee_action",
+          "action.hand_cmd",
+          "action.robot_q_desired",
+          "observation.images.cam_0",
+          "observation.images.cam_1",
+          "observation.state.ee_state",
+          "observation.state.hand_state",
+          "observation.state.robot_q_current"
+        ]
+      },
+      {
+        "repositories": 1,
+        "features": [
+          "action.action_base_pose",
+          "action.action_base_rot",
+          "action.action_d435",
+          "action.action_torso",
+          "action.base_command",
+          "action.hand_cmd",
+          "action.left_arm",
+          "action.left_ee_pose_gripper_base",
+          "action.left_ee_pose_gripper_torso",
+          "action.left_fig6d",
+          "action.left_leg",
+          "action.lower_body",
+          "action.right_arm",
+          "action.right_ee_pose_gripper_base",
+          "action.right_ee_pose_gripper_torso",
+          "action.right_fig6d",
+          "action.right_leg",
+          "action.waist_action_joint",
+          "observation.images.head_stereo_left",
+          "observation.images.head_stereo_left_rec",
+          "observation.images.head_stereo_right",
+          "observation.images.head_stereo_right_rec",
+          "observation.images.wrist_left",
+          "observation.images.wrist_left_ir",
+          "observation.images.wrist_right",
+          "observation.images.wrist_right_ir",
+          "observation.infrared_valid",
+          "observation.state.hand_state",
+          "observation.state.left_arm",
+          "observation.state.left_ee_pose_gripper_base",
+          "observation.state.left_ee_pose_gripper_torso",
+          "observation.state.left_fig6d",
+          "observation.state.left_leg",
+          "observation.state.lower_body",
+          "observation.state.recomputed_ee_valid",
+          "observation.state.right_arm",
+          "observation.state.right_ee_pose_gripper_base",
+          "observation.state.right_ee_pose_gripper_torso",
+          "observation.state.right_fig6d",
+          "observation.state.right_leg",
+          "observation.state.state_base_pose",
+          "observation.state.state_base_rot",
+          "observation.state.state_base_rot_quat",
+          "observation.state.state_d435",
+          "observation.state.state_torso",
+          "observation.state.waist_state_joint"
+        ]
+      },
+      {
+        "repositories": 1,
+        "features": [
+          "action.action_base_pose",
+          "action.action_base_rot",
+          "action.action_d435",
+          "action.action_torso",
+          "action.base_command",
+          "action.hand_cmd",
+          "action.left_arm",
+          "action.left_ee_pose_gripper_base",
+          "action.left_ee_pose_gripper_torso",
+          "action.left_gripper",
+          "action.left_leg",
+          "action.lower_body",
+          "action.right_arm",
+          "action.right_ee_pose_gripper_base",
+          "action.right_ee_pose_gripper_torso",
+          "action.right_gripper",
+          "action.right_leg",
+          "action.waist_action_joint",
+          "observation.images.head_stereo_left",
+          "observation.images.head_stereo_right",
+          "observation.images.wrist_left",
+          "observation.images.wrist_right",
+          "observation.state.hand_state",
+          "observation.state.left_arm",
+          "observation.state.left_ee_pose_gripper_base",
+          "observation.state.left_ee_pose_gripper_torso",
+          "observation.state.left_gripper",
+          "observation.state.left_leg",
+          "observation.state.lower_body",
+          "observation.state.recomputed_ee_valid",
+          "observation.state.right_arm",
+          "observation.state.right_ee_pose_gripper_base",
+          "observation.state.right_ee_pose_gripper_torso",
+          "observation.state.right_gripper",
+          "observation.state.right_leg",
+          "observation.state.state_base_pose",
+          "observation.state.state_base_rot",
+          "observation.state.state_base_rot_quat",
+          "observation.state.state_d435",
+          "observation.state.state_torso",
+          "observation.state.waist_state_joint"
+        ]
+      },
+      {
+        "repositories": 1,
+        "features": [
+          "action.action_base_pose",
+          "action.action_d435",
+          "action.action_torso",
+          "action.base_command",
+          "action.hand_cmd",
+          "action.left_arm",
+          "action.left_ee_pose_gripper_base",
+          "action.left_ee_pose_gripper_torso",
+          "action.left_fig6d",
+          "action.left_leg",
+          "action.lower_body",
+          "action.right_arm",
+          "action.right_ee_pose_gripper_base",
+          "action.right_ee_pose_gripper_torso",
+          "action.right_fig6d",
+          "action.right_leg",
+          "action.waist_action_joint",
+          "observation.images.head_stereo_left",
+          "observation.images.head_stereo_right",
+          "observation.images.wrist_left",
+          "observation.images.wrist_right",
+          "observation.state.hand_state",
+          "observation.state.left_arm",
+          "observation.state.left_ee_pose_gripper_base",
+          "observation.state.left_ee_pose_gripper_torso",
+          "observation.state.left_fig6d",
+          "observation.state.left_leg",
+          "observation.state.lower_body",
+          "observation.state.recomputed_ee_valid",
+          "observation.state.right_arm",
+          "observation.state.right_ee_pose_gripper_base",
+          "observation.state.right_ee_pose_gripper_torso",
+          "observation.state.right_fig6d",
+          "observation.state.right_leg",
+          "observation.state.state_base_pose",
+          "observation.state.state_d435",
+          "observation.state.state_torso",
+          "observation.state.waist_state_joint"
+        ]
+      },
+      {
+        "repositories": 1,
+        "features": [
+          "action.ee_action",
+          "action.hand_cmd",
+          "action.robot_q_desired",
+          "observation.images.head_stereo_left",
+          "observation.images.head_stereo_right",
+          "observation.images.wrist_left",
+          "observation.images.wrist_right",
+          "observation.state.ee_state",
+          "observation.state.hand_state",
+          "observation.state.robot_q_current"
+        ]
+      }
+    ],
+    "per_repository": {
+      "G1_WBT_Brainco_Adjust_Sickbed": {
+        "robot_type": "unitree_g1_brainco",
+        "episodes": 200,
+        "frames": 159874,
+        "fps": 30
+      },
+      "G1_WBT_Brainco_Clean_Tea_Table_Garbage": {
+        "robot_type": "unitree_g1_brainco",
+        "episodes": 74,
+        "frames": 57617,
+        "fps": 30
+      },
+      "G1_WBT_Brainco_Collect_Plates_Into_Dishwasher": {
+        "robot_type": "unitree_g1_brainco",
+        "episodes": 300,
+        "frames": 426897,
+        "fps": 30
+      },
+      "G1_WBT_Brainco_Empty_Folder_In_Cabinet": {
+        "robot_type": "unitree_g1_brainco",
+        "episodes": 298,
+        "frames": 416070,
+        "fps": 30
+      },
+      "G1_WBT_Brainco_Hang_Up_Clothes": {
+        "robot_type": "unitree_g1_brainco",
+        "episodes": 200,
+        "frames": 154360,
+        "fps": 30
+      },
+      "G1_WBT_Brainco_Laundry_Basket_Washer": {
+        "robot_type": "unitree_g1_brainco",
+        "episodes": 300,
+        "frames": 679803,
+        "fps": 30
+      },
+      "G1_WBT_Brainco_Make_Bed": {
+        "robot_type": "unitree_g1_brainco",
+        "episodes": 200,
+        "frames": 120324,
+        "fps": 30
+      },
+      "G1_WBT_Brainco_Make_The_Bed": {
+        "robot_type": "unitree_g1_brainco",
+        "episodes": 300,
+        "frames": 206992,
+        "fps": 30
+      },
+      "G1_WBT_Brainco_Pick_Cloth_On_Bed_And_Put_In_Laundry": {
+        "robot_type": "unitree_g1_brainco",
+        "episodes": 200,
+        "frames": 166251,
+        "fps": 30
+      },
+      "G1_WBT_Brainco_Pick_Up_Clothes": {
+        "robot_type": "unitree_g1_brainco",
+        "episodes": 200,
+        "frames": 229944,
+        "fps": 30
+      },
+      "G1_WBT_Brainco_Pick_Up_Cushion": {
+        "robot_type": "unitree_g1_brainco",
+        "episodes": 200,
+        "frames": 121683,
+        "fps": 30
+      },
+      "G1_WBT_Brainco_Pick_Up_Drinks": {
+        "robot_type": "unitree_g1_brainco",
+        "episodes": 200,
+        "frames": 169870,
+        "fps": 30
+      },
+      "G1_WBT_Brainco_Pick_Up_Fruit": {
+        "robot_type": "unitree_g1_brainco",
+        "episodes": 200,
+        "frames": 114423,
+        "fps": 30
+      },
+      "G1_WBT_Brainco_Pick_Up_Medicine": {
+        "robot_type": "unitree_g1_brainco",
+        "episodes": 200,
+        "frames": 141515,
+        "fps": 30
+      },
+      "G1_WBT_Brainco_Pick_Up_Medicine_v0": {
+        "robot_type": "unitree_g1_brainco",
+        "episodes": 300,
+        "frames": 236536,
+        "fps": 30
+      },
+      "G1_WBT_Brainco_Pick_Up_Multiple_Cushions": {
+        "robot_type": "unitree_g1_brainco",
+        "episodes": 400,
+        "frames": 425554,
+        "fps": 30
+      },
+      "G1_WBT_Brainco_Pickup_Pillow": {
+        "robot_type": "unitree_g1_brainco",
+        "episodes": 300,
+        "frames": 177811,
+        "fps": 30
+      },
+      "G1_WBT_Brainco_Plastic_Box_Parts": {
+        "robot_type": "unitree_g1_brainco",
+        "episodes": 400,
+        "frames": 868182,
+        "fps": 30
+      },
+      "G1_WBT_Brainco_Put_Clothes_Into_Washing_Machine": {
+        "robot_type": "unitree_g1_brainco",
+        "episodes": 200,
+        "frames": 216952,
+        "fps": 30
+      },
+      "G1_WBT_Brainco_Put_Drinks_Into_Fridge": {
+        "robot_type": "unitree_g1_brainco",
+        "episodes": 200,
+        "frames": 127423,
+        "fps": 30
+      },
+      "G1_WBT_Brainco_Put_Plate_Into_Dishwasher": {
+        "robot_type": "unitree_g1_brainco",
+        "episodes": 200,
+        "frames": 260411,
+        "fps": 30
+      },
+      "G1_WBT_Brainco_Put_Sink_Towel": {
+        "robot_type": "unitree_g1_brainco",
+        "episodes": 200,
+        "frames": 362423,
+        "fps": 30
+      },
+      "G1_WBT_Brainco_Put_Vegetables_Into_Basket": {
+        "robot_type": "unitree_g1_brainco",
+        "episodes": 200,
+        "frames": 186640,
+        "fps": 30
+      },
+      "G1_WBT_Brainco_Sort_Fruit": {
+        "robot_type": "unitree_g1_brainco",
+        "episodes": 200,
+        "frames": 248992,
+        "fps": 30
+      },
+      "G1_WBT_Brainco_Supermarket_Shelf_Organizing": {
+        "robot_type": "unitree_g1_brainco",
+        "episodes": 200,
+        "frames": 213343,
+        "fps": 30
+      },
+      "G1_WBT_Brainco_Tidy_Living_Room_Slippers": {
+        "robot_type": "unitree_g1_brainco",
+        "episodes": 355,
+        "frames": 301616,
+        "fps": 30
+      },
+      "G1_WBT_Brainco_Tidy_The_Bed": {
+        "robot_type": "unitree_g1_brainco",
+        "episodes": 200,
+        "frames": 194275,
+        "fps": 30
+      },
+      "G1_WBT_Brainco_Tidy_The_Bed_And_Pick_Cloth_On_Bed_And_Put_In_Laundry": {
+        "robot_type": "unitree_g1_brainco",
+        "episodes": 187,
+        "frames": 165329,
+        "fps": 30
+      },
+      "G1_WBT_Brainco_Walk_To_Table_Put_Cups_And_Rack_Plates_In_Dishwasher": {
+        "robot_type": "unitree_g1_brainco",
+        "episodes": 200,
+        "frames": 363567,
+        "fps": 30
+      },
+      "G1_WBT_Dex1_Put_Clothes_into_Washing_Machine": {
+        "robot_type": "unitree_g1_dex1",
+        "episodes": 154,
+        "frames": 123603,
+        "fps": 30
+      },
+      "G1_WBT_Inspire_Clean_Living_Room": {
+        "robot_type": "unitree_g1_inspire",
+        "episodes": 200,
+        "frames": 193187,
+        "fps": 30
+      },
+      "G1_WBT_Inspire_Clean_The_Living_Room": {
+        "robot_type": "unitree_g1_inspire",
+        "episodes": 300,
+        "frames": 280339,
+        "fps": 30
+      },
+      "G1_WBT_Inspire_Collect_Clothes_MainCamOnly": {
+        "robot_type": "unitree_g1",
+        "episodes": 336,
+        "frames": 89075,
+        "fps": 30
+      },
+      "G1_WBT_Inspire_Empty_Folder_In_Cabinet": {
+        "robot_type": "unitree_g1_inspire",
+        "episodes": 200,
+        "frames": 264038,
+        "fps": 30
+      },
+      "G1_WBT_Inspire_Hang_Up_Clothes": {
+        "robot_type": "unitree_g1_inspire",
+        "episodes": 200,
+        "frames": 132565,
+        "fps": 30
+      },
+      "G1_WBT_Inspire_Pick_Cloth_On_Bed_And_Put_In_Laundry": {
+        "robot_type": "unitree_g1_inspire",
+        "episodes": 200,
+        "frames": 196519,
+        "fps": 30
+      },
+      "G1_WBT_Inspire_Pick_Up_Basket_And_Put_Vegetables_Into_Basket": {
+        "robot_type": "unitree_g1_inspire",
+        "episodes": 199,
+        "frames": 343694,
+        "fps": 30
+      },
+      "G1_WBT_Inspire_Pick_Up_Clothes": {
+        "robot_type": "unitree_g1_inspire",
+        "episodes": 200,
+        "frames": 153472,
+        "fps": 30
+      },
+      "G1_WBT_Inspire_Pick_Up_Drinks": {
+        "robot_type": "unitree_g1_inspire",
+        "episodes": 200,
+        "frames": 232955,
+        "fps": 30
+      },
+      "G1_WBT_Inspire_Pick_Up_Drinks_v0": {
+        "robot_type": "unitree_g1_inspire",
+        "episodes": 300,
+        "frames": 323252,
+        "fps": 30
+      },
+      "G1_WBT_Inspire_Pick_Up_Fruit": {
+        "robot_type": "unitree_g1_inspire",
+        "episodes": 200,
+        "frames": 167705,
+        "fps": 30
+      },
+      "G1_WBT_Inspire_Pick_Up_Multiple_Cushions": {
+        "robot_type": "unitree_g1_inspire",
+        "episodes": 200,
+        "frames": 258873,
+        "fps": 30
+      },
+      "G1_WBT_Inspire_Pickup_Pillow_MainCamOnly": {
+        "robot_type": "unitree_g1",
+        "episodes": 609,
+        "frames": 157060,
+        "fps": 30
+      },
+      "G1_WBT_Inspire_Plastic_Box_Parts": {
+        "robot_type": "unitree_g1_inspire",
+        "episodes": 200,
+        "frames": 752988,
+        "fps": 30
+      },
+      "G1_WBT_Inspire_Push_Wheelchair": {
+        "robot_type": "unitree_g1_inspire",
+        "episodes": 200,
+        "frames": 161186,
+        "fps": 30
+      },
+      "G1_WBT_Inspire_Put_Clothes_Into_Basket": {
+        "robot_type": "unitree_g1_inspire",
+        "episodes": 300,
+        "frames": 228479,
+        "fps": 30
+      },
+      "G1_WBT_Inspire_Put_Clothes_into_Washing_Machine": {
+        "robot_type": "unitree_g1_inspire",
+        "episodes": 300,
+        "frames": 486315,
+        "fps": 30
+      },
+      "G1_WBT_Inspire_Put_Clothes_into_Washing_Machine_MainCamOnly": {
+        "robot_type": "unitree_g1",
+        "episodes": 457,
+        "frames": 119489,
+        "fps": 30
+      },
+      "G1_WBT_Inspire_Put_Drinks_Into_Fridge": {
+        "robot_type": "unitree_g1_inspire",
+        "episodes": 200,
+        "frames": 141204,
+        "fps": 30
+      },
+      "G1_WBT_Inspire_Put_Drinks_Into_Fridge_v0": {
+        "robot_type": "unitree_g1_inspire",
+        "episodes": 300,
+        "frames": 187657,
+        "fps": 30
+      },
+      "G1_WBT_Inspire_Put_Plate_Into_Dishwasher": {
+        "robot_type": "unitree_g1_inspire",
+        "episodes": 200,
+        "frames": 253215,
+        "fps": 30
+      },
+      "G1_WBT_Inspire_Put_Sink_Towel": {
+        "robot_type": "unitree_g1_inspire",
+        "episodes": 100,
+        "frames": 161759,
+        "fps": 30
+      },
+      "G1_WBT_Inspire_Put_Vegetables_Into_Basket": {
+        "robot_type": "unitree_g1_inspire",
+        "episodes": 200,
+        "frames": 185199,
+        "fps": 30
+      },
+      "G1_WBT_Inspire_Put_Vegetables_Into_Basket_v0": {
+        "robot_type": "unitree_g1_inspire",
+        "episodes": 300,
+        "frames": 276141,
+        "fps": 30
+      },
+      "G1_WBT_Inspire_Sort_Fruit": {
+        "robot_type": "unitree_g1_inspire",
+        "episodes": 200,
+        "frames": 261638,
+        "fps": 30
+      },
+      "G1_WBT_Inspire_Supermarket_Shelf_Organizing": {
+        "robot_type": "unitree_g1_inspire",
+        "episodes": 200,
+        "frames": 207168,
+        "fps": 30
+      },
+      "G1_WBT_Inspire_Take_Plates_Into_Dishwasher": {
+        "robot_type": "unitree_g1",
+        "episodes": 300,
+        "frames": 380913,
+        "fps": 30
+      },
+      "G1_WBT_Inspire_Tidy_Living_Room_Slippers": {
+        "robot_type": "unitree_g1_inspire",
+        "episodes": 200,
+        "frames": 226679,
+        "fps": 30
+      },
+      "G1_WBT_Inspire_Walk_To_Table_Put_Cups_And_Rack_Plates_In_Dishwasher": {
+        "robot_type": "unitree_g1_inspire",
+        "episodes": 374,
+        "frames": 553432,
+        "fps": 30
+      }
+    }
+  },
+  "hifi_umi_2k_totals": {
+    "folders": 398,
+    "episodes": 482060,
+    "frames": 192297515,
+    "hours": 2136.6,
+    "fps": [
+      25.0
+    ],
+    "robot_types": [
+      "simpleai_umi_4.0"
+    ],
+    "feature_sets": 1,
+    "video_codecs": [
+      "h264"
+    ],
+    "face_anonymization": [
+      true
+    ]
+  },
+  "hiw_500": {
+    "mcap_files": 23074,
+    "mcap_bytes": 8937456902419,
+    "episodes_with_info": 23074,
+    "hours_by_info_duration": 385.6,
+    "per_task": {
+      "building children table": {
+        "mcap_episodes": 0,
+        "mcap_hours": 0.0,
+        "lerobot_episodes": 760,
+        "lerobot_hours": 84.1
+      },
+      "clean up the room": {
+        "mcap_episodes": 1537,
+        "mcap_hours": 65.0,
+        "lerobot_episodes": 1537,
+        "lerobot_hours": 46.1
+      },
+      "clothes washing": {
+        "mcap_episodes": 2423,
+        "mcap_hours": 17.2,
+        "lerobot_episodes": 2423,
+        "lerobot_hours": 14.7
+      },
+      "hang hanger": {
+        "mcap_episodes": 1492,
+        "mcap_hours": 69.4,
+        "lerobot_episodes": 1492,
+        "lerobot_hours": 50.5
+      },
+      "hang keys on a hook": {
+        "mcap_episodes": 2381,
+        "mcap_hours": 30.3,
+        "lerobot_episodes": 2381,
+        "lerobot_hours": 26.5
+      },
+      "kitchen organization": {
+        "mcap_episodes": 1840,
+        "mcap_hours": 47.4,
+        "lerobot_episodes": 1832,
+        "lerobot_hours": 36.1
+      },
+      "move the pillow to the sofa from floor": {
+        "mcap_episodes": 2039,
+        "mcap_hours": 25.2,
+        "lerobot_episodes": 2039,
+        "lerobot_hours": 18.4
+      },
+      "picking trash to rubbish bin": {
+        "mcap_episodes": 1780,
+        "mcap_hours": 19.1,
+        "lerobot_episodes": 1780,
+        "lerobot_hours": 16.0
+      },
+      "restocking fridge": {
+        "mcap_episodes": 1879,
+        "mcap_hours": 42.6,
+        "lerobot_episodes": 1796,
+        "lerobot_hours": 33.2
+      },
+      "setting the table": {
+        "mcap_episodes": 5526,
+        "mcap_hours": 46.6,
+        "lerobot_episodes": 5526,
+        "lerobot_hours": 34.0
+      },
+      "sweep floor": {
+        "mcap_episodes": 2177,
+        "mcap_hours": 22.8,
+        "lerobot_episodes": 2177,
+        "lerobot_hours": 18.6
+      }
+    },
+    "lerobot_episodes": 23743,
+    "lerobot_hours": 378.1,
+    "lerobot_length_of_episode_0": 17265,
+    "mcap_samples": [
+      {
+        "path": "Clean-Up-The-Room/episode_2026-02-25_10-16-03/episode_0001/episode_0001.mcap",
+        "duration_s": 575.569,
+        "channels": {
+          "/annotation": {
+            "schema": "std_msgs/msg/String",
+            "messages": 22,
+            "rate_hz": 0.04
+          },
+          "/camera/head/image/compressed": {
+            "schema": "sensor_msgs/msg/CompressedImage",
+            "messages": 17265,
+            "rate_hz": 30.0
+          },
+          "/camera/left_wrist/image/compressed": {
+            "schema": "sensor_msgs/msg/CompressedImage",
+            "messages": 17260,
+            "rate_hz": 29.99
+          },
+          "/camera/left_wrist/ir1/compressed": {
+            "schema": "sensor_msgs/msg/CompressedImage",
+            "messages": 17260,
+            "rate_hz": 29.99
+          },
+          "/camera/left_wrist/ir2/compressed": {
+            "schema": "sensor_msgs/msg/CompressedImage",
+            "messages": 17260,
+            "rate_hz": 29.99
+          },
+          "/camera/right_wrist/image/compressed": {
+            "schema": "sensor_msgs/msg/CompressedImage",
+            "messages": 17261,
+            "rate_hz": 29.99
+          },
+          "/camera/right_wrist/ir1/compressed": {
+            "schema": "sensor_msgs/msg/CompressedImage",
+            "messages": 17262,
+            "rate_hz": 29.99
+          },
+          "/camera/right_wrist/ir2/compressed": {
+            "schema": "sensor_msgs/msg/CompressedImage",
+            "messages": 17262,
+            "rate_hz": 29.99
+          },
+          "/lf/odommodestate": {
+            "schema": "unitree_go/msg/SportModeState",
+            "messages": 11512,
+            "rate_hz": 20.0
+          },
+          "/stamped/dex1/left/cmd": {
+            "schema": "homies/msg/MotorCmdStamped",
+            "messages": 57535,
+            "rate_hz": 99.96
+          },
+          "/stamped/dex1/left/state": {
+            "schema": "homies/msg/MotorStateStamped",
+            "messages": 57535,
+            "rate_hz": 99.96
+          },
+          "/stamped/dex1/right/cmd": {
+            "schema": "homies/msg/MotorCmdStamped",
+            "messages": 57535,
+            "rate_hz": 99.96
+          },
+          "/stamped/dex1/right/state": {
+            "schema": "homies/msg/MotorStateStamped",
+            "messages": 57535,
+            "rate_hz": 99.96
+          },
+          "/stamped/lowcmd": {
+            "schema": "homies/msg/LowCmdStamped",
+            "messages": 57535,
+            "rate_hz": 99.96
+          },
+          "/stamped/lowstate": {
+            "schema": "homies/msg/LowStateStamped",
+            "messages": 57535,
+            "rate_hz": 99.96
+          },
+          "/stamped/secondary_imu": {
+            "schema": "homies/msg/IMUStateStamped",
+            "messages": 57535,
+            "rate_hz": 99.96
+          },
+          "/wbc_lerobot": {
+            "schema": "std_msgs/msg/String",
+            "messages": 28776,
+            "rate_hz": 50.0
+          }
+        },
+        "head_first_message": {
+          "format": "jpeg",
+          "decoded": [
+            "JPEG",
+            1280,
+            480
+          ]
+        },
+        "wbc_lerobot_first_message": "{\"pivot\": [0.0, 0.0, 0.0, 0.019700242177661986, 0.0, -0.007645967429202124, 0.74], \"ee_state\": [0.2717183357611882, 0.17908586475696484, 0.004010171343436264, 0.14803486557420037, 0.2988140826712391, 0.13277862595090967, 0.2891309479016929, -0.13406538251169708, -0.0047740229249900595, -0.07738915679474603, 0.4313601621371941, 0.12587369812191107], \"ee_action\": [0.27367099944799467, 0.1821520009657813, 0.003785302060990474, 0.1517518864847064, 0.3171446455827258, 0.16242766323746116, 0.2949646322722039, -0.12997746038174296, 0.0010000087714423823, -0.10260699652009618, 0.4092211980142344, 0.13",
+        "read_bytes": 2995741
+      },
+      {
+        "path": "Move-The-Pillow-To-The-Sofa-From-Floor/episode_2026-05-26_12-59-54/episode_0007/episode_0007.mcap",
+        "duration_s": 28.338,
+        "channels": {
+          "/annotation": {
+            "schema": "std_msgs/msg/String",
+            "messages": 5,
+            "rate_hz": 0.18
+          },
+          "/camera/head/image/compressed": {
+            "schema": "sensor_msgs/msg/CompressedImage",
+            "messages": 458,
+            "rate_hz": 16.16
+          },
+          "/camera/left_wrist/image/compressed": {
+            "schema": "sensor_msgs/msg/CompressedImage",
+            "messages": 850,
+            "rate_hz": 30.0
+          },
+          "/camera/left_wrist/ir1/compressed": {
+            "schema": "sensor_msgs/msg/CompressedImage",
+            "messages": 850,
+            "rate_hz": 30.0
+          },
+          "/camera/left_wrist/ir2/compressed": {
+            "schema": "sensor_msgs/msg/CompressedImage",
+            "messages": 850,
+            "rate_hz": 30.0
+          },
+          "/camera/right_wrist/image/compressed": {
+            "schema": "sensor_msgs/msg/CompressedImage",
+            "messages": 850,
+            "rate_hz": 30.0
+          },
+          "/camera/right_wrist/ir1/compressed": {
+            "schema": "sensor_msgs/msg/CompressedImage",
+            "messages": 850,
+            "rate_hz": 30.0
+          },
+          "/camera/right_wrist/ir2/compressed": {
+            "schema": "sensor_msgs/msg/CompressedImage",
+            "messages": 849,
+            "rate_hz": 29.96
+          },
+          "/lf/odommodestate": {
+            "schema": "unitree_go/msg/SportModeState",
+            "messages": 567,
+            "rate_hz": 20.01
+          },
+          "/stamped/dex1/left/cmd": {
+            "schema": "homies/msg/MotorCmdStamped",
+            "messages": 2834,
+            "rate_hz": 100.01
+          },
+          "/stamped/dex1/left/state": {
+            "schema": "homies/msg/MotorStateStamped",
+            "messages": 2834,
+            "rate_hz": 100.01
+          },
+          "/stamped/dex1/right/cmd": {
+            "schema": "homies/msg/MotorCmdStamped",
+            "messages": 2834,
+            "rate_hz": 100.01
+          },
+          "/stamped/dex1/right/state": {
+            "schema": "homies/msg/MotorStateStamped",
+            "messages": 2834,
+            "rate_hz": 100.01
+          },
+          "/stamped/lowcmd": {
+            "schema": "homies/msg/LowCmdStamped",
+            "messages": 2834,
+            "rate_hz": 100.01
+          },
+          "/stamped/lowstate": {
+            "schema": "homies/msg/LowStateStamped",
+            "messages": 2834,
+            "rate_hz": 100.01
+          },
+          "/stamped/secondary_imu": {
+            "schema": "homies/msg/IMUStateStamped",
+            "messages": 2834,
+            "rate_hz": 100.01
+          },
+          "/wbc_lerobot": {
+            "schema": "std_msgs/msg/String",
+            "messages": 1417,
+            "rate_hz": 50.0
+          }
+        },
+        "head_first_message": {
+          "format": "jpeg",
+          "decoded": [
+            "JPEG",
+            1280,
+            480
+          ]
+        },
+        "wbc_lerobot_first_message": "{\"pivot\": [0.0, 0.0, 0.0, -0.010616161900864023, 0.0, -0.04205339512125997, 0.74], \"ee_state\": [0.2428531821882825, 0.1586045166157552, 0.08781415948218256, 0.1077261994099885, 0.21932298643959447, -0.08087855709557511, 0.24015948658740227, -0.17661386443461732, 0.08155032321840634, 0.0026051916336534767, 0.19663536441592533, -0.03889712263461497], \"ee_action\": [0.24114134415373562, 0.16579407803138482, 0.09252299307588538, 0.04859940600986122, 0.2056206638396023, -0.07808194958970073, 0.2503198861009365, -0.16455591756669175, 0.08930713138843953, -0.15138246935203464, 0.13841926240576252, 0.0",
+        "read_bytes": 2168188
+      }
+    ]
+  },
+  "hiw_500_pair": {
+    "lerobot_episode": 17776,
+    "mcap": "Move-The-Pillow-To-The-Sofa-From-Floor/episode_2026-05-26_12-59-54/episode_0007/episode_0007.mcap",
+    "lerobot_rows": 458,
+    "head_images": 458,
+    "head_interval_median_ms": 62.18,
+    "mcap_head_span_s": 28.31,
+    "lerobot_last_timestamp_s": 15.233,
+    "state_equals_lowstate_q_nearest_each_head_image": "458/458",
+    "action_equals_wbc_pivot_ee_action_grippers": "458/458",
+    "state_wbc_equals_wbc_pivot_ee_state_grippers": "458/458",
+    "head_frames_compared": 46,
+    "head_psnr_median_at_rank_k_minus_1_k_k_plus_1": [
+      20.49,
+      34.83,
+      19.98
+    ],
+    "head_frames_closest_to_rank_k": "44/46"
+  },
+  "egocentric_100k": {
+    "tar_shards": 29966,
+    "tar_bytes": 25408748072960,
+    "factories": 238,
+    "workers": 14228,
+    "intrinsics_files": 14228,
+    "shards": {
+      "factory001/worker001/part000.tar": {
+        "members": 154,
+        "clips": 77,
+        "hours": 3.83,
+        "json_keys": [
+          "clip_number",
+          "codec",
+          "duration_sec",
+          "factory_id",
+          "fps",
+          "height",
+          "size_bytes",
+          "width",
+          "worker_id"
+        ],
+        "formats": [
+          "456x256 30.0 fps h265"
+        ],
+        "first_members": [
+          "factory_001_worker_001_0000.mp4",
+          "factory_001_worker_001_0000.json"
+        ],
+        "read_bytes": 94934
+      },
+      "factory105/worker154/part14983.tar": {
+        "members": 170,
+        "clips": 85,
+        "hours": 4.245,
+        "json_keys": [
+          "clip_number",
+          "codec",
+          "duration_sec",
+          "factory_id",
+          "fps",
+          "height",
+          "size_bytes",
+          "width",
+          "worker_id"
+        ],
+        "formats": [
+          "456x256 30.0 fps h265"
+        ],
+        "first_members": [
+          "factory_105_worker_154_0000.mp4",
+          "factory_105_worker_154_0000.json"
+        ],
+        "read_bytes": 104789
+      },
+      "factory238/worker021/part29965.tar": {
+        "members": 4,
+        "clips": 2,
+        "hours": 0.1,
+        "json_keys": [
+          "clip_number",
+          "codec",
+          "duration_sec",
+          "factory_id",
+          "fps",
+          "height",
+          "size_bytes",
+          "width",
+          "worker_id"
+        ],
+        "formats": [
+          "456x256 30.0 fps h265"
+        ],
+        "first_members": [
+          "factory_238_worker_021_0000.mp4",
+          "factory_238_worker_021_0000.json"
+        ],
+        "read_bytes": 2962
+      }
+    },
+    "first_clip_video": {
+      "codec": "hevc",
+      "size": [
+        456,
+        256
+      ],
+      "average_rate": 30.0,
+      "frames": 5391,
+      "first_frame_shape": [
+        256,
+        456,
+        3
+      ]
+    }
+  },
+  "hy_embodied": {
+    "tables": 22,
+    "episodes": 250304,
+    "frames": 233600314,
+    "hours": 2163.0,
+    "fps": [
+      30
+    ],
+    "codebase_versions": [
+      "v3.0"
+    ],
+    "tables_parquet_agrees": true,
+    "episode_rows_in_meta": 250304,
+    "files": [
+      {
+        "file": "table_014/table_014.lance/data/1010100011100010101001109aa264408fb3a4dc198a2d072d.lance",
+        "rows": 4686,
+        "columns": [
+          "episode_index",
+          "frame_index",
+          "index",
+          "timestamp",
+          "task_index",
+          "observation_images_cam_high",
+          "observation_images_cam_left_wrist",
+          "observation_images_cam_right_wrist",
+          "observation_state",
+          "action"
+        ],
+        "episodes": 7,
+        "episodes_complete_in_file": 7,
+        "complete_lengths_equal_meta": true,
+        "images": {
+          "observation_images_cam_high": {
+            "placeholder_rows": 0,
+            "first_decoded": [
+              "JPEG",
+              240,
+              424
+            ]
+          },
+          "observation_images_cam_left_wrist": {
+            "placeholder_rows": 1,
+            "first_decoded": [
+              "JPEG",
+              240,
+              424
+            ]
+          },
+          "observation_images_cam_right_wrist": {
+            "placeholder_rows": 1,
+            "first_decoded": [
+              "JPEG",
+              240,
+              424
+            ]
+          }
+        },
+        "all_zero_state_rows": 1,
+        "action_equals_state_grippers": "3590/4686",
+        "action_minus_state_grippers_abs_quantiles_50_90_99_100": [
+          0.0,
+          0.0088,
+          0.3527,
+          13.3809
+        ],
+        "action_equals_next_state_grippers": "23/4679",
+        "gripper_range": [
+          0.0,
+          86.32646942138672
+        ],
+        "step_s_within_episodes": [
+          0.0333
+        ]
+      },
+      {
+        "file": "table_008/table_008.lance/data/0000100110001111010000115dfa3c4134968d598578117fe6.lance",
+        "rows": 5275,
+        "columns": [
+          "episode_index",
+          "frame_index",
+          "index",
+          "timestamp",
+          "task_index",
+          "observation_images_cam_high",
+          "observation_images_cam_left_wrist",
+          "observation_images_cam_right_wrist",
+          "observation_state",
+          "action"
+        ],
+        "episodes": 9,
+        "episodes_complete_in_file": 9,
+        "complete_lengths_equal_meta": true,
+        "images": {
+          "observation_images_cam_high": {
+            "placeholder_rows": 0,
+            "first_decoded": [
+              "JPEG",
+              240,
+              424
+            ]
+          },
+          "observation_images_cam_left_wrist": {
+            "placeholder_rows": 0,
+            "first_decoded": [
+              "JPEG",
+              240,
+              424
+            ]
+          },
+          "observation_images_cam_right_wrist": {
+            "placeholder_rows": 0,
+            "first_decoded": [
+              "JPEG",
+              240,
+              424
+            ]
+          }
+        },
+        "all_zero_state_rows": 0,
+        "action_equals_state_grippers": "4379/5275",
+        "action_minus_state_grippers_abs_quantiles_50_90_99_100": [
+          0.0,
+          0.0044,
+          0.1921,
+          4.3685
+        ],
+        "action_equals_next_state_grippers": "297/5266",
+        "gripper_range": [
+          0.0,
+          89.0066909790039
+        ],
+        "step_s_within_episodes": [
+          0.0333
+        ]
+      }
+    ]
+  }
+}
