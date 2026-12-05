@@ -131,6 +131,7 @@ def test_downloads_are_checked_against_the_hub_hash(tmp_path, monkeypatch):
     monkeypatch.setattr(huggingface_hub, "hf_hub_download", tampered)
     with pytest.raises(DataError, match="Integrity check failed: a"):
         release.mirror(root=tmp_path, max_bytes=100)
+    assert not (tmp_path / "hf/org/repo/a").exists()  # a rerun downloads it again
 
 
 def test_http_sources_are_refused_before_any_hub_access(tmp_path, monkeypatch):

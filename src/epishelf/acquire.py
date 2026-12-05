@@ -217,7 +217,11 @@ def mirror(
     for source, entry, repo_root in missing:
         assert source.revision is not None
         repo_root.mkdir(parents=True, exist_ok=True)
-        _download_verified(source.repo, source.revision, entry, repo_root)
+        try:
+            _download_verified(source.repo, source.revision, entry, repo_root)
+        except DataError:  # a rejected file must not pass as present, by its size, on a rerun
+            (repo_root / entry.path).unlink(missing_ok=True)
+            raise
     return plan
 
 
