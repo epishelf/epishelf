@@ -20,7 +20,8 @@ import epishelf
 
 release = epishelf.families["interndata-a1"].release("griffinlabs")
 name = "split_aloha/articulation_tasks/rotate_the_left_hearth_right_arm_counterclockwise"
-path = release.prepare(name, "data/interndata", episodes=[0], max_bytes=1024**3)
+path = "data/interndata"
+release.download([name], local_dir=path, episodes=[0], max_bytes=1024**3)
 dataset = release.load(name, path=path)
 basic = release.select(["split_aloha/basic_tasks"])  # every task of one category, from local mirrors
 ```

@@ -17,6 +17,15 @@ from epishelf.dataset import SELECTION
 PROJECT = Path(__file__).resolve().parents[2]
 
 
+def prepared(address, destination, *, archive=None, **options):
+    """`epishelf.download` of episodes into `destination` (`archive`: a file set's one archive): the prepared path."""
+    import epishelf
+
+    if archive is not None:
+        options["include"] = [archive]
+    return Path(epishelf.download(address, local_dir=destination, **options)["collections"][0]["local"])
+
+
 def header(script):
     """What wrote a report: the script, its arguments, the commit and the library versions."""
     import av
@@ -147,7 +156,7 @@ def check(address, episodes, budget, destination, probe=lambda family, collectio
     family, release, collection = resolve(address)
     release = family.release(release)
     started = time.perf_counter()
-    path = release.prepare(collection, destination, episodes=episodes, max_bytes=budget)
+    path = prepared(f"{release.address}/{collection}", destination, episodes=episodes, max_bytes=budget)
     prepared_s = time.perf_counter() - started
     selection = json.loads((path / SELECTION).read_text())
     dataset = release.load(collection, path=path)

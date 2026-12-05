@@ -8,9 +8,10 @@ from pathlib import Path
 import av
 import numpy as np
 import pyarrow.parquet as pq
+from common import prepared
 
 import epishelf
-from epishelf import RobotDataset, load, prepare
+from epishelf import RobotDataset, load
 from epishelf.validation import smoke
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "bench"))
@@ -107,12 +108,12 @@ def main():
         address = f"abc130k/lerobot/{split}"
         result[address] = check(address, load(address, root=args.root, episodes=[0]))
     for address in ("droid/cadene-1.0.0/all", "libero-plus/official/all", "libero-plus/lerobot/all"):
-        path = prepare(address, project / "artifacts/real-expansion" / address, episodes=[0], max_bytes=768 * 1024**2)
+        path = prepared(address, project / "artifacts/real-expansion" / address, episodes=[0], max_bytes=768 * 1024**2)
         result[address] = check(address, RobotDataset.open(path))
     release = epishelf.release("agibot/official-2026")
     collection = "RichInteraction/CommercialSpaces/task_4439/458713_458713"
-    path = release.prepare(
-        collection,
+    path = prepared(
+        f"{release.address}/{collection}",
         project / "artifacts/agibot2026-real",
         episodes=[0],
         root=args.root,

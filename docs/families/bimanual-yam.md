@@ -15,7 +15,8 @@ files with their neighbours: episode 0 (1,732 steps) took about 0.8 GB to prepar
 import epishelf
 
 release = epishelf.families["bimanual-yam"].release("molmoact2")
-path = release.prepare("all", "data/yam", episodes=[0], max_bytes=2 * 1024**3)  # or a mirror: release.load("all")
+path = "data/yam"
+release.download(["all"], local_dir=path, episodes=[0], max_bytes=2 * 1024**3)  # or a mirror: release.load("all")
 dataset = release.load("all", path=path)
 ```
 

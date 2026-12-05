@@ -21,7 +21,8 @@ import epishelf
 
 release = epishelf.families["unifolm-wbt"].release("unitree")
 name = "G1_WBT_Brainco_Make_Bed"
-path = release.prepare(name, "data/unifolm-wbt", episodes=[0], max_bytes=2 * 1024**3)
+path = "data/unifolm-wbt"
+release.download([name], local_dir=path, episodes=[0], max_bytes=2 * 1024**3)
 dataset = release.load(name, path=path)
 ```
 

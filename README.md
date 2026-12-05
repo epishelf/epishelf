@@ -24,7 +24,7 @@ datasets ([formats](docs/formats.md#sources-read-as-published)), as they are pub
 ## What you can do with it
 
 - **[Train on a benchmark's data](#train-on-a-benchmarks-data).** LIBERO, RoboTwin 2.0, CALVIN, RoboDojo and more: pick
-  the release your evaluation expects, prepare a few episodes, read action chunks.
+  the release your evaluation expects, download it or a few episodes, read action chunks.
 - **[Follow a published recipe](#follow-a-published-recipe).** MolmoAct2 and VLAct: which releases each input of the
   recipe corresponds to and how closely, and the mixture rebuilt the way the recipe weights its inputs.
 - **[Compose your own](#compose-your-own).** Filter and combine collections, choose streams and windows, mix releases,
@@ -42,8 +42,8 @@ Python 3.11+. Video decoding uses [MediaRef](https://github.com/open-world-agent
 
 ## Quick start
 
-Nothing downloads implicitly: `prepare` fetches selected episodes and `mirror` a whole release, each within a byte
-budget, and everything after them runs offline.
+Nothing downloads implicitly: `download` fetches a whole release or selected episodes (`--dry-run` shows the size
+first), and everything after it runs offline.
 
 ### Train on a benchmark's data
 
@@ -52,7 +52,7 @@ page](docs/catalog.md) says which release to start with and which published resu
 
 ```bash
 epishelf list libero      # its releases: publisher, format, transforms
-epishelf prepare libero/ipec-no-noops/spatial data/spatial --episodes 0:2
+epishelf download libero/ipec-no-noops/spatial --episodes 0:2 --local-dir data/spatial
 ```
 
 ```python
@@ -73,8 +73,9 @@ Other benchmarks read the same way, with their own stream names:
 
 ```python
 address = "robotwin2/official/all"
-path = epishelf.prepare(address, "data/robotwin", episodes=[0], file="adjust_bottle/aloha-agilex_clean_50.zip")
-robotwin = epishelf.load(address, path=path)
+archive = ["adjust_bottle/aloha-agilex_clean_50.zip"]
+epishelf.download(address, episodes=[0], local_dir="data/robotwin", include=archive)
+robotwin = epishelf.load(address, path="data/robotwin")
 view = robotwin.view(anchor="joint_action/vector", offsets={"joint_action/vector": range(50)}, boundary="clamp")
 ```
 
@@ -93,15 +94,15 @@ for use in recipes["molmoact2"].stage("pre-post-train").uses:
 Each recipe page ends with the stage's mixture rebuilt from those releases, weighted the way the recipe's own loader
 weights them, and lists what still differs: [MolmoAct2](docs/recipes/molmoact2.md#building-a-similar-mixture) (group
 shares, the square root of each dataset's size) and [VLAct](docs/recipes/vlact.md#building-a-similar-mixture) (step
-counts, Franka twice AgileX). Prepare the addresses it names first; a few episodes each make a dry run.
+counts, Franka twice AgileX). Download the addresses it names first; a few episodes each make a dry run.
 
 ### Compose your own
 
 Collections combine with set operations and metadata filters before any media is read. `select` reads local mirrors,
-which `epishelf mirror` downloads (`--dry-run` shows the size first):
+which `epishelf download` fills:
 
 ```bash
-epishelf mirror libero/ipec-no-noops --max-bytes 2GiB
+epishelf download libero/ipec-no-noops  # 1.9 GB
 ```
 
 ```python
@@ -195,7 +196,7 @@ The [catalog](docs/catalog.md) also records 47 more releases (33 families in all
 - [Catalog](docs/catalog.md): how families, releases, collections and sources are organized; evidence levels and
   match strength; every family page (releases, caveats, published results, checks), every release's checks and
   reports, and every recipe page.
-- [Usage](docs/usage.md): choosing, preparing and loading; episodes and collections; views, mixtures, custom streams.
+- [Usage](docs/usage.md): choosing, downloading and loading; episodes and collections; views, mixtures, custom streams.
 - [Formats](docs/formats.md): the layouts read as published; prepared selections, BRCD datasets and conversion,
   annotation layers, media decoding.
 - [Design](docs/design.md): the data contract and the convenience, standardization and performance goals.

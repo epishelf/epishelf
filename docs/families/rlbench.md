@@ -14,7 +14,8 @@ Use `daixianjie`, the only release, when that conversion matches your experiment
 import epishelf
 
 release = epishelf.families["rlbench"].release("daixianjie")
-path = release.prepare("train", "data/rlbench", episodes=[0])  # or a local mirror: release.load("train")
+path = "data/rlbench"
+release.download(["train"], local_dir=path, episodes=[0])  # or a local mirror: release.load("train")
 dataset = release.load("train", path=path)
 ```
 

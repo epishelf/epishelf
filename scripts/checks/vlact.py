@@ -18,7 +18,7 @@ from pathlib import Path
 
 import numpy as np
 from common import check as check_release
-from common import columns, equal, frames, header, inventory, native_vector, next_state, stack
+from common import columns, equal, frames, header, inventory, native_vector, next_state, prepared, stack
 
 import epishelf
 from epishelf import RobotDataset, load
@@ -129,13 +129,13 @@ def starvla_native_mapping(destination):
     """Every StarVLA clean adjust_bottle episode against every native aloha-agilex_clean_50 episode of the pinned
     RoboTwin 2.0 archive: which native episode its state is a prefix of, and how many native steps it lacks."""
     release = epishelf.release("robotwin2/starvla-clean")
-    path = release.prepare("adjust_bottle", destination / "starvla-all-50", episodes=list(range(50)), max_bytes=GB)
+    path = prepared(
+        f"{release.address}/adjust_bottle", destination / "starvla-all-50", episodes=list(range(50)), max_bytes=GB
+    )
     export = release.load("adjust_bottle", path=path)
     target = destination / "native" / "adjust_bottle-aloha-agilex_clean_50"
     native = RobotDataset.open(
-        epishelf.release("robotwin2/official").prepare(
-            "all", target, episodes=list(range(50)), file=NATIVE, max_bytes=GB
-        )
+        prepared("robotwin2/official/all", target, episodes=list(range(50)), archive=NATIVE, max_bytes=GB)
     )
     vectors = {n: native_vector(native, n).astype(np.float32) for n in range(50)}
     mapping, missing, shifted = {}, set(), 0
@@ -160,8 +160,12 @@ def starvla_native_mapping(destination):
 
 def check_domino(file, episodes, destination):
     started = time.perf_counter()
-    path = epishelf.release("domino/official").prepare(
-        "all", destination / file.replace("/", "_"), episodes=episodes, file=file, max_bytes=256 << 20
+    path = prepared(
+        "domino/official/all",
+        destination / file.replace("/", "_"),
+        episodes=episodes,
+        archive=file,
+        max_bytes=256 << 20,
     )
     prepared_s = time.perf_counter() - started
     dataset = RobotDataset.open(path)

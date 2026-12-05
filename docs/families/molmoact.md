@@ -15,7 +15,8 @@ absolute and delta end-effector actions (the MolmoAct2 recipe). They are not the
 import epishelf
 
 release = epishelf.families["molmoact"].release("allenai")
-path = release.prepare("household", "data/molmoact", episodes=[0], max_bytes=256 * 1024**2)
+path = "data/molmoact"
+release.download(["household"], local_dir=path, episodes=[0], max_bytes=256 * 1024**2)
 dataset = release.load("household", path=path)
 ```
 

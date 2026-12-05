@@ -19,8 +19,13 @@ episodes from the pinned archive.
 import epishelf
 
 release = epishelf.families["domino"].release("official")
-path = release.prepare(
-    "all", "data/domino", episodes=[0], file="adjust_bottle/aloha-agilex_clean_level1_50.zip", max_bytes=64 << 20
+path = "data/domino"
+release.download(
+    ["all"],
+    local_dir=path,
+    episodes=[0],
+    include=["adjust_bottle/aloha-agilex_clean_level1_50.zip"],
+    max_bytes=64 << 20,
 )
 episode = release.load("all", path=path)[0]
 episode["joint_action/vector"]  # aloha-agilex: 14-D, per arm 6 joints then the gripper, as in RoboTwin

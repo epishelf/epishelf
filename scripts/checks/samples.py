@@ -18,9 +18,9 @@ from pathlib import Path
 from unittest.mock import patch
 
 import numpy as np
-from common import header
+from common import header, prepared
 
-from epishelf import Alignment, RobotDataset, collate_samples, load, prepare, release
+from epishelf import Alignment, RobotDataset, collate_samples, load, release
 from epishelf.dataset import SELECTION
 from epishelf.semantics import CALVIN_OFFICIAL, check_calvin_action_pair
 from epishelf.validation import smoke
@@ -61,7 +61,7 @@ def _robotwin_zip(file):
 def calvin():
     """reports/calvin-complete-recording.json: one complete official CALVIN debug recording, not the archive."""
     start = time.perf_counter()
-    path = prepare(
+    path = prepared(
         "calvin/official/debug/validation", ARTIFACTS / "calvin-debug-validation", episodes=[0], max_bytes=768 * MiB
     )
     dataset = RobotDataset.open(path)
@@ -77,13 +77,13 @@ def calvin():
 
 def pusht():
     """reports/pusht-prepared.json: a bounded pinned Push-T preparation, read offline."""
-    path = prepare("pusht/lerobot/all", ARTIFACTS / "pusht-prepared", episodes=[0], max_bytes=64 * MiB)
+    path = prepared("pusht/lerobot/all", ARTIFACTS / "pusht-prepared", episodes=[0], max_bytes=64 * MiB)
     return "pusht-prepared", _checked(RobotDataset.open(path))
 
 
 def beta():
     """reports/cortex-beta-prepared.json: Cortex AgiBot labels with three cameras by the official sorted-ID mapping."""
-    path = prepare(
+    path = prepared(
         "cortex/official/agibot/train",
         ARTIFACTS / "cortex-beta-prepared",
         episodes=[0],
@@ -96,7 +96,7 @@ def beta():
 
 def galaxea():
     """reports/cortex-galaxea-prepared.json: Cortex Galaxea labels with the exact archive cameras."""
-    path = prepare(
+    path = prepared(
         "cortex/official/galaxea/train",
         ARTIFACTS / "cortex-galaxea-prepared",
         episodes=[0],
@@ -111,9 +111,9 @@ def lifecycle():
     """reports/preparation-lifecycle.json: pinned annotation preparation, offline reuse, local file collections."""
     destination = ARTIFACTS / "cortex-prepared-agibot-val"
     address = "cortex/official/agibot/val"
-    entry = prepare(address, destination, episodes=[0], max_bytes=128 * MiB)
+    entry = prepared(address, destination, episodes=[0], max_bytes=128 * MiB)
     with patch("huggingface_hub.HfApi", side_effect=AssertionError("Offline reopen accessed network")):
-        assert prepare(address, destination, episodes=[0], max_bytes=128 * MiB) == entry
+        assert prepared(address, destination, episodes=[0], max_bytes=128 * MiB) == entry
         dataset = load(address, path=destination)
         assert len(dataset) == 1 and len(dataset[0]["annotation.subgoals"]) > 0
     reports = {
@@ -187,7 +187,9 @@ def semantics():
         "clock": "episode/time",
         "timestamp_provenance": episode["action"].time_index.provenance,
     }
-    path = ROBOTWIN.prepare("all", ARTIFACTS / "robotwin-selected", episodes=[0], file=DUMP_BIN, max_bytes=128 * MiB)
+    path = prepared(
+        f"{ROBOTWIN.address}/all", ARTIFACTS / "robotwin-selected", episodes=[0], archive=DUMP_BIN, max_bytes=128 * MiB
+    )
     selected = RobotDataset.open(path)
     native = RobotDataset.open(_robotwin_zip(DUMP_BIN), backend="robotwin", episodes=[0])
     assert selected[0].id == native[0].id
@@ -195,7 +197,7 @@ def semantics():
         for i in (0, len(selected[0][key]) - 1):
             np.testing.assert_array_equal(selected[0][key][i], native[0][key][i])
     result["robotwin_prepared"] = _checked(selected)
-    path = prepare(
+    path = prepared(
         "cortex/official/behavior/train",
         ARTIFACTS / "cortex-behavior-prepared",
         episodes=[0],

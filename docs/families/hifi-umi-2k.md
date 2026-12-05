@@ -20,7 +20,8 @@ about 40 GB (20 GB for the last, `chunk-0397`).
 import epishelf
 
 release = epishelf.families["hifi-umi-2k"].release("simpleai")
-path = release.prepare("chunk-0397", "data/hifi-umi-2k", episodes=[0], max_bytes=24 * 1024**3)
+path = "data/hifi-umi-2k"
+release.download(["chunk-0397"], local_dir=path, episodes=[0], max_bytes=24 * 1024**3)
 dataset = release.load("chunk-0397", path=path)
 ```
 

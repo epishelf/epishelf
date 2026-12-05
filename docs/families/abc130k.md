@@ -15,7 +15,8 @@ release is reference only.
 import epishelf
 
 release = epishelf.families["abc130k"].release("lerobot")
-path = release.prepare("train", "data/abc130k-train", episodes=[0])  # or a local mirror: release.load("train")
+path = "data/abc130k-train"
+release.download(["train"], local_dir=path, episodes=[0])  # or a local mirror: release.load("train")
 dataset = release.load("train", path=path)
 splits = release.select(["train", "validation"])  # Collections over local mirrors, one per split
 ```

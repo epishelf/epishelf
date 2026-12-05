@@ -38,13 +38,14 @@ not take is an error that lists those it does.
 
 ## Prepared selections
 
-A preparation destination holds the selected source files at their repository paths and three markers:
+`download` with `local_dir` (`--local-dir`) prepares episodes there: the selected source files at their repository
+paths and three markers:
 
 | File | Content |
 | --- | --- |
-| `epishelf-prepared.json` | Written last: schema, catalog address, source (repository, revision, path), request (episodes, `include_media`), entrypoint, backend, reader options and every file's size and SHA-256 |
+| `epishelf-prepared.json` | Written last: schema, catalog address, source (repository, revision, path), request (episodes, or `"all"`; `include_media`), entrypoint, backend, reader options and every file's size and SHA-256 |
 | `epishelf-pending.json` | Present while a preparation runs or after it stopped; opening refuses the destination |
-| `<entrypoint>/epishelf-selection.json` | The selected episodes, files, download bytes and, per recipe, archive receipts |
+| `<entrypoint>/epishelf-selection.json` | The selected episodes (every one, when none were given), files, download bytes and, per recipe, archive receipts |
 
 `.epishelf-prepare.lock` serializes writers; `.epishelf-receipts/` holds per-member receipts of archive extraction, so
 an interrupted extraction resumes.

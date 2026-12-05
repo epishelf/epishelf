@@ -8,14 +8,15 @@ scene. Here they expose state and action recordings, not verified synchronized c
 
 ## Start here
 
-Use `official`, the authors' training set. Its one collection, `all`, is a collection of case files: prepare one case
-with `file=`, or read a local mirror and select cases with `files=`.
+Use `official`, the authors' training set. Its one collection, `all`, is a collection of case files: download one case
+with `include=` and `local_dir=`, or read a local mirror and select cases with `files=`.
 
 ```python
 import epishelf
 
 release = epishelf.families["robocerebra"].release("official")
-path = release.prepare("all", "data/robocerebra", episodes=[0], file="coffee_table/case1/demo.hdf5")
+path = "data/robocerebra"
+release.download(["all"], local_dir=path, episodes=[0], include=["coffee_table/case1/demo.hdf5"])
 dataset = release.load("all", path=path)
 cases = release.load("all", files=["coffee_table/case1/demo.hdf5"])  # from the local mirror
 ```

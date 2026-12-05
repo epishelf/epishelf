@@ -1,6 +1,6 @@
 # Using Epishelf
 
-How to choose, prepare and read data, and how to build training samples. [Catalog](catalog.md#how-it-is-organized)
+How to choose, download and read data, and how to build training samples. [Catalog](catalog.md#how-it-is-organized)
 defines families, releases, collections and sources; [formats](formats.md) describes the files Epishelf reads and
 writes; family pages under [families](catalog.md) say what each dataset needs. Reading a compatible file does not
 establish controller or benchmark semantics.
@@ -47,68 +47,77 @@ here (`evidence == "reference"`).
 `release.counts()` returns each pinned LeRobot source's upstream episode and frame totals (not local coverage),
 downloading only its `meta/info.json` on first use (`local_files_only=True` requires the Hub cache).
 
-## Prepare and load
+## Download and load
 
 Every collection is a pinned source: a Hub repository at a commit and a path in it (or an HTTP archive). Its local
 mirror lives at `$EPISHELF_DATA_ROOT/hf/<org>/<repo>/<path>` (default root `./data`); `epishelf show` prints it.
-Loading reads that mirror, or `path=`; nothing downloads implicitly.
+Loading reads that mirror, or `path=`; nothing downloads implicitly. `download` is the one command that does, modelled
+on `hf download`.
 
-`mirror` puts a whole pinned release (`family/release`) or collection there: every file under each source's path at
-its pinned commit, and its companions, so `load` and `select` open it with no further argument.
+Given a release (`family/release`) or a collection, `download` puts every file under each source's path at its pinned
+commit, and its companions, in the local mirror, so `load` and `select` open it with no further argument:
 
 ```python
-epishelf.mirror("libero/ipec-no-noops", max_bytes=2 * 1024**3)  # four suites, 1.9 GB
+epishelf.download("libero/ipec-no-noops")  # four suites, 1.9 GB
 ```
 
 ```sh
-epishelf mirror robotwin2/official/all --file "*/aloha-agilex_clean_50.zip" --max-bytes 24GiB  # 50 archives, 23.8 GB
+epishelf download robotwin2/official/all --include "*/aloha-agilex_clean_50.zip"  # 50 archives, 23.8 GB
 ```
 
-It plans first: each collection's files, bytes and local path, and what is already present. `max_bytes` is required:
-nothing downloads if the bytes still missing exceed it, and `dry_run=True` (`--dry-run`) only returns the plan. A file
-present at its pinned size is kept, so a rerun resumes; one of another size, or one mirrored earlier from a commit
-where its content differed, is an error. Downloads are checked against the Hub's content hash. Files a newer pin no
-longer has are left in place: mirror a moved pin into a fresh root. `files=` (`--file`) globs, relative to the
-source's path, narrow a file set; HTTP archives (CALVIN) are not mirrored, prepare them.
+It plans first and returns the plan: each collection's files, bytes and local path, and what is already present.
+`dry_run=True` (`--dry-run`) only returns the plan; `max_bytes` (`--max-bytes`), when given, downloads nothing if the
+bytes still missing exceed it. `max_workers` (`--max-workers`, default 8) files download at once. A file present at its
+pinned size is kept, so a rerun resumes; one of another size, or one downloaded earlier from a commit where its content
+differed, is an error. Downloads are checked against the Hub's content hash. Files a newer pin no longer has are left
+in place: download a moved pin into a fresh root. `include=` and `exclude=` (`--include`, `--exclude`) are globs
+relative to the source's path; HTTP archives (CALVIN) are downloaded only as selected episodes.
 
-`prepare` downloads a bounded selection of episodes into a separate destination:
+With `local_dir=` (`--local-dir`), `download` prepares one collection's `episodes` (default: every one) there instead:
 
 ```python
 import epishelf
 
 dataset = epishelf.load("libero/nvidia/goal")  # the local mirror, as a RobotDataset
 release = epishelf.release("libero/ipec-no-noops")
-path = release.prepare("spatial", "data/spatial", episodes=[0, 1], max_bytes=256 * 1024**2)
-dataset = release.load("spatial", path=path)
+release.download(["spatial"], episodes=[0, 1], local_dir="data/spatial")
+dataset = release.load("spatial", path="data/spatial")
 episode = dataset[0]
 ```
 
 ```sh
-epishelf prepare libero/ipec-no-noops/spatial data/spatial --episodes 0:2 --max-bytes 256MiB
+epishelf download libero/ipec-no-noops/spatial --episodes 0:2 --local-dir data/spatial
 epishelf check data/spatial
 ```
 
-Preparation downloads the selected source episodes and the metadata they need, within `max_bytes` (default 512 MiB),
-checks every file against the pinned repository and publishes a marker; the result reopens offline. LeRobot preparation
-looks up exactly the files a selection needs, so it reaches episodes past the 100,000 files a repository listing
-returns; a chunk directory published as one uncompressed tar (RoboInter) is downloaded whole and only the selected
-episodes extracted. Reusing a destination verifies sizes and SHA-256 receipts; a different selection needs a different
-destination. Writer locks and markers keep incomplete preparations from opening, and an interrupted preparation
-resumes. These are local POSIX guarantees, not distributed transactions.
+Preparation downloads the selected source episodes and the metadata they need, checks every file against the pinned
+repository and publishes a marker; the result reopens offline. A dry run of a selection downloads a LeRobot source's
+metadata into `local_dir` to plan from, and states only the archive bytes it would read where the selection is found
+while reading (AgiBot World archives). LeRobot preparation looks up exactly the files a selection needs, so it reaches
+episodes past the 100,000 files a repository listing returns; a chunk directory published as one uncompressed tar
+(RoboInter) is downloaded whole and only the selected episodes extracted. Reusing a destination verifies sizes and
+SHA-256 receipts; a different selection needs a different destination. Writer locks and markers keep incomplete
+preparations from opening, and an interrupted preparation resumes. These are local POSIX guarantees, not distributed
+transactions. `episodes` without `local_dir` is an error: a partial copy in the mirror would pass for a whole one.
 
 Loading a prepared selection checks that it was prepared from the same source (repository, revision and path): a name
 is not identity. Collections of files (RoboTwin and DOMINO task/config ZIPs, RoboCerebra cases) read the files present
-locally, `files=` selects some by path or glob, and preparation takes one archive with `file=`:
+locally, `files=` selects some by path or glob, and a selection takes the one archive that `include` selects:
 
 ```python
 epishelf.load("robotwin2/official/all", files=["adjust_bottle/*.zip"])
-epishelf.prepare("robotwin2/official/all", "data/adjust", episodes=[0], file="adjust_bottle/aloha-agilex_clean_50.zip")
+epishelf.download(
+    "robotwin2/official/all",
+    episodes=[0],
+    local_dir="data/adjust",
+    include=["adjust_bottle/aloha-agilex_clean_50.zip"],
+)
 ```
 
 A source may list episodes unusable as published, each with a reason and pinned evidence; loading drops them and
-records them in `dataset.spec["excluded"]` (and conversion receipts carry it); `keep_excluded=True` keeps them.
-`include_media=True` additionally prepares the media that annotation rows reference, where the source has a verified
-recipe (Cortex).
+records them in `dataset.spec["excluded"]` (and conversion receipts carry it); `keep_excluded=True` keeps them. With
+`local_dir`, `include_media=True` additionally prepares the media that annotation rows reference, where the source has
+a verified recipe (Cortex).
 
 `RobotDataset.open(path)` reads a local dataset without the catalog: a LeRobot v2/v3 root, a BRCD dataset, a CALVIN
 recording directory or an HDF5 file are detected; give `backend=` for others (`robotwin` for a native ZIP or extracted

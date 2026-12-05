@@ -100,7 +100,7 @@ mixture = Mixture(views, weights=weights)
 mixture.manifest()  # weights, sizes, and each component's sources, revisions and excluded episodes
 ```
 
-Every address must be mirrored locally (`epishelf prepare`, or `paths=`). The SO-100/101 group is the 1,206
+Every address must be mirrored locally (`epishelf download`, or `paths=`). The SO-100/101 group is the 1,206
 repositories still reachable of the 1,220 MolmoAct2 lists, at their current heads rather than the revisions
 MolmoAct2 read, and their cameras and joint conventions vary by repository. Left out: the 10% multimodal share,
 the re-annotated instructions, MolmoAct2's normalization and image preprocessing. The `allenai` releases are

@@ -19,6 +19,7 @@ from pathlib import Path
 
 import numpy as np
 import pyarrow.parquet as pq
+from common import prepared
 
 from epishelf import families
 from epishelf.dataset import SELECTION
@@ -46,7 +47,7 @@ def _source_rows(root, episode):
 def check(release_name, destination, episodes, budget):
     release = families["robodojo"].release(release_name)
     started = time.perf_counter()
-    path = release.prepare("all", destination / release_name, episodes=episodes, max_bytes=budget)
+    path = prepared(f"{release.address}/all", destination / release_name, episodes=episodes, max_bytes=budget)
     prepared_s = time.perf_counter() - started
     selection = json.loads((path / SELECTION).read_text())
     dataset = release.load("all", path=path)

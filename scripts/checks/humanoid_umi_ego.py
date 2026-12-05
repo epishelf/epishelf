@@ -34,7 +34,7 @@ import av
 import numpy as np
 import pyarrow as pa
 import pyarrow.parquet as pq
-from common import check, header, next_state, stack
+from common import check, header, next_state, prepared, stack
 from huggingface_hub import HfApi, get_session, hf_hub_download, hf_hub_url
 from huggingface_hub.hf_api import RepoFile
 from huggingface_hub.utils import build_hf_headers
@@ -356,8 +356,8 @@ def hiw_pair(destination):
     state = np.array([command[i]["pivot"] + command[i]["ee_state"] + grips(command[i]) for i in at], np.float32)
 
     release = epishelf.release("hiw-500/bitrobot-lerobot")
-    prepared = release.prepare("all", destination / "lerobot", episodes=[episode], max_bytes=12 * GB)
-    frames = release.load("all", path=prepared)[0]["observation.images.head"]
+    local = prepared(f"{release.address}/all", destination / "lerobot", episodes=[episode], max_bytes=12 * GB)
+    frames = release.load("all", path=local)[0]["observation.images.head"]
 
     def psnr(a, b):
         mse = np.mean((a.astype(np.float64) - b.astype(np.float64)) ** 2)

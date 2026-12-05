@@ -20,7 +20,8 @@ import epishelf
 
 release = epishelf.families["robocoin"].release("official-agilex")
 name = "Cobot_Magic_clean_blackboard"
-path = release.prepare(name, "data/robocoin", episodes=[0], max_bytes=64 * 1024**2)
+path = "data/robocoin"
+release.download([name], local_dir=path, episodes=[0], max_bytes=64 * 1024**2)
 dataset = release.load(name, path=path)
 ```
 

@@ -15,7 +15,8 @@ companion.
 import epishelf
 
 release = epishelf.families["maniskill"].release("official")
-path = release.prepare("pickcube-motionplanning", "data/maniskill", episodes=[0])
+path = "data/maniskill"
+release.download(["pickcube-motionplanning"], local_dir=path, episodes=[0])
 dataset = release.load("pickcube-motionplanning", path=path)
 ```
 

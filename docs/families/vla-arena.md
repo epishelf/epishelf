@@ -17,7 +17,8 @@ metadata; its dataset card says 3,000, 50 for each of 60 tasks).
 import epishelf
 
 release = epishelf.families["vla-arena"].release("official-openpi")
-path = release.prepare("l0-l", "data/vla-arena-l0-l", episodes=[0], max_bytes=64 << 20)
+path = "data/vla-arena-l0-l"
+release.download(["l0-l"], local_dir=path, episodes=[0], max_bytes=64 << 20)
 episode = release.load("l0-l", path=path)[0]
 ```
 

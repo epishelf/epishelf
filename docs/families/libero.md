@@ -16,7 +16,8 @@ release when reproducing a recipe that names it; the recommendation does not mak
 import epishelf
 
 release = epishelf.families["libero"].release("ipec-no-noops")
-path = release.prepare("spatial", "data/libero-spatial", episodes=[0, 1])  # or a local mirror: release.load("spatial")
+path = "data/libero-spatial"
+release.download(["spatial"], local_dir=path, episodes=[0, 1])  # or a local mirror: release.load("spatial")
 dataset = release.load("spatial", path=path)
 suites = release.select(["spatial", "object", "goal", "10"])  # Collections over local mirrors, one per suite
 ```
