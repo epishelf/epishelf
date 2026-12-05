@@ -275,29 +275,18 @@ def parser() -> argparse.ArgumentParser:
     cmd.add_argument(
         "--include",
         action="append",
-        help="only files matching this glob, relative to the source path (repeat); with --local-dir, a file set's "
-        "one archive",
+        help="only files matching this glob, relative to the source path (repeat); with --episodes, a file set's one "
+        "archive path",
     )
     cmd.add_argument("--exclude", action="append", help="leave out files matching this glob (repeat)")
-    cmd.add_argument(
-        "--local-dir",
-        type=Path,
-        help="prepare one collection's episodes here (default: all of them) instead of mirroring under --root",
-    )
+    cmd.add_argument("--local-dir", type=Path, help="with --episodes: the directory to prepare them in")
     cmd.add_argument("--max-bytes", type=parse_bytes, help="download nothing if more is missing (default: no limit)")
+    cmd.add_argument("--dry-run", action="store_true", help="print the plan of a whole download; download nothing")
+    cmd.add_argument("--max-workers", type=int, default=8, help="files downloaded at once (whole downloads)")
     cmd.add_argument(
-        "--dry-run",
-        action="store_true",
-        help="print the plan, download nothing (with --local-dir, a LeRobot source's metadata is fetched to plan from)",
+        "--max-source-read-bytes", type=parse_bytes, default=MAX_SOURCE_READ_BYTES, help="archive scan budget"
     )
-    cmd.add_argument("--max-workers", type=int, default=8, help="files downloaded at once (ignored with --local-dir)")
-    cmd.add_argument(
-        "--max-source-read-bytes",
-        type=parse_bytes,
-        default=MAX_SOURCE_READ_BYTES,
-        help="--local-dir: archive bytes scanned to select from",
-    )
-    cmd.add_argument("--include-media", action="store_true", help="--local-dir, Cortex: also the annotated media")
+    cmd.add_argument("--include-media", action="store_true", help="Cortex: also the annotated media")
     cmd.set_defaults(run=cmd_download)
 
     cmd = sub.add_parser("check", parents=[opening, output], help="open a dataset and read sampled steps")

@@ -190,11 +190,6 @@ def test_agibot_bounded_preparation_and_offline_reopen(tmp_path, monkeypatch):
     assert len(RobotDataset.open(path)) == 1
     with pytest.raises(DataError, match="exceed"):
         RobotDataset.open(path, episodes=[1])
-    archive.with_suffix(".saved").rename(archive)
-    whole = prepared(ADDRESS, **{**kwargs, "destination": "whole", "episodes": None})  # every episode, same pass
-    assert len(RobotDataset.open(whole)) == 2
-    plan = epishelf.download(ADDRESS, local_dir="planned", root=tmp_path / "mirror", dry_run=True)
-    assert (plan["files"], plan["bytes"], plan["read_bytes"]) == (None, None, archive.stat().st_size)
 
 
 @pytest.mark.parametrize("failure", ["input_budget", "output_budget", "hash", "missing"])

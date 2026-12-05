@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import threading
 from collections.abc import Iterable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -59,8 +60,7 @@ def hub_folder(repo_id: str, revision: str, folder: str) -> dict[str, RepoFile]:
 
 
 def _download_verified(repo_id: str, revision: str, entry: RepoFile, destination: Path) -> str:
-    """Download one file to `destination / entry.path`; its digest, checked against the pinned size and Hub content
-    hash (SHA-256 for LFS files, the Git blob ID otherwise)."""
+    """Download one file to `destination / entry.path`; its digest, checked against the pinned size and `_hash`."""
     from huggingface_hub import hf_hub_download
 
     name = entry.path
@@ -71,8 +71,7 @@ def _download_verified(repo_id: str, revision: str, entry: RepoFile, destination
     with path.open("rb") as handle:
         for block in iter(lambda: handle.read(1024 * 1024), b""):
             digest.update(block)
-    expected = entry.lfs.sha256 if entry.lfs else entry.blob_id
-    if path.stat().st_size != entry.size or digest.hexdigest() != expected:
+    if path.stat().st_size != entry.size or digest.hexdigest() != _hash(entry):
         raise DataError(f"Integrity check failed: {name}")
     return digest.hexdigest()
 
@@ -108,25 +107,6 @@ def download_files(
     return manifest
 
 
-def _source_files(
-    source: Source, label: str, listings: dict[tuple[str, str, str], dict[str, RepoFile]]
-) -> tuple[dict[str, RepoFile], str]:
-    """({path: entry} of the files a Hub source names at its commit, the prefix that file paths are relative to): the
-    file `path` names, or every file under it. `listings` caches folder listings by (repo, revision, folder)."""
-    assert source.revision is not None  # Hub sources only
-    if source.path:
-        single = hub_files(source.repo, source.revision, [source.path])
-        if source.path in single:  # one file: globs see its name
-            parent = PurePosixPath(source.path).parent
-            return single, "" if parent == PurePosixPath(".") else f"{parent}/"
-    key = (source.repo, source.revision, source.prefix)
-    if key not in listings:
-        listings[key] = hub_folder(source.repo, source.revision, source.prefix)
-    if not listings[key]:
-        raise DataError(f"{label}: no files at {source.url}")
-    return listings[key], source.prefix
-
-
 def mirror(
     sources: Mapping[str, Source],
     root: Path,
@@ -145,25 +125,27 @@ def mirror(
     download at once."""
     if max_bytes is not None and max_bytes <= 0:
         raise ValueError("max_bytes must be positive")
-    if max_workers < 1:
-        raise ValueError("max_workers must be positive")
     for name, globs in (("include", include), ("exclude", exclude)):
         if isinstance(globs, str):
             raise TypeError(f"{name} is a list of glob patterns")
-    if include is not None and not include:
-        raise ValueError("include needs at least one glob pattern")
     for label, source in sources.items():
         if source.http:
             raise ValueError(
                 f"{label}: {source.repo} is an HTTP archive, which is not downloaded whole; give episodes and local_dir"
             )
-    listings: dict[tuple[str, str, str], dict[str, RepoFile]] = {}
     planned: dict[tuple[str, str], tuple[Source, RepoFile]] = {}  # (repo, path) -> (source, entry), each once
     matched: set[str] = set()
     collections: list[dict[str, JSON]] = []
     for label, source in sources.items():
         assert source.revision is not None  # HTTP sources were refused above
-        found, prefix = _source_files(source, label, listings)
+        found = hub_files(source.repo, source.revision, [source.path]) if source.path else {}
+        if source.path in found:  # one file: globs see its name
+            parent = PurePosixPath(source.path).parent
+            prefix = "" if parent == PurePosixPath(".") else f"{parent}/"
+        else:
+            found, prefix = hub_folder(source.repo, source.revision, source.prefix), source.prefix
+        if not found:
+            raise DataError(f"{label}: no files at {source.url}")
         names = [n for n in found if not any(fnmatchcase(n.removeprefix(prefix), g) for g in exclude or ())]
         if include is not None:
             hits = {n: {g for g in include if fnmatchcase(n.removeprefix(prefix), g)} for n in names}
@@ -179,7 +161,7 @@ def mirror(
             if entry.size is None:
                 raise DataError(f"{label}: upstream size of {name} is unknown")
             earlier = planned.setdefault((source.repo, name), (source, entry))
-            if _content(earlier[1]) != _content(entry):
+            if _hash(earlier[1]) != _hash(entry):
                 raise DataError(f"{source.repo}/{name} differs between revisions {earlier[0].revision} and "
                                 f"{source.revision}; download those collections separately")  # fmt: skip
         collections.append(
@@ -199,13 +181,14 @@ def mirror(
     for (repo, name), (source, entry) in planned.items():
         repo_root = replace(source, path="").local_path(root)
         if repo_root not in receipts:
-            receipts[repo_root] = _read_receipt(repo_root)
+            receipt = repo_root / MIRROR
+            receipts[repo_root] = json.loads(receipt.read_text()) if receipt.is_file() else {}
         target = safe_target(repo_root, name)
         if not target.exists():
             missing.append((source, entry, repo_root))
         elif not target.is_file() or target.stat().st_size != entry.size:
             raise DataError(f"{target} exists but is not the pinned {entry.size}-byte file; remove it to mirror it")
-        elif receipts[repo_root].get(name, _content(entry)[1]) != _content(entry)[1]:  # same size, another commit's
+        elif receipts[repo_root].get(name, _hash(entry)) != _hash(entry):  # same size, another commit's
             raise DataError(f"{target} was mirrored from another revision than {source.revision}; remove it")
         else:
             present_bytes += entry.size or 0
@@ -239,7 +222,7 @@ def mirror(
             (repo_root / entry.path).unlink(missing_ok=True)
             raise
         with lock:
-            receipts[repo_root][entry.path] = _content(entry)[1]
+            receipts[repo_root][entry.path] = _hash(entry)
             written.add(repo_root)
 
     for repo_root in {repo_root for _, _, repo_root in missing}:
@@ -255,13 +238,6 @@ def mirror(
     return plan
 
 
-def _read_receipt(repo_root: Path) -> dict[str, str]:
-    import json
-
-    path = repo_root / MIRROR
-    return json.loads(path.read_text()) if path.is_file() else {}
-
-
-def _content(entry: RepoFile) -> tuple[int | None, str]:
-    """What identifies a file's content: its size and Hub content hash."""
-    return entry.size, entry.lfs.sha256 if entry.lfs else entry.blob_id
+def _hash(entry: RepoFile) -> str:
+    """A file's Hub content hash: SHA-256 for LFS files, the Git blob ID otherwise."""
+    return entry.lfs.sha256 if entry.lfs else entry.blob_id

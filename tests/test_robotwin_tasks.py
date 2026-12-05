@@ -34,10 +34,6 @@ def test_task_config_load_and_prepare(tmp_path, task):
     )
     opened = release.load("all", path=path)
     np.testing.assert_array_equal(opened[0]["joint_action/vector"][:], native[0]["joint_action/vector"][:])
-    whole = prepared(release.address + "/all", tmp_path / "whole", archive=file, root=tmp_path / "sources")
-    assert len(release.load("all", path=whole)) == 1 and json.loads((whole / "epishelf-selection.json").read_text())[
-        "episodes"
-    ] == [0]
     marker = json.loads((tmp_path / "prepared/epishelf-prepared.json").read_text())
     assert marker["address"] == "robotwin2/official/all"
     assert marker["source"]["path"] == f"dataset/{file}"
@@ -50,7 +46,7 @@ def test_prepared_file_path_safety(tmp_path, file):
 
 
 def test_a_collection_of_files_needs_one_file_to_prepare(tmp_path):
-    with pytest.raises(ValueError, match="one archive with include"):
+    with pytest.raises(ValueError, match="give the one archive as include"):
         prepared("robotwin2/official/all", tmp_path, episodes=[0])
 
 

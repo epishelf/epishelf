@@ -2,6 +2,7 @@
 local directory, against a fake Hub. Source-specific preparation is tested beside each source."""
 
 import json
+from pathlib import Path
 
 import pyarrow as pa
 import pytest
@@ -221,84 +222,63 @@ def test_several_files_download_at_once_with_the_same_result(tmp_path, monkeypat
         release.download(root=tmp_path, max_workers=0)
 
 
-def _lerobot_hub(tmp_path, monkeypatch, address, episodes=3):
-    """A fake Hub holding a LeRobot v2.1 source of `episodes` episodes at the collection's path."""
-    family, name, label = address.split("/", 2)
-    prefix = families[family].release(name).source(label).prefix
+def test_local_dir_prepares_selected_episodes(tmp_path, monkeypatch):
+    address = "robodojo/official-joint-v21/all"
+    prefix = families["robodojo"].release("official-joint-v21").source("all").prefix
     upstream = lerobot_v2(
         tmp_path / "upstream",
         {"action": {"dtype": "float64", "shape": [1]}, "timestamp": {"dtype": "float32", "shape": [1]}},
         {"action": [1.0, 2.0], "timestamp": pa.array([0.0, 0.1], pa.float32())},
-        episodes=episodes,
+        episodes=3,
     )
-    return fake_hub(monkeypatch, _upstream(upstream, prefix)), prefix
-
-
-def test_local_dir_prepares_episodes_or_the_whole_collection(tmp_path, monkeypatch):
-    address = "robodojo/official-joint-v21/all"
-    (_, _, fetched), prefix = _lerobot_hub(tmp_path, monkeypatch, address)
+    fake_hub(monkeypatch, _upstream(upstream, prefix))
     plan = epishelf.download(address, episodes=[1], local_dir=tmp_path / "one")
-    assert plan["mode"] == "episodes" and plan["episodes"] == [1]
+    assert plan["mode"] == "episodes" and plan["episodes"] == [1] and not plan["dry_run"]
     assert plan["collections"][0]["local"] == str((tmp_path / "one" / prefix).resolve())
     assert plan["files"] == 4 and len(RobotDataset.open(tmp_path / "one")) == 1  # 2 metadata, episode, selection
-
-    fetched.clear()
-    plan = epishelf.download(address, local_dir=tmp_path / "all", dry_run=True)
-    assert plan["episodes"] == "all" and plan["dry_run"] and plan["files"] == 5  # 2 metadata files and 3 episodes
-    assert sorted(fetched) == [prefix + "meta/episodes.jsonl", prefix + "meta/info.json"]  # planning metadata only
-    assert not (tmp_path / "all").exists()
-    plan = epishelf.download(address, local_dir=tmp_path / "all")
-    dataset = epishelf.load(address, path=tmp_path / "all")
-    assert [e.id for e in dataset] == ["0", "1", "2"] and plan["files"] == 6
-    assert epishelf.download(address, local_dir=tmp_path / "all") == plan  # reused, verified
+    assert epishelf.download(address, episodes=[1], local_dir=tmp_path / "one") == plan  # reused, verified
     with pytest.raises(DataError, match="different selection"):
-        epishelf.download(address, episodes=[0], local_dir=tmp_path / "all")
+        epishelf.download(address, episodes=[0], local_dir=tmp_path / "one")
 
 
-def test_episodes_and_local_dir_take_one_collection(tmp_path):
+def test_selection_arguments(tmp_path):
     with pytest.raises(ValueError, match="episodes needs local_dir"):
         epishelf.download("libero/nvidia/goal", episodes=[0])
-    for options in ({"episodes": [0], "local_dir": tmp_path}, {"local_dir": tmp_path}):
-        with pytest.raises(ValueError, match="take one collection; the selection has 5"):
-            epishelf.download("libero/nvidia", **options)
+    with pytest.raises(ValueError, match="local_dir holds selected episodes"):
+        epishelf.download("libero/nvidia/goal", local_dir=tmp_path)
+    with pytest.raises(ValueError, match="take one collection; the selection has 5"):
+        epishelf.download("libero/nvidia", episodes=[0], local_dir=tmp_path)
+    with pytest.raises(ValueError, match="dry_run plans a whole download"):
+        epishelf.download("libero/nvidia/goal", episodes=[0], local_dir=tmp_path, dry_run=True)
     with pytest.raises(ValueError, match="one source; include and exclude select files of a file set"):
-        epishelf.download("libero/nvidia/goal", local_dir=tmp_path, include=["*"])
+        epishelf.download("libero/nvidia/goal", episodes=[0], local_dir=tmp_path, include=["*"])
     with pytest.raises(ValueError, match="include_media"):
         epishelf.download("cortex/official/agibot/val", include_media=True)
 
 
-def test_include_selects_the_one_archive_of_a_file_set(tmp_path, monkeypatch):
+def test_a_file_set_selection_takes_one_archive_path(tmp_path, monkeypatch):
     from epishelf import preparation
 
-    prefix = families["robotwin2"].release("official").source("all").prefix
-    names = ["t1/aloha-agilex_clean_50.zip", "t1/aloha-agilex_randomized_500.zip", "t2/aloha-agilex_clean_50.zip"]
-    fake_hub(monkeypatch, {prefix + n: b"zip" for n in names})
-    planned = []
-    monkeypatch.setattr(
-        preparation,
-        "plan",
-        lambda source, *a, **kw: planned.append(source) or {"local": "x", "files": [], "bytes": 0, "read_bytes": 0},
-    )
+    prepared = []
+
+    def fake_prepare(source, address, *, destination, **kwargs):
+        prepared.append(source)
+        (Path(destination) / "epishelf-prepared.json").write_text(json.dumps({"file_sizes": {}}))
+        return Path(destination)
+
+    monkeypatch.setattr(preparation, "prepare", fake_prepare)
     address = "robotwin2/official/all"
-    with pytest.raises(ValueError, match="one archive with include"):
-        epishelf.download(address, episodes=[0], local_dir=tmp_path)
-    with pytest.raises(ValueError, match=r"selects 2: t1/aloha-agilex_clean_50.zip, t2/aloha-agilex_clean_50.zip"):
-        epishelf.download(address, episodes=[0], local_dir=tmp_path, include=["*/aloha-agilex_clean_50.zip"])
-    epishelf.download(
-        address, episodes=[0], local_dir=tmp_path, include=["t1/*"], exclude=["*randomized*"], dry_run=True
+    wrong = (
+        {},
+        {"include": ["*/a.zip"]},
+        {"include": ["t/a.zip", "t/b.zip"]},
+        {"include": ["t/a.zip"], "exclude": ["x"]},
     )
-    epishelf.download(address, local_dir=tmp_path, include=["t2/aloha-agilex_clean_50.zip"], dry_run=True)
-    assert [(s.backend, s.path) for s in planned] == [
-        ("robotwin", "dataset/t1/aloha-agilex_clean_50.zip"),
-        ("robotwin", "dataset/t2/aloha-agilex_clean_50.zip"),
-    ]
-
-
-def test_a_file_source_plans_from_its_pinned_sizes(tmp_path, monkeypatch):
-    source = families["maniskill"].release("official").source("pickcube-motionplanning")
-    _, _, fetched = fake_hub(monkeypatch, {source.path: b"h5" * 5, source.companions[0]: b"{}"})
-    plan = epishelf.download("maniskill/official/pickcube-motionplanning", local_dir=tmp_path / "x", dry_run=True)
-    assert (plan["files"], plan["bytes"], plan["episodes"]) == (2, 12, "all") and fetched == []
+    for options in wrong:
+        with pytest.raises(ValueError, match="is a file set; give the one archive as include=\\[path\\]"):
+            epishelf.download(address, episodes=[0], local_dir=tmp_path, **options)
+    epishelf.download(address, episodes=[0], local_dir=tmp_path, include=["t/a.zip"])
+    assert [(s.backend, s.path) for s in prepared] == [("robotwin", "dataset/t/a.zip")]
 
 
 def test_download_files_keeps_its_receipt(tmp_path, monkeypatch):

@@ -42,8 +42,8 @@ Python 3.11+. Video decoding uses [MediaRef](https://github.com/open-world-agent
 
 ## Quick start
 
-Nothing downloads implicitly: `download` fetches a whole release or selected episodes (`--dry-run` shows the size
-first), and everything after it runs offline.
+Nothing downloads implicitly: `download` fetches a whole release (`--dry-run` shows its size first) or selected
+episodes, and everything after it runs offline.
 
 ### Train on a benchmark's data
 

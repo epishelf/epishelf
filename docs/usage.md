@@ -73,7 +73,8 @@ differed, is an error. Downloads are checked against the Hub's content hash. Fil
 in place: download a moved pin into a fresh root. `include=` and `exclude=` (`--include`, `--exclude`) are globs
 relative to the source's path; HTTP archives (CALVIN) are downloaded only as selected episodes.
 
-With `local_dir=` (`--local-dir`), `download` prepares one collection's `episodes` (default: every one) there instead:
+With `episodes=` and `local_dir=` (`--episodes`, `--local-dir`), `download` prepares those episodes of one collection
+there instead:
 
 ```python
 import epishelf
@@ -91,18 +92,17 @@ epishelf check data/spatial
 ```
 
 Preparation downloads the selected source episodes and the metadata they need, checks every file against the pinned
-repository and publishes a marker; the result reopens offline. A dry run of a selection leaves `local_dir` untouched:
-it downloads a LeRobot source's metadata elsewhere to plan from, states only the archive bytes it would read where the
-selection is found while reading (AgiBot World archives), and does not plan `include_media`. LeRobot preparation looks up exactly the files a selection needs, so it reaches
-episodes past the 100,000 files a repository listing returns; a chunk directory published as one uncompressed tar
+repository and publishes a marker; the result reopens offline. LeRobot preparation looks up exactly the files a
+selection needs, so it reaches episodes past the 100,000 files a repository listing returns; a chunk directory published as one uncompressed tar
 (RoboInter) is downloaded whole and only the selected episodes extracted. Reusing a destination verifies sizes and
 SHA-256 receipts; a different selection needs a different destination. Writer locks and markers keep incomplete
 preparations from opening, and an interrupted preparation resumes. These are local POSIX guarantees, not distributed
-transactions. `episodes` without `local_dir` is an error: a partial copy in the mirror would pass for a whole one.
+transactions. `episodes` and `local_dir` go together: a partial copy in the mirror would pass for a whole one, and a
+whole collection belongs in the mirror. A selection has no dry run.
 
 Loading a prepared selection checks that it was prepared from the same source (repository, revision and path): a name
 is not identity. Collections of files (RoboTwin and DOMINO task/config ZIPs, RoboCerebra cases) read the files present
-locally, `files=` selects some by path or glob, and a selection takes the one archive that `include` selects:
+locally, `files=` selects some by path or glob, and a selection takes one archive, its path given in `include`:
 
 ```python
 epishelf.load("robotwin2/official/all", files=["adjust_bottle/*.zip"])

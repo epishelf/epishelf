@@ -39,10 +39,10 @@ FAMILY = Family(
             "controller semantics stay native.",
             hub(*_ROBOTWIN),
             {"all": Source("robotwin-files", *_ROBOTWIN, "dataset")},
-            coverage="Opens the task/config ZIPs present locally; files= selects some; download with local_dir= takes "
-            "the one that include= selects. The benchmark's fixed training set is the 50 clean aloha-agilex "
-            "demonstrations per task (`*/aloha-agilex_clean_50.zip`); the randomized archives and other embodiments are "
-            "additional data.",
+            coverage="Opens the task/config ZIPs present locally; files= selects some, and a selection takes one "
+            "named in include=. The benchmark's fixed training set is the 50 clean aloha-agilex demonstrations "
+            "per task (`*/aloha-agilex_clean_50.zip`); the randomized archives and other embodiments are additional "
+            "data.",
         ),
         Release(
             "lerobot-unified",

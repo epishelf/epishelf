@@ -7,7 +7,6 @@ import numpy as np
 import pytest
 from builders import prepared
 
-import epishelf
 from epishelf import DataError, RobotDataset, release
 from epishelf.archive import materialize_tar, materialize_zip
 
@@ -87,11 +86,6 @@ def test_calvin_preparation_complete_recording(tmp_path, monkeypatch):
     assert ds[0].metadata["source_recording_id"] == 1
     assert not (path / "episode_0000005.npz").exists()
     assert json.loads((path / "epishelf-selection.json").read_text())["episodes"] == [1]
-    whole = prepared("calvin/official/debug/training", tmp_path / "whole")  # every recording the index lists
-    assert [e.metadata["source_recording_id"] for e in RobotDataset.open(whole)] == [0, 1]
-    assert json.loads((whole / "epishelf-selection.json").read_text())["episodes"] == [0, 1]
-    plan = epishelf.download("calvin/official/debug/training", local_dir=tmp_path / "plan", dry_run=True)
-    assert plan["files"] == 4 and not (tmp_path / "plan").exists()  # the index and 3 frames
 
 
 @pytest.mark.parametrize("opened", ["task", "task/aloha-agilex_clean_50"])

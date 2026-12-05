@@ -72,10 +72,10 @@ subgoals should not be broadcast across frames without an explicit weighting pol
 physical I/O but must restore sample order and never replace failed samples or alter sampling.
 
 Nothing downloads implicitly: `download` is the one explicit acquisition, of a whole release or collection or of
-selected episodes. A dry run shows what it would take; a byte budget (`max_bytes`) is an optional guard, not a
-requirement. Preparing selected episodes is resolve -> acquire -> verify -> stage -> validate -> publish. Use explicit
-selections, checksums where available, immutable published artifacts, resumable interrupted state and explicit
-partial-coverage labels. Do not keep
+selected episodes. A dry run shows what a whole download would take; a byte budget (`max_bytes`) is an optional
+guard, not a requirement. Preparing selected episodes is resolve -> acquire -> verify -> stage -> validate -> publish.
+Use explicit selections, checksums where available, immutable published artifacts, resumable interrupted state and
+explicit partial-coverage labels. Do not keep
 duplicate media merely to serve alternate views. Materialize an index or representation only when equivalent-content
 measurements justify its construction and storage cost. A persistent cache (none exists yet) must bind source, reader,
 selection, view, clock and overlay revisions; a mutable filename is insufficient.

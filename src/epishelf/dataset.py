@@ -166,7 +166,7 @@ class RobotDataset:
         selected = preparation["request"] if preparation else None
         if selection.is_file():
             selected = json.loads(selection.read_text())
-        if selected is not None and selected["episodes"] != "all":  # "all": every episode of the prepared file
+        if selected is not None:
             available = selected["episodes"]
             episodes = list(available if episodes is None else episodes)
             if not set(episodes).issubset(available):

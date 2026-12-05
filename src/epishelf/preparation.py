@@ -1,5 +1,5 @@
-"""Prepare episodes of a cataloged source into a destination (`download` with `local_dir`): verified files and a
-marker that `RobotDataset.open` and `Release.load` read."""
+"""Prepare explicit episode subsets of a cataloged source into a destination (`download` with `local_dir`): verified
+files and a marker that `RobotDataset.open` and `Release.load` read."""
 
 from __future__ import annotations
 
@@ -27,7 +27,6 @@ if TYPE_CHECKING:
     from ._typing import JSON, PathLike, Row
     from .catalog.model import Source
 
-UNLIMITED = sys.maxsize  # the budget when none is given
 MAX_SOURCE_READ_BYTES = 8 * 1024**3  # default budget of archive bytes scanned to select from
 
 
@@ -36,20 +35,28 @@ def prepare(
     address: str,
     *,
     destination: PathLike,
-    episodes: Iterable[SupportsIndex] | None,
+    episodes: Iterable[SupportsIndex],
     max_bytes: int | None = None,
     include_media: bool = False,
     root: PathLike | None = None,
     max_source_read_bytes: int = MAX_SOURCE_READ_BYTES,
 ) -> Path:
-    """Resume a selection of `source` (cataloged at `address`): explicit episodes, or None for every episode its
-    metadata lists; publish a reusable, immutable marker. `max_bytes` None sets no budget.
+    """Resume an explicit selection of `source` (cataloged at `address`); publish a reusable, immutable marker.
 
     A destination belongs to one source and episode selection. Use another destination for a different selection;
     this keeps existing reader handles valid. `root` is the data root holding local mirrors that preparation may read
-    instead of downloading (RoboTwin ZIPs, AgiBot archives, Cortex media)."""
-    selected, budget, destination, request = _request(source, address, destination, episodes, max_bytes, include_media)
+    instead of downloading (RoboTwin ZIPs, AgiBot archives, Cortex media). `max_bytes` None sets no budget."""
+    max_bytes = sys.maxsize if max_bytes is None else max_bytes
+    episodes = sorted(set(operator.index(i) for i in episodes))
+    if not episodes or any(i < 0 for i in episodes) or max_bytes <= 0:
+        raise ValueError("Explicit nonnegative episodes and a positive budget are required")
+    destination = Path(destination).resolve()
     destination.mkdir(parents=True, exist_ok=True)
+    request: dict[str, JSON] = {"source": source.identity, "episodes": episodes}
+    if include_media:
+        if source.media_preparation is None:
+            raise DataError(f"{address}: no verified exact-media preparation")
+        request["include_media"] = True
     published, pending = destination / PREPARED, destination / PENDING
     import fcntl  # POSIX only; importing the CLI or the catalog must not need it
 
@@ -74,8 +81,8 @@ def prepare(
         result = _prepare(
             source,
             destination=destination,
-            episodes=selected,
-            max_bytes=budget,
+            episodes=episodes,
+            max_bytes=max_bytes,
             root=root,
             max_source_read_bytes=max_source_read_bytes,
         )
@@ -88,8 +95,8 @@ def prepare(
                 source,
                 result,
                 destination,
-                selected,
-                max_bytes=budget - used,
+                episodes,
+                max_bytes=max_bytes - used,
                 root=root,
                 max_source_read_bytes=max_source_read_bytes,
             )
@@ -124,61 +131,6 @@ def prepare(
         )
         pending.unlink()
         return result
-
-
-def _request(
-    source: Source,
-    address: str,
-    destination: PathLike,
-    episodes: Iterable[SupportsIndex] | None,
-    max_bytes: int | None,
-    include_media: bool,
-) -> tuple[list[int] | None, int, Path, dict[str, JSON]]:
-    """(episodes, budget, destination, the request a marker records) of a selection, checked."""
-    selected = None if episodes is None else sorted(set(operator.index(i) for i in episodes))
-    if (selected is not None and (not selected or any(i < 0 for i in selected))) or (
-        max_bytes is not None and max_bytes <= 0
-    ):
-        raise ValueError("Explicit nonnegative episodes and a positive budget are required")
-    request: dict[str, JSON] = {"source": source.identity, "episodes": "all" if selected is None else selected}
-    if include_media:
-        if source.media_preparation is None:
-            raise DataError(f"{address}: no verified exact-media preparation")
-        request["include_media"] = True
-    return selected, UNLIMITED if max_bytes is None else max_bytes, Path(destination).resolve(), request
-
-
-def plan(
-    source: Source,
-    address: str,
-    *,
-    destination: PathLike,
-    episodes: Iterable[SupportsIndex] | None,
-    max_bytes: int | None = None,
-    include_media: bool = False,
-    root: PathLike | None = None,
-    max_source_read_bytes: int = MAX_SOURCE_READ_BYTES,
-) -> dict[str, JSON]:
-    """What `prepare` would download, without downloading payloads or touching `destination`: {"local": the
-    entrypoint, "files": [repository or archive paths], "bytes": their size, "read_bytes": source bytes read to select
-    them}; None where it cannot be known without reading the source, or with include_media, whose media is not
-    planned. A LeRobot source's metadata, within `max_bytes`, is downloaded into a temporary directory to plan from."""
-    from tempfile import TemporaryDirectory
-
-    selected, budget, destination, _ = _request(source, address, destination, episodes, max_bytes, include_media)
-    if source.backend not in PREPARERS:
-        raise DataError(f"{source.key}: no pinned Hub episode preparation")
-    found: dict[str, JSON] = {}
-    module, name = PREPARERS[source.backend]
-    preparer = getattr(import_module(f".{module}", __package__), name)
-    with TemporaryDirectory(prefix="epishelf-plan-") as staging:
-        local = preparer(
-            source, Path(staging), selected, budget, root=root, max_source_read_bytes=max_source_read_bytes, plan=found
-        )
-        local = destination / Path(local).relative_to(staging)
-    if include_media:
-        found.update(files=None, bytes=None)
-    return {"local": str(local), **found}
 
 
 def source_counts(source: Source, *, local_files_only: bool = False) -> dict[str, int]:
@@ -239,14 +191,13 @@ def _prepare(
     source: Source,
     *,
     destination: Path,
-    episodes: list[int] | None,
+    episodes: list[int],
     max_bytes: int,
     root: PathLike | None = None,
     max_source_read_bytes: int = MAX_SOURCE_READ_BYTES,
 ) -> Path:
     """The prepared entrypoint, from the preparer of the source's backend (`PREPARERS`). Each takes (source,
-    destination, episodes (None: every episode), max_bytes, root=, max_source_read_bytes=, plan=) and returns the
-    path to open; given a `plan` dict, it fills that with what it would download (see `plan`) and stops before."""
+    destination, episodes, max_bytes, root=, max_source_read_bytes=) and returns the path to open."""
     if source.backend not in PREPARERS:
         raise DataError(f"{source.key}: no pinned Hub episode preparation")
     module, name = PREPARERS[source.backend]
@@ -257,23 +208,15 @@ def _prepare(
 def prepare_file(
     source: Source,
     destination: Path,
-    episodes: Sequence[int] | None,
+    episodes: Sequence[int],
     max_bytes: int,
     *,
     root: PathLike | None = None,
     max_source_read_bytes: int | None = None,
-    plan: dict[str, JSON] | None = None,
 ) -> Path:
     """The source's file itself (and its companions), checked to hold the episodes."""
     if source.revision is None:
         raise DataError(f"{source.key}: no pinned Hub episode preparation")
-    if plan is not None:
-        names = [source.path, *source.companions]
-        entries = hub_files(source.repo, source.revision, names)
-        if set(names) - entries.keys():
-            raise FileNotFoundError(sorted(set(names) - entries.keys()))
-        plan.update(files=names, bytes=sum(entries[n].size or 0 for n in names), read_bytes=0)
-        return destination / source.path
     download_files(source.repo, source.revision, [source.path, *source.companions], destination, max_bytes=max_bytes)
     open_reader(destination / source.path, source.backend, episodes=episodes, **source.options)
     return destination / source.path
@@ -282,21 +225,18 @@ def prepare_file(
 def prepare_lerobot(
     source: Source,
     destination: Path,
-    episodes: Sequence[int] | None,
+    episodes: Sequence[int],
     max_bytes: int,
     *,
     root: PathLike | None = None,
     max_source_read_bytes: int | None = None,
-    plan: dict[str, JSON] | None = None,
 ) -> Path:
-    """Selected episodes' files (None: every episode the metadata lists) of a pinned LeRobot Hub source: metadata,
-    data and videos (from published tars of their directories where the files are only there). Planning downloads
-    the metadata only."""
+    """Selected episodes' files of a pinned LeRobot Hub source: metadata, data and videos (from published tars of
+    their directories where the files are only there)."""
     if source.revision is None:
         raise DataError(f"{source.key}: no pinned Hub episode preparation")
     prefix = source.prefix
     destination = Path(destination)
-    destination.mkdir(parents=True, exist_ok=True)
     dataset_root = destination / prefix
     revision = source.revision
     entries: dict[str, RepoFile] = {}  # pinned size and hash of each file asked about, looked up per path, not listed
@@ -323,22 +263,16 @@ def prepare_lerobot(
         for name_ in sorted(n for n in entries if n.startswith(prefix + "meta/episodes/") and n.endswith(".parquet")):
             fetch([name_])
             table = pq.read_table(destination / name_)
-            rows.extend(row for row in table.to_pylist() if episodes is None or row["episode_index"] in episodes)
-            if episodes is not None and set(episodes) == {r["episode_index"] for r in rows}:
+            rows.extend(row for row in table.to_pylist() if row["episode_index"] in episodes)
+            if set(episodes) == {r["episode_index"] for r in rows}:
                 break
     else:
         fetch([prefix + "meta/episodes.jsonl"])
         with (dataset_root / "meta/episodes.jsonl").open() as f:
             rows = [
-                row
-                for line in f
-                if line.strip()
-                for row in [json.loads(line)]
-                if episodes is None or row["episode_index"] in episodes
+                row for line in f if line.strip() for row in [json.loads(line)] if row["episode_index"] in episodes
             ]
-    if episodes is None:
-        episodes = sorted({r["episode_index"] for r in rows})
-    if not episodes or set(episodes) != {r["episode_index"] for r in rows}:
+    if set(episodes) != {r["episode_index"] for r in rows}:
         raise DataError("Selected episodes are absent from the pinned metadata")
     payloads = []
     for row in rows:
@@ -365,15 +299,7 @@ def prepare_lerobot(
     optional = [prefix + n for n in metadata if prefix + n in entries]
     archives = _published_tars(lookup, entries, prefix, [n for n in payloads if n not in entries])
     archived = {member for members in archives.values() for member in members}
-    payload_files = [n for n in payloads if n not in archived] + optional + list(archives)
-    if plan is not None:
-        lookup(payload_files)
-        if any(n not in entries or entries[n].size is None for n in payload_files):
-            raise DataError("Pinned metadata references an absent or unknown-size file")
-        names = list(dict.fromkeys(selected + payload_files))
-        plan.update(files=names, bytes=sum(entries[n].size for n in names), read_bytes=0)
-        return dataset_root
-    fetch(payload_files)
+    fetch([n for n in payloads if n not in archived] + optional + list(archives))
     download_bytes = sum(entries[n].size for n in selected)
     receipts: dict[str, JSON] = {}
     for tar, members in archives.items():

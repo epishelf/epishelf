@@ -481,27 +481,23 @@ class Release:
         max_source_read_bytes: int | None = None,
         include_media: bool = False,
     ) -> dict[str, JSON]:
-        """Download the selected collections (default: all) and return the plan: per collection its local path, files
-        and bytes, and the totals. Nothing downloads if the bytes still missing exceed `max_bytes` (None: no limit);
-        `dry_run` only plans.
+        """Download the selected collections (default: all); returns the plan: per collection its local path, files
+        and bytes, and the totals. `max_bytes` (None: no limit) stops a download that needs more.
 
-        Without `episodes` or `local_dir`, every file of each pinned Hub source (narrowed by `include` / `exclude`,
-        globs relative to the source's path; companions always kept) goes to its local mirror under `root`, where
-        `load` and `select` read it; `max_workers` files download at once. With `local_dir`, one collection's
-        `episodes` (default: all) are prepared there, verified and marked, to load with `path=local_dir`; a file set
-        takes the one archive `include` selects. Planning such a selection downloads a LeRobot source's metadata."""
+        Without `episodes`, every file of each pinned Hub source (narrowed by `include` / `exclude`, globs relative to
+        the source's path; companions always kept) goes to its local mirror under `root`, where `load` and `select`
+        read it; `max_workers` files download at once, and `dry_run` only plans. With `episodes` and `local_dir`, those
+        episodes of one collection are prepared there, verified and marked, to load with `path=local_dir`; a file set
+        takes the one archive path in `include`."""
         self._require_sources()
         if isinstance(collections, str):
             raise TypeError("collections is a list of names")
-        for name, globs in (("include", include), ("exclude", exclude)):
-            if isinstance(globs, str):
-                raise TypeError(f"{name} is a list of glob patterns")
         selected = self.collection_names(collections)
         if episodes is None and local_dir is None:
             from ..acquire import mirror
 
             if include_media:
-                raise ValueError("include_media prepares the media of selected episodes; give local_dir")
+                raise ValueError("include_media prepares the media of selected episodes; give episodes and local_dir")
             plan = mirror(
                 {label: self.sources[label] for label in selected},
                 Path(root) if root is not None else default_root(),
@@ -513,108 +509,54 @@ class Release:
             )
             return {"release": self.address, "mode": "whole", **plan}
         if local_dir is None:
+            raise ValueError("episodes needs local_dir: a partial copy in the mirror would pass for a whole one")
+        if episodes is None:
             raise ValueError(
-                "episodes needs local_dir: a partial copy in the mirror location would pass for a full one"
+                "local_dir holds selected episodes; give episodes, or omit local_dir to download the whole collection "
+                "into the mirror"
             )
         if len(selected) != 1:
             raise ValueError(f"episodes and local_dir take one collection; the selection has {len(selected)}")
-        return self._download_selection(
-            selected[0],
-            episodes,
-            local_dir,
-            include=include,
-            exclude=exclude,
-            root=root,
-            max_bytes=max_bytes,
-            dry_run=dry_run,
-            max_source_read_bytes=max_source_read_bytes,
-            include_media=include_media,
-        )
-
-    def _download_selection(
-        self,
-        label: str,
-        episodes: Iterable[int] | None,
-        local_dir: PathLike,
-        *,
-        include: Sequence[str] | None,
-        exclude: Sequence[str] | None,
-        root: PathLike | None,
-        max_bytes: int | None,
-        dry_run: bool,
-        max_source_read_bytes: int | None,
-        include_media: bool,
-    ) -> dict[str, JSON]:
-        """Episodes of one collection prepared into `local_dir` (see `download`)."""
-        from ..dataset import PREPARED
-        from ..preparation import MAX_SOURCE_READ_BYTES, plan, prepare
-
-        address = f"{self.address}/{label}"
-        episodes = None if episodes is None else list(episodes)
-        source = self._archive(label, include, exclude)
-        options = {
-            "destination": local_dir,
-            "episodes": episodes,
-            "include_media": include_media,
-            "root": root,
-            "max_source_read_bytes": MAX_SOURCE_READ_BYTES if max_source_read_bytes is None else max_source_read_bytes,
-        }
-        selection: dict[str, JSON] = {"collection": label, **source.identity}
         if dry_run:
-            found = plan(source, address, max_bytes=max_bytes, **options)
-            names = found["files"]  # None where only reading the source would tell
-            count = None if names is None else len(names)
-            selection.update(local=found["local"], files=count, bytes=found["bytes"], read_bytes=found["read_bytes"])
-        else:
-            path = prepare(source, address, max_bytes=max_bytes, **options)
-            sizes = json.loads((Path(local_dir).resolve() / PREPARED).read_text())["file_sizes"]
-            selection.update(local=str(path), files=len(sizes), bytes=sum(sizes.values()))
+            raise ValueError("dry_run plans a whole download; a selection is small by construction")
+        from ..dataset import PREPARED
+        from ..preparation import MAX_SOURCE_READ_BYTES, prepare
+
+        label = selected[0]
+        source = self.sources[label]
+        if source.file_set:
+            if exclude or not include or len(include) != 1 or any(c in include[0] for c in "*?["):
+                raise ValueError(f"{self.address}/{label} is a file set; give the one archive as include=[path]")
+            file = PurePosixPath(include[0])
+            if file.is_absolute() or ".." in file.parts:
+                raise ValueError(f"Unsafe file {include[0]!r}")
+            source = replace(source, backend=source.backend.removesuffix("-files"), path=str(source.path / file))
+        elif include or exclude:
+            raise ValueError(f"{self.address}/{label} is one source; include and exclude select files of a file set")
+        episodes = sorted(set(episodes))
+        path = prepare(
+            source,
+            f"{self.address}/{label}",
+            destination=local_dir,
+            episodes=episodes,
+            max_bytes=max_bytes,
+            include_media=include_media,
+            root=root,
+            max_source_read_bytes=MAX_SOURCE_READ_BYTES if max_source_read_bytes is None else max_source_read_bytes,
+        )
+        sizes = json.loads((Path(local_dir).resolve() / PREPARED).read_text())["file_sizes"]
+        prepared = {"local": str(path), "files": len(sizes), "bytes": sum(sizes.values())}
         return {
             "release": self.address,
             "mode": "episodes",
-            "episodes": "all" if episodes is None else sorted(set(episodes)),
+            "episodes": episodes,
             "local_dir": str(local_dir),
-            "collections": [selection],
-            **{k: selection[k] for k in ("files", "bytes", "read_bytes") if k in selection},
+            "collections": [{"collection": label, **source.identity, **prepared}],
+            "files": prepared["files"],
+            "bytes": prepared["bytes"],
             "max_bytes": max_bytes,
-            "dry_run": dry_run,
+            "dry_run": False,
         }
-
-    def _archive(self, label: str, include: Sequence[str] | None, exclude: Sequence[str] | None) -> Source:
-        """The source a selection prepares from: the collection's, or for a file set its one archive that `include`
-        (and `exclude`) select, as a source of its own."""
-        source = self.source(label)
-        address = f"{self.address}/{label}"
-        if not source.file_set:
-            if include or exclude:
-                raise ValueError(f"{address} is one source; include and exclude select files of a file set")
-            return source
-        if not include:
-            raise ValueError(f"{address} is a file set; choose one archive with include")
-        if len(include) == 1 and not exclude and not any(c in include[0] for c in "*?["):
-            candidates = list(include)  # a path, as given
-        else:
-            from fnmatch import fnmatchcase
-
-            from ..acquire import hub_folder
-
-            if source.revision is None:
-                raise ValueError(f"{address}: an HTTP file set takes one path in include, not globs")
-            listed = [n.removeprefix(source.prefix) for n in hub_folder(source.repo, source.revision, source.prefix)]
-            candidates = [
-                n
-                for n in listed
-                if any(fnmatchcase(n, g) for g in include) and not any(fnmatchcase(n, g) for g in exclude or ())
-            ]
-        if len(candidates) != 1:
-            shown = ", ".join(candidates[:20]) + (" ..." if len(candidates) > 20 else "")
-            raise ValueError(f"{address}: include must select one archive here; it selects {len(candidates)}: {shown}")
-        file = candidates[0]
-        if PurePosixPath(file).is_absolute() or ".." in PurePosixPath(file).parts:
-            raise ValueError(f"Unsafe file {file!r}")
-        return replace(
-            source, backend=source.backend.removesuffix("-files"), path=str(PurePosixPath(source.path, file))
-        )
 
     def reported_results(self) -> tuple[ReportedResult, ...]:
         return self.reports

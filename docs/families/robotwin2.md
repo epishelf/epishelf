@@ -66,7 +66,7 @@ error. For archives at the upstream path `<task>/<config>.zip`, episode metadata
 collections filter on them and conversion keeps them. Episode IDs are `<task>/<config>.zip::<config>/<N>`: unique
 across tasks and splits and stable for a file selection.
 
-Preparation (`include=` selects one archive) extracts the selected native HDF5 files and their instruction JSONs, with byte
+Preparation (`include=` names one archive) extracts the selected native HDF5 files and their instruction JSONs, with byte
 budgets and content receipts; frame access then reads HDF5 directly. Instruction lookup works at both task-directory
 and config-directory depth. The episode's instruction JSON (`seen`/`unseen` lists) is in
 `episode.metadata["instructions"]` and, as an `annotation.instructions` record over the whole episode with unknown
