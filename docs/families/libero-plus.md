@@ -19,7 +19,7 @@ dataset = epishelf.load("libero-plus/official/all")  # from the local mirror; or
 <!-- generated:releases -->
 | Release | Format | Collections | Source | Evidence | Maintained |
 | --- | --- | --- | --- | --- | --- |
-| `official` | lerobot-v2.1 | `all` | [Sylvest/libero_plus_lerobot](https://huggingface.co/datasets/Sylvest/libero_plus_lerobot/tree/22c57433fef692b5b9ecc0795344daac7fa867a5) | [sampled](#checks) | fine-tuning |
+| `official` | lerobot-v2.1 | `all` | [Sylvest/libero_plus_lerobot](https://huggingface.co/datasets/Sylvest/libero_plus_lerobot/tree/22c57433fef692b5b9ecc0795344daac7fa867a5) | [sampled](#checks) | — |
 | `lerobot` | lerobot-v3.0 | `all` | [lerobot/libero_plus](https://huggingface.co/datasets/lerobot/libero_plus/tree/f3f49f426d75030177b18778374005bc12ccd588) | [sampled](#checks) | — |
 
 - `official`: Additional training demonstrations published by the LIBERO-Plus authors; separate from vanilla LIBERO and from the evaluation assets.

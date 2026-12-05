@@ -27,13 +27,12 @@ def test_list_and_show_are_offline(monkeypatch, capsys):
     assert [row["release"] for row in json.loads(out) if row["maintained"]] == ["ipec-no-noops"]
     code, out, _ = _run(capsys, "list", "--maintained", "--json")
     rows = {row["family"]: row["maintained"] for row in json.loads(out)}
-    assert len(rows) == 15 and sum(rows.values()) == 15 and "vla-arena" not in rows
+    assert len(rows) == 14 and sum(rows.values()) == 14 and "vla-arena" not in rows
     code, out, _ = _run(capsys, "list", "droid", "--maintained")
     assert [line.split()[0] for line in out.splitlines()[1:]] == ["molmoact2"]
     code, out, _ = _run(capsys, "list", "--format", "lerobot-v2.1", "--maintained", "--json")
     assert {row["release"] for row in json.loads(out)} == {
         "libero/ipec-no-noops",
-        "libero-plus/official",
         "robodojo/official-joint-v21",
     }
     code, _, err = _run(capsys, "list", "droid/molmoact2", "--maintained")
