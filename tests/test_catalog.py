@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 
 import pytest
+from builders import prepared
 
 import epishelf
 from epishelf import DataError, RobotDataset, families, load
@@ -75,7 +76,7 @@ def test_choose_release_then_suites_without_cross_release_duplicates(tmp_path):
 
 def test_missing_and_unsupported_sources_are_explicit(tmp_path):
     release = families["libero"].release("ipec-no-noops")
-    with pytest.raises(FileNotFoundError, match="prepare"):
+    with pytest.raises(FileNotFoundError, match="download"):
         release.select(["spatial"], path=tmp_path / "absent")
     with pytest.raises(FileNotFoundError, match="hf/IPEC-COMMUNITY/libero_spatial_no_noops_1.0.0_lerobot"):
         release.load("spatial", root=tmp_path)
@@ -90,30 +91,27 @@ def test_missing_and_unsupported_sources_are_explicit(tmp_path):
         families["libero"].release("official").select()
 
 
-def test_prepare_uses_the_selected_release_source(monkeypatch, tmp_path):
+def test_downloading_episodes_uses_the_selected_release_source(monkeypatch, tmp_path):
     calls = []
 
     from epishelf import preparation as module
 
     def fake_prepare(source, address, **kwargs):
         calls.append((source, address, kwargs))
+        (tmp_path / "epishelf-prepared.json").write_text(json.dumps({"file_sizes": {"a": 2, "b": 3}}))
         return tmp_path / "prepared"
 
     monkeypatch.setattr(module, "prepare", fake_prepare)
     release = families["libero"].release("ipec-no-noops")
-    prepared = release.prepare("spatial", tmp_path, episodes=[0], max_bytes=123)
-    assert prepared == tmp_path / "prepared"
-    assert calls == [
-        (
-            release.source("spatial"),
-            "libero/ipec-no-noops/spatial",
-            {"destination": tmp_path, "episodes": [0], "max_bytes": 123},
-        )
+    plan = release.download(["spatial"], episodes=[0], local_dir=tmp_path, max_bytes=123)
+    assert plan["collections"][0]["local"] == str(tmp_path / "prepared") and (plan["files"], plan["bytes"]) == (2, 5)
+    assert [(source, address, kwargs["episodes"], kwargs["max_bytes"]) for source, address, kwargs in calls] == [
+        (release.source("spatial"), "libero/ipec-no-noops/spatial", [0], 123)
     ]
     with pytest.raises(KeyError, match="Unknown collection"):
-        release.prepare("90", tmp_path, episodes=[0])
+        release.download(["90"], episodes=[0], local_dir=tmp_path)
     with pytest.raises(DataError, match="no implemented reader"):
-        families["libero"].release("official").prepare("spatial", tmp_path, episodes=[0])
+        families["libero"].release("official").download(["spatial"], episodes=[0], local_dir=tmp_path)
 
 
 def test_nested_release_collections_have_valid_parents(tmp_path):
@@ -247,7 +245,7 @@ def test_preparation_reads_a_release_inside_its_hub_folder(tmp_path, monkeypatch
             (destination / name).write_bytes(files[name])
 
     monkeypatch.setattr(module, "download_files", download)
-    path = epishelf.prepare("robodojo/official-joint-v21/all", tmp_path / "prepared", episodes=[2], max_bytes=1 << 20)
+    path = prepared("robodojo/official-joint-v21/all", tmp_path / "prepared", episodes=[2], max_bytes=1 << 20)
     assert path == tmp_path / "prepared" / prefix.rstrip("/")
     assert sorted(set(fetched)) == sorted(
         [prefix + "meta/info.json", prefix + "meta/episodes.jsonl", prefix + "data/chunk-000/episode_000002.parquet"]
@@ -305,7 +303,7 @@ def test_manifest_backed_releases_cover_their_manifests():
 
 
 def test_families_is_only_a_mapping():
-    for removed in ("load", "prepare", "release", "open", "resolve", "sources"):
+    for removed in ("load", "download", "release", "open", "resolve", "sources"):
         assert not hasattr(families, removed), removed
     with pytest.raises(KeyError, match="did you mean .libero."):
         families["liberoo"]
@@ -469,7 +467,7 @@ def test_top_level_exports_are_deliberate():
 
     assert sorted(epishelf.__all__) == sorted(
         [
-            *("RobotDataset", "Reader", "load", "mirror", "prepare", "release", "select", "families", "recipes"),
+            *("RobotDataset", "Reader", "load", "download", "release", "select", "families", "recipes"),
             *("Collection", "Collections", "EpisodeKey", "Mixture", "EpochSampler", "collate_samples", "resize"),
             *("Layer", "write_layer", "Episode", "Stream", "StreamSpec", "Record", "RecordStream", "Sample"),
             *("EvidenceRef", "DataError", "MissingSourceError", "Alignment", "ClockMap", "TimeIndex"),
@@ -480,7 +478,7 @@ def test_top_level_exports_are_deliberate():
     for name in ("Family", "Release", "Recipe", "Source", "Transformation", "ReportedResult"):
         assert not hasattr(epishelf, name) and name in catalog.__all__
     expected = {"Check", "Stage", "Use", "families", "recipes", "maintained", "resolve", "release", "load"}
-    assert expected | {"mirror", "prepare", "select", "sources"} <= set(catalog.__all__)
+    assert expected | {"download", "select", "sources"} <= set(catalog.__all__)
     assert all(hasattr(catalog, name) for name in catalog.__all__)
 
 

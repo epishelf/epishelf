@@ -1,4 +1,4 @@
-"""End to end on real, pinned Hub data: prepare a few episodes of each kind of source, read them back through the
+"""End to end on real, pinned Hub data: download a few episodes of each kind of source, read them back through the
 CLI and the API, convert, and reopen offline. Run with `make e2e` (pytest tests/e2e --e2e). Downloads a few hundred MB
 into $EPISHELF_E2E_DIR (default artifacts/e2e), reused by later runs, which then also check offline reuse."""
 
@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 import epishelf
-from epishelf import RobotDataset, prepare, release
+from epishelf import RobotDataset, release
 from epishelf.cli import main
 
 pytestmark = pytest.mark.e2e
@@ -17,8 +17,14 @@ ROOT = Path(os.environ.get("EPISHELF_E2E_DIR", Path(__file__).resolve().parents[
 MiB = 1024**2
 
 
+def _download(address, local_dir, *, archive=None, **options):
+    """The prepared path of `epishelf.download` with `local_dir` (`archive`: a file set's one archive)."""
+    plan = epishelf.download(address, local_dir=local_dir, include=None if archive is None else [archive], **options)
+    return Path(plan["collections"][0]["local"])
+
+
 def _prepare(address, name, **options):
-    path = prepare(address, ROOT / name, **options)
+    path = _download(address, ROOT / name, **options)
     marker = json.loads((ROOT / name / "epishelf-prepared.json").read_text())
     assert marker["address"] == address and marker["request"]["episodes"] == options["episodes"]
     return path
@@ -53,7 +59,7 @@ def test_lerobot_releases_prepare_within_budget_and_read(address, name, budget, 
 
 def test_robotwin_archive_is_range_read_and_keeps_the_mirror_ids(capsys):
     file = "dump_bin_bigbin/aloha-agilex_clean_50.zip"
-    path = _prepare("robotwin2/official/all", "robotwin", episodes=[0], file=file, max_bytes=256 * MiB)
+    path = _prepare("robotwin2/official/all", "robotwin", episodes=[0], archive=file, max_bytes=256 * MiB)
     assert _check(path, capsys)[0] == 0
     (key,) = release("robotwin2/official").select(path=path)["all"].keys
     assert key.episode == f"{file}::aloha-agilex_clean_50/0"
@@ -87,7 +93,7 @@ def test_conversion_records_its_catalog_source(tmp_path, capsys):
 def test_prepared_selections_reopen_offline(monkeypatch):
     path = _prepare("pusht/lerobot/all", "pusht", episodes=[0], max_bytes=128 * MiB)
     monkeypatch.setattr("huggingface_hub.HfApi", lambda *a, **k: pytest.fail("reuse must not reach the Hub"))
-    assert prepare("pusht/lerobot/all", ROOT / "pusht", episodes=[0], max_bytes=128 * MiB) == path
+    assert _download("pusht/lerobot/all", ROOT / "pusht", episodes=[0], max_bytes=128 * MiB) == path
 
 
 def test_counts_read_pinned_metadata():

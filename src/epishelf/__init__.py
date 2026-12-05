@@ -1,6 +1,6 @@
 """Robot dataset readers, a catalog of pinned releases, and episode collections."""
 
-from .catalog import families, load, mirror, prepare, recipes, release, select
+from .catalog import download, families, load, recipes, release, select
 from .collate import collate_samples
 from .collections import Collection, Collections, EpisodeKey
 from .core import (
@@ -47,10 +47,9 @@ __all__ = [
     "TimeIndex",
     "collate_samples",
     "configure_resources",
+    "download",
     "families",
     "load",
-    "mirror",
-    "prepare",
     "recipes",
     "release",
     "resize",

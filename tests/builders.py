@@ -137,6 +137,19 @@ def fake_hub(monkeypatch, files):
     return asked, listed, fetched
 
 
+def prepared(address, destination, *, archive=None, **options):
+    """The path that `epishelf.download` prepares the episodes of `address` at in `destination` (`archive`: the one
+    archive of a file set)."""
+    from pathlib import Path
+
+    import epishelf
+
+    if archive is not None:
+        options["include"] = [archive]
+    plan = epishelf.download(address, local_dir=destination, **options)
+    return Path(plan["collections"][0]["local"])
+
+
 class Counting:
     """A reader that counts the episodes opened through it."""
 

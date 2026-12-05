@@ -5,8 +5,10 @@ import zipfile
 
 import numpy as np
 import pytest
+from builders import prepared
 
-from epishelf import DataError, RobotDataset, prepare, release
+import epishelf
+from epishelf import DataError, RobotDataset, release
 from epishelf.archive import materialize_tar, materialize_zip
 
 DUMP_BIN = "dump_bin_bigbin/aloha-agilex_clean_50.zip"
@@ -22,8 +24,8 @@ def test_robotwin_preparation_honors_local_root(tmp_path, monkeypatch):
         archive.writestr("task/data/episode0.hdf5", b"source-bytes")
     monkeypatch.setattr(preparers, "HTTPRangeFile", lambda *a, **k: pytest.fail("Must use local override"))
     destination = tmp_path / "prepared"
-    result = prepare(
-        "robotwin2/official/all", destination, episodes=[0], file=DUMP_BIN, root=local_root, max_bytes=1024
+    result = prepared(
+        "robotwin2/official/all", destination, episodes=[0], archive=DUMP_BIN, root=local_root, max_bytes=1024
     )
     assert (result / "task/data/episode0.hdf5").read_bytes() == b"source-bytes"
 
@@ -76,7 +78,7 @@ def test_calvin_preparation_complete_recording(tmp_path, monkeypatch):
             self.size = len(blob.getvalue())
 
     monkeypatch.setattr(preparers, "HTTPRangeFile", Remote)
-    path = prepare("calvin/official/debug/training", tmp_path / "out", episodes=[1])
+    path = prepared("calvin/official/debug/training", tmp_path / "out", episodes=[1])
     ds = RobotDataset.open(path)
     indexed = ds.collection(source="fixture/calvin", revision="1")
     assert indexed.dataset()[0].id == ds[0].id
@@ -85,6 +87,11 @@ def test_calvin_preparation_complete_recording(tmp_path, monkeypatch):
     assert ds[0].metadata["source_recording_id"] == 1
     assert not (path / "episode_0000005.npz").exists()
     assert json.loads((path / "epishelf-selection.json").read_text())["episodes"] == [1]
+    whole = prepared("calvin/official/debug/training", tmp_path / "whole")  # every recording the index lists
+    assert [e.metadata["source_recording_id"] for e in RobotDataset.open(whole)] == [0, 1]
+    assert json.loads((whole / "epishelf-selection.json").read_text())["episodes"] == [0, 1]
+    plan = epishelf.download("calvin/official/debug/training", local_dir=tmp_path / "plan", dry_run=True)
+    assert plan["files"] == 4 and not (tmp_path / "plan").exists()  # the index and 3 frames
 
 
 @pytest.mark.parametrize("opened", ["task", "task/aloha-agilex_clean_50"])
@@ -115,9 +122,11 @@ def test_robotwin_prepared_samples_do_not_read_zip(tmp_path, monkeypatch):
     with zipfile.ZipFile(archive_path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         archive.writestr("config/data/episode0.hdf5", payload.getvalue())
         archive.writestr("config/instructions/episode0.json", json.dumps({"seen": ["lift it"]}))
-    prepared = prepare("robotwin2/official/all", tmp_path / "prepared", episodes=[0], file=DUMP_BIN, root=local_root)
+    prepared_path = prepared(
+        "robotwin2/official/all", tmp_path / "prepared", episodes=[0], archive=DUMP_BIN, root=local_root
+    )
     monkeypatch.setattr(zipfile, "ZipFile", lambda *a, **kw: pytest.fail("Prepared reads must not open ZIPs"))
-    dataset = RobotDataset.open(prepared, backend="robotwin")
+    dataset = RobotDataset.open(prepared_path, backend="robotwin")
     episode = dataset[0]
     assert episode.metadata["instructions"]["seen"] == ["lift it"]
     np.testing.assert_array_equal(episode["joint_action/vector"][2], np.arange(28, 42))

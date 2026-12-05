@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import hashlib
+import threading
 from collections.abc import Iterable, Mapping, Sequence
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from fnmatch import fnmatchcase
 from pathlib import Path, PurePosixPath
@@ -129,26 +131,32 @@ def mirror(
     sources: Mapping[str, Source],
     root: Path,
     *,
-    max_bytes: int | None,
-    files: Sequence[str] | None = None,
+    max_bytes: int | None = None,
+    include: Sequence[str] | None = None,
+    exclude: Sequence[str] | None = None,
     dry_run: bool = False,
+    max_workers: int = 8,
 ) -> dict[str, JSON]:
     """Plan, then download, the pinned Hub files of `sources` ({collection: Source}) to their repository paths under
-    `root/hf/<org>/<repo>/`, where `Source.local_path(root)` finds them. `files` (fnmatch globs on paths relative to a
-    source's path) narrow each source's files; companions are always kept. A file present with its pinned size is
-    kept; one with another size, or one an earlier run mirrored with other content (a moved pin), is an error. Nothing
-    downloads if the bytes still missing exceed `max_bytes`."""
-    if max_bytes is None and not dry_run:
-        raise ValueError("max_bytes is required unless dry_run")
+    `root/hf/<org>/<repo>/`, where `Source.local_path(root)` finds them. `include` and `exclude` (fnmatch globs on
+    paths relative to a source's path) narrow each source's files; companions are always kept. A file present with its
+    pinned size is kept; one with another size, or one an earlier run mirrored with other content (a moved pin), is an
+    error. Nothing downloads if the bytes still missing exceed `max_bytes` (None: no limit). `max_workers` files
+    download at once."""
     if max_bytes is not None and max_bytes <= 0:
         raise ValueError("max_bytes must be positive")
-    if isinstance(files, str):
-        raise TypeError("files is a list of glob patterns")
-    if files is not None and not files:
-        raise ValueError("files needs at least one glob pattern")
+    if max_workers < 1:
+        raise ValueError("max_workers must be positive")
+    for name, globs in (("include", include), ("exclude", exclude)):
+        if isinstance(globs, str):
+            raise TypeError(f"{name} is a list of glob patterns")
+    if include is not None and not include:
+        raise ValueError("include needs at least one glob pattern")
     for label, source in sources.items():
         if source.http:
-            raise ValueError(f"{label}: {source.repo} is an HTTP archive, which mirror does not fetch; use prepare")
+            raise ValueError(
+                f"{label}: {source.repo} is an HTTP archive, which is not downloaded whole; give episodes and local_dir"
+            )
     listings: dict[tuple[str, str, str], dict[str, RepoFile]] = {}
     planned: dict[tuple[str, str], tuple[Source, RepoFile]] = {}  # (repo, path) -> (source, entry), each once
     matched: set[str] = set()
@@ -156,9 +164,9 @@ def mirror(
     for label, source in sources.items():
         assert source.revision is not None  # HTTP sources were refused above
         found, prefix = _source_files(source, label, listings)
-        names = list(found)
-        if files is not None:
-            hits = {n: {g for g in files if fnmatchcase(n.removeprefix(prefix), g)} for n in names}
+        names = [n for n in found if not any(fnmatchcase(n.removeprefix(prefix), g) for g in exclude or ())]
+        if include is not None:
+            hits = {n: {g for g in include if fnmatchcase(n.removeprefix(prefix), g)} for n in names}
             names = [n for n in names if hits[n]]
             matched.update(*hits.values())
         companions = hub_files(source.repo, source.revision, source.companions)
@@ -173,7 +181,7 @@ def mirror(
             earlier = planned.setdefault((source.repo, name), (source, entry))
             if _content(earlier[1]) != _content(entry):
                 raise DataError(f"{source.repo}/{name} differs between revisions {earlier[0].revision} and "
-                                f"{source.revision}; mirror those collections separately")  # fmt: skip
+                                f"{source.revision}; download those collections separately")  # fmt: skip
         collections.append(
             {
                 "collection": label,
@@ -183,8 +191,8 @@ def mirror(
                 "bytes": sum(e.size or 0 for e in entries.values()),
             }
         )
-    if files is not None and set(files) - matched:
-        raise ValueError(f"No file matches {sorted(set(files) - matched)}")
+    if include is not None and set(include) - matched:
+        raise ValueError(f"No file matches {sorted(set(include) - matched)}")
     missing: list[tuple[Source, RepoFile, Path]] = []
     present_bytes = 0
     receipts: dict[Path, dict[str, str]] = {}  # per repository root: what earlier runs wrote
@@ -217,25 +225,33 @@ def mirror(
     }
     if dry_run:
         return plan
-    assert max_bytes is not None  # checked above
-    if download > max_bytes:
-        raise DataError(f"Mirroring needs {download} more bytes ({total} selected, {present_bytes} present), "
+    if max_bytes is not None and download > max_bytes:
+        raise DataError(f"Downloading needs {download} more bytes ({total} selected, {present_bytes} present), "
                         f"exceeding max_bytes {max_bytes}; nothing was downloaded")  # fmt: skip
     written: set[Path] = set()
-    try:
-        for source, entry, repo_root in missing:
-            assert source.revision is not None
-            repo_root.mkdir(parents=True, exist_ok=True)
-            try:
-                _download_verified(source.repo, source.revision, entry, repo_root)
-            except DataError:  # a rejected file must not pass as present, by its size, on a rerun
-                (repo_root / entry.path).unlink(missing_ok=True)
-                raise
+    lock = threading.Lock()
+
+    def fetch(source: Source, entry: RepoFile, repo_root: Path) -> None:
+        assert source.revision is not None  # HTTP sources were refused above
+        try:
+            _download_verified(source.repo, source.revision, entry, repo_root)
+        except DataError:  # a rejected file must not pass as present, by its size, on a rerun
+            (repo_root / entry.path).unlink(missing_ok=True)
+            raise
+        with lock:
             receipts[repo_root][entry.path] = _content(entry)[1]
             written.add(repo_root)
+
+    for repo_root in {repo_root for _, _, repo_root in missing}:
+        repo_root.mkdir(parents=True, exist_ok=True)
+    pool = ThreadPoolExecutor(max_workers)
+    try:
+        for future in [pool.submit(fetch, *item) for item in missing]:
+            future.result()  # the first failure stops the rest
     finally:  # an interrupted run keeps the record of what it did write
+        pool.shutdown(wait=True, cancel_futures=True)
         for repo_root in written:
-            atomic_json(repo_root / MIRROR, receipts[repo_root])
+            atomic_json(repo_root / MIRROR, dict(sorted(receipts[repo_root].items())))
     return plan
 
 

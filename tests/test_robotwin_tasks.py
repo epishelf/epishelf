@@ -5,6 +5,7 @@ import zipfile
 import h5py
 import numpy as np
 import pytest
+from builders import prepared
 
 import epishelf
 from epishelf import RobotDataset
@@ -23,11 +24,20 @@ def test_task_config_load_and_prepare(tmp_path, task):
         archive.writestr(f"{task}/data/episode0.hdf5", buffer.getvalue())
     native = release.load("all", root=tmp_path / "sources", files=[file])
     assert native[0]["joint_action/vector"][0].shape == (4,)
-    path = release.prepare(
-        "all", tmp_path / "prepared", episodes=[0], file=file, root=tmp_path / "sources", max_bytes=1024**2
+    path = prepared(
+        release.address + "/all",
+        tmp_path / "prepared",
+        episodes=[0],
+        archive=file,
+        root=tmp_path / "sources",
+        max_bytes=1024**2,
     )
-    prepared = release.load("all", path=path)
-    np.testing.assert_array_equal(prepared[0]["joint_action/vector"][:], native[0]["joint_action/vector"][:])
+    opened = release.load("all", path=path)
+    np.testing.assert_array_equal(opened[0]["joint_action/vector"][:], native[0]["joint_action/vector"][:])
+    whole = prepared(release.address + "/all", tmp_path / "whole", archive=file, root=tmp_path / "sources")
+    assert len(release.load("all", path=whole)) == 1 and json.loads((whole / "epishelf-selection.json").read_text())[
+        "episodes"
+    ] == [0]
     marker = json.loads((tmp_path / "prepared/epishelf-prepared.json").read_text())
     assert marker["address"] == "robotwin2/official/all"
     assert marker["source"]["path"] == f"dataset/{file}"
@@ -36,12 +46,12 @@ def test_task_config_load_and_prepare(tmp_path, task):
 @pytest.mark.parametrize("file", ["../x.zip", "x/../../y.zip", "/abs.zip"])
 def test_prepared_file_path_safety(tmp_path, file):
     with pytest.raises(ValueError, match="Unsafe"):
-        epishelf.release("robotwin2/official").prepare("all", tmp_path, episodes=[0], file=file)
+        prepared("robotwin2/official/all", tmp_path, episodes=[0], archive=file)
 
 
 def test_a_collection_of_files_needs_one_file_to_prepare(tmp_path):
-    with pytest.raises(ValueError, match="file="):
-        epishelf.release("robotwin2/official").prepare("all", tmp_path, episodes=[0])
+    with pytest.raises(ValueError, match="one archive with include"):
+        prepared("robotwin2/official/all", tmp_path, episodes=[0])
 
 
 def _upstream_tree(root, tasks=("adjust_bottle", "beat_block_hammer"), configs=("aloha-agilex_clean_50",)):
@@ -128,14 +138,18 @@ def test_separately_prepared_archives_keep_the_mirror_identities(tmp_path):
     whole = release.select(root=tmp_path / "sources", files=files)["all"]
     parts = [
         release.select(
-            path=release.prepare("all", tmp_path / f"p{i}", episodes=[0], file=f, root=tmp_path / "sources")
+            path=prepared(
+                release.address + "/all", tmp_path / f"p{i}", episodes=[0], archive=f, root=tmp_path / "sources"
+            )
         )["all"]
         for i, f in enumerate(files)
     ]
     union = parts[0] | parts[1]
     assert len(union) == 2 and set(union.keys) <= set(whole.keys)
     assert [e.metadata["robotwin_split"] for e in (union.dataset()[0], union.dataset()[1])] == ["clean", "randomized"]
-    prepared = release.prepare("all", tmp_path / "p0", episodes=[0], file=files[0], root=tmp_path / "sources")
-    assert epishelf.load("robotwin2/official/all", path=prepared).collection().keys == parts[0].keys
+    prepared_path = prepared(
+        release.address + "/all", tmp_path / "p0", episodes=[0], archive=files[0], root=tmp_path / "sources"
+    )
+    assert epishelf.load("robotwin2/official/all", path=prepared_path).collection().keys == parts[0].keys
     with pytest.raises(epishelf.DataError, match="through the catalog"):
-        epishelf.RobotDataset.open(prepared).collection()  # unqualified IDs: not the mirror's identities
+        epishelf.RobotDataset.open(prepared_path).collection()  # unqualified IDs: not the mirror's identities

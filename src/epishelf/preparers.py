@@ -48,14 +48,15 @@ MEDIA = "epishelf-media.json"  # how prepared Cortex media was obtained
 def prepare_robotwin(
     source: Source,
     destination: Path,
-    episodes: Sequence[int],
+    episodes: Sequence[int] | None,
     max_bytes: int,
     *,
     root: PathLike | None = None,
     max_source_read_bytes: int | None = None,
+    plan: dict[str, JSON] | None = None,
 ) -> Path:
-    """Selected episodes of one RoboTwin task/config ZIP, read from the local mirror when it holds the ZIP, else by
-    HTTP range requests."""
+    """Selected episodes (None: every episode) of one RoboTwin task/config ZIP, read from the local mirror when it
+    holds the ZIP, else by HTTP range requests."""
     from huggingface_hub import hf_hub_url
 
     local = source.local_path(root)
@@ -70,6 +71,11 @@ def prepare_robotwin(
     )
     with zipfile.ZipFile(zipped) as archive:
         names = archive.namelist()
+        if episodes is None:
+            found = (re.search(r"/data/episode([0-9]+)\.hdf5$", n) for n in names)
+            episodes = sorted(int(m[1]) for m in found if m)
+            if not episodes:
+                raise DataError(f"{source.path}: no RoboTwin episodes in the archive")
         members = []
         for eid in episodes:
             found = [n for n in names if re.search(rf"/data/episode{eid}\.hdf5$", n)]
@@ -79,6 +85,13 @@ def prepare_robotwin(
             instruction = found[0].replace("/data/", "/instructions/").removesuffix(".hdf5") + ".json"
             if instruction in names:
                 members.append(instruction)
+        if plan is not None:
+            plan.update(
+                files=members,
+                bytes=sum(archive.getinfo(n).file_size for n in members),
+                read_bytes=sum(archive.getinfo(n).compress_size for n in members),
+            )
+            return destination / "native"
     native = destination / "native"
     receipts = materialize_zip(zipped, native, members, max_output_bytes=max_bytes)
     atomic_json(
@@ -132,13 +145,15 @@ def _whole(opened: IO[bytes], size: int) -> Iterator[bytes]:
 def prepare_agibot2026(
     source: Source,
     destination: Path,
-    episodes: Sequence[int],
+    episodes: Sequence[int] | None,
     max_bytes: int,
     *,
     root: PathLike | None = None,
     max_source_read_bytes: int,
+    plan: dict[str, JSON] | None = None,
 ) -> Path:
-    """Select archive-local episodes in one checked forward pass; never unpack the corpus."""
+    """Select archive-local episodes (None: every one) in one checked forward pass; never unpack the corpus. A plan
+    knows only the archive read: the selection is found in that pass."""
     from huggingface_hub import hf_hub_url
     from huggingface_hub.utils import build_hf_headers
 
@@ -149,6 +164,9 @@ def prepare_agibot2026(
     entry = MANIFEST["archives"][archive_name]
     if entry["size"] > max_source_read_bytes:
         raise DataError("Selected archive exceeds compressed-input budget; increase it explicitly")
+    if plan is not None:
+        plan.update(files=None, bytes=None, read_bytes=entry["size"])
+        return Path(destination)
     path = source.local_path(root)  # the local mirror's copy when it has one, else the Hub
     if path.is_file():
         if path.stat().st_size != entry["size"]:
@@ -158,7 +176,7 @@ def prepare_agibot2026(
         url = hf_hub_url(source.repo, archive_name, repo_type="dataset", revision=source.revision)
         stream = urlopen(Request(url, headers=build_hf_headers()), timeout=60)
 
-    destination, requested = Path(destination), set(episodes)
+    destination, requested = Path(destination), None if episodes is None else set(episodes)
     files: list[str] = []
     roots: set[str] = set()
     written = 0
@@ -170,7 +188,7 @@ def prepare_agibot2026(
                 name = member.name.removeprefix("./")
                 meta = re.fullmatch(r"(.*?)meta/[^/]+", name)
                 payload = pattern.fullmatch(name)
-                if not meta and not (payload and int(payload[2]) in requested):
+                if not meta and not (payload and (requested is None or int(payload[2]) in requested)):
                     archive.members.clear()
                     continue
                 if not member.isfile():
@@ -201,6 +219,8 @@ def prepare_agibot2026(
         raise DataError("No LeRobot data in selected archive")
     dataset_root = safe_target(destination, roots.pop() or ".")
     dataset = Agibot2026Reader(dataset_root, episodes=episodes)
+    if episodes is None:
+        episodes = sorted(int(row["episode_index"]) for row in dataset.rows)
     for row in dataset.rows:
         for key, feature in dataset.info["features"].items():
             path = dataset._path(row, key if feature["dtype"] == "video" else None)
@@ -226,7 +246,7 @@ def prepare_cortex_media(
     source: Source,
     labels: Path,
     destination: Path,
-    episodes: Sequence[int],
+    episodes: Sequence[int] | None,
     *,
     max_bytes: int,
     root: PathLike | None,
@@ -433,20 +453,22 @@ _MEDIA: dict[str, _MediaPreparer] = {
 def prepare_calvin(
     source: Source,
     destination: Path,
-    episodes: Sequence[int],
+    episodes: Sequence[int] | None,
     max_bytes: int,
     *,
     root: PathLike | None = None,
     max_source_read_bytes: int | None = None,
+    plan: dict[str, JSON] | None = None,
 ) -> Path:
-    """Selected recordings of one CALVIN split, by HTTP range reads of the upstream ZIP."""
+    """Selected recordings (None: every one) of one CALVIN split, by HTTP range reads of the upstream ZIP."""
     partition = PurePosixPath(source.path).name
     remote = HTTPRangeFile(source.repo, max_read_bytes=max_bytes, read_ahead_bytes=4 * 1024**2)
     identity = {"url": source.repo, "etag": remote.etag, "archive_bytes": remote.size}
     identity_path = destination / "epishelf-archive-source.json"
     if identity_path.exists() and json.loads(identity_path.read_text()) != identity:
         raise DataError("CALVIN archive changed during preparation; use a new destination")
-    atomic_json(identity_path, identity)
+    if plan is None:
+        atomic_json(identity_path, identity)
     with zipfile.ZipFile(remote) as archive:
         names = archive.namelist()
         candidates = [n for n in names if n.endswith(f"/{partition}/ep_start_end_ids.npy")]
@@ -455,6 +477,8 @@ def prepare_calvin(
         index_name = candidates[0]
         prefix = index_name.rsplit("/", 1)[0]
         bounds = np.load(BytesIO(archive.read(index_name)), allow_pickle=False)
+        if episodes is None:
+            episodes = list(range(len(bounds)))
         if any(i < 0 or i >= len(bounds) for i in episodes):
             raise DataError("Unknown CALVIN recording IDs")
         members = [index_name]
@@ -472,6 +496,10 @@ def prepare_calvin(
             and n != index_name
         )
         compressed = sum(archive.getinfo(n).compress_size for n in members)
+        if plan is not None:
+            output = sum(archive.getinfo(n).file_size for n in members)
+            plan.update(files=members, bytes=output, read_bytes=remote.bytes_read + compressed)
+            return destination / prefix
         if remote.bytes_read + compressed > max_bytes:
             raise DataError(f"Selected CALVIN recordings exceed compressed-input budget: {compressed} bytes")
     receipts = materialize_zip(remote, destination, members, max_output_bytes=max_bytes)

@@ -4,8 +4,9 @@ import json
 import h5py
 import numpy as np
 import pytest
+from builders import prepared
 
-from epishelf import DataError, RobotDataset, load, prepare
+from epishelf import DataError, RobotDataset, load
 
 
 def fake_prepare(source, *, destination, episodes, max_bytes, **kwargs):
@@ -36,19 +37,19 @@ def test_prepare_reuse_offline_and_immutable(tmp_path, monkeypatch):
     module = importlib.import_module("epishelf.preparation")
     monkeypatch.setattr(module, "_prepare", fake_prepare)
     name = "maniskill/official/pickcube-motionplanning"
-    path = prepare(name, tmp_path, episodes=[10])
+    path = prepared(name, tmp_path, episodes=[10])
     assert RobotDataset.open(tmp_path)[0].id == "traj_10"
     assert RobotDataset.open(path)[0].id == "traj_10"
     assert RobotDataset.open(tmp_path).spec["coverage"] == "partial"
     monkeypatch.setattr(module, "_prepare", lambda *a, **kw: pytest.fail("Must reuse offline"))
-    assert prepare(name, tmp_path, episodes=[10]) == path
+    assert prepared(name, tmp_path, episodes=[10]) == path
     with pytest.raises(DataError, match="different selection"):
-        prepare(name, tmp_path, episodes=[2])
+        prepared(name, tmp_path, episodes=[2])
     with pytest.raises(DataError, match="exceed"):
         RobotDataset.open(tmp_path, episodes=[2])
     path.write_bytes(b"broken")
     with pytest.raises(DataError, match="resized"):
-        prepare(name, tmp_path, episodes=[10])
+        prepared(name, tmp_path, episodes=[10])
 
 
 def test_interrupted_prepare_resume(tmp_path, monkeypatch):
@@ -60,11 +61,11 @@ def test_interrupted_prepare_resume(tmp_path, monkeypatch):
     monkeypatch.setattr(module, "_prepare", fail)
     name = "maniskill/official/pickcube-motionplanning"
     with pytest.raises(OSError):
-        prepare(name, tmp_path, episodes=[0])
+        prepared(name, tmp_path, episodes=[0])
     with pytest.raises(DataError, match="Incomplete"):
         RobotDataset.open(tmp_path)
     monkeypatch.setattr(module, "_prepare", fake_prepare)
-    prepare(name, tmp_path, episodes=[0])
+    prepared(name, tmp_path, episodes=[0])
     ds = load(name, path=tmp_path)
     assert ds[0].id == "traj_0"
     assert not (tmp_path / "epishelf-pending.json").exists()
@@ -74,7 +75,7 @@ def test_prepare_rejects_same_size_corruption(tmp_path, monkeypatch):
     module = importlib.import_module("epishelf.preparation")
     monkeypatch.setattr(module, "_prepare", fake_prepare)
     name = "maniskill/official/pickcube-motionplanning"
-    path = prepare(name, tmp_path, episodes=[0])
+    path = prepared(name, tmp_path, episodes=[0])
     original_size = path.stat().st_size
     with path.open("r+b") as source:
         source.seek(-1, 2)
@@ -83,7 +84,7 @@ def test_prepare_rejects_same_size_corruption(tmp_path, monkeypatch):
         source.write(bytes([original[0] ^ 1]))
     assert path.stat().st_size == original_size
     with pytest.raises(DataError, match="content changed"):
-        prepare(name, tmp_path, episodes=[0])
+        prepared(name, tmp_path, episodes=[0])
 
 
 def test_prepare_lock(tmp_path):
@@ -92,7 +93,7 @@ def test_prepare_lock(tmp_path):
     with (tmp_path / ".epishelf-prepare.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         with pytest.raises(DataError, match="already running"):
-            prepare("libero/nvidia/spatial", tmp_path, episodes=[0])
+            prepared("libero/nvidia/spatial", tmp_path, episodes=[0])
 
 
 def test_manifest_path_escape(tmp_path):
@@ -185,7 +186,7 @@ def test_cortex_preparation_annotation_selection(tmp_path, monkeypatch):
         (destination / "epishelf-acquisition.json").write_text(json.dumps({"files": {files[0]: "test"}}))
 
     monkeypatch.setattr(module, "download_files", fake_download)
-    prepare("cortex/official/agibot/train", tmp_path, episodes=[0])
+    prepared("cortex/official/agibot/train", tmp_path, episodes=[0])
     ds = RobotDataset.open(tmp_path)
     assert len(ds) == 1
     assert ds[0].id == "task:17"
