@@ -14,7 +14,8 @@ FAMILY = Family(
             "and from the evaluation assets.",
             "https://github.com/sylvestf/LIBERO-plus",
             {"all": Source("lerobot", "Sylvest/libero_plus_lerobot", "22c57433fef692b5b9ecc0795344daac7fa867a5")},
-            coverage="Suite membership remains source-native.",
+            coverage="Suite membership remains source-native. Not the benchmark's standard training data: its "
+            "reported rows are LIBERO-trained checkpoints, and this corpus is the authors' post-training experiment.",
         ),
         Release(
             "lerobot",

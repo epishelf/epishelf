@@ -67,8 +67,10 @@ to release commit hashes; Dependabot checks for action updates monthly. Ruff use
 3. Prepare and read a few episodes with a check script; compare values with the source read independently. Record what
    was checked in `catalog/evidence.py` with the report it wrote; never describe reader scope as checked.
 4. Add or update `docs/families/<family>.md` (template: `docs/families/libero.md`), then run
-   `scripts/maintenance/render_docs.py`. Tests keep the generated blocks, the cited reports and the catalog's
-   invariants honest.
+   `scripts/maintenance/render_docs.py`. A benchmark family's page has a `## Standard training data` section: what
+   the benchmark's protocol trains on, in releases and collections, what is held out and must not be trained on, and
+   what is additional, each with a pinned primary source; say so where the sources do not state it. Tests keep the
+   generated blocks, the cited reports and the catalog's invariants honest.
 
 ## Adding a reader
 

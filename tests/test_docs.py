@@ -40,6 +40,19 @@ def test_every_family_has_a_page_with_its_published_results():
     assert pages == set(families)
 
 
+def test_maintained_fine_tuning_families_state_their_standard_training_data():
+    from epishelf.catalog import maintained
+
+    keys = {release.address.split("/")[0] for release in maintained.releases("fine-tuning")}
+    assert keys
+    missing = [
+        key
+        for key in sorted(keys)
+        if not re.search(r"^## Standard training data$", (ROOT / "docs/families" / f"{key}.md").read_text(), re.M)
+    ]
+    assert not missing, f"no '## Standard training data' section: {missing}"
+
+
 @pytest.mark.parametrize("page", PAGES, ids=lambda p: str(p.relative_to(ROOT)))
 def test_relative_links_resolve(page):
     text = re.sub(r"```.*?```|<!--.*?-->", "", page.read_text(), flags=re.S)

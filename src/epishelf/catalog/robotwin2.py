@@ -40,7 +40,8 @@ FAMILY = Family(
             hub(*_ROBOTWIN),
             {"all": Source("robotwin-files", *_ROBOTWIN, "dataset")},
             coverage="Opens the task/config ZIPs present locally; files= selects some, and preparation takes one "
-            "with file=.",
+            "with file=. The benchmark's fixed training set is the 50 clean aloha-agilex demonstrations per task "
+            "(`*/aloha-agilex_clean_50.zip`); the randomized archives and other embodiments are additional data.",
         ),
         Release(
             "lerobot-unified",
@@ -71,7 +72,8 @@ FAMILY = Family(
                 for task in TASKS
             },
             transforms=(_STARVLA_CONVERTER,),
-            coverage="clean/<task> mostly shares files with starvla-clean (10,251 of 10,404 blobs identical).",
+            coverage="clean/<task> mostly shares files with starvla-clean (10,251 of 10,404 blobs identical). "
+            "randomized/<task> is outside the benchmark's fixed training set (clean demonstrations only).",
         ),
     ),
     capture="scripted",

@@ -74,6 +74,10 @@ Maintained data is grouped by what it is for, **fine-tuning** (commonly for a be
 either group an entry is a release, or a mixture: a stage of a [recipe](#published-training-recipes), whose
 releases are maintained with it. Every maintained release is sampled against its source.
 
+A maintained release is not, by itself, a benchmark's training set: a release may also hold held-out or additional
+collections. Each benchmark's family page says which collections its protocol trains on and which it holds out, under
+"Standard training data".
+
 <!-- generated:maintained -->
 ### Fine-tuning datasets
 

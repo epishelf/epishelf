@@ -21,6 +21,25 @@ dataset = release.load("all", path=path)
 clean = epishelf.load("robotwin2/official/all", files=["*/aloha-agilex_clean_50.zip"])  # local mirror
 ```
 
+## Standard training data
+
+The benchmark trains on clean demonstrations only and evaluates in clean (Easy) and domain-randomized (Hard) scenes:
+"these two settings differ only in evaluation conditions, while the training setup remains identical"
+([paper, Appendix K](https://arxiv.org/html/2506.18088v2#A11)).
+
+| | Data | Source |
+| --- | --- | --- |
+| Standard | 50 clean aloha-agilex demonstrations of each of the 50 tasks (2,500): `official/all` with `files=["*/aloha-agilex_clean_50.zip"]` over all 50 task directories, or `starvla-clean` (all 50 collections). | [leaderboard](https://github.com/RoboTwin-Platform/robotwin-platform.github.io/blob/293893a47090320f7b29d1b58ca4f466b29ff75c/leaderboard.html#L50): "Training data is fixed to 50 demo_clean trajectories × 50 tasks (2,500 demos total) on Aloha-AgileX, then evaluated 100 trials/task under demo_clean and demo_randomized"; [paper, §4.5](https://arxiv.org/html/2506.18088v2#S4.SS5) |
+| Held out | No demonstrations; Easy and Hard are evaluation conditions. The domain-randomized demonstrations are not in the fixed training set, so training on them is another setting than the leaderboard's Hard (clean → randomized) column. | [leaderboard](https://github.com/RoboTwin-Platform/robotwin-platform.github.io/blob/293893a47090320f7b29d1b58ca4f466b29ff75c/leaderboard.html#L50) |
+| Additional | `*_randomized_500.zip` (500 domain-randomized demonstrations per task and embodiment), the clean archives of the other embodiments, and `starvla-all`'s `randomized/<task>`: the rest of the authors' pre-collected dataset of over 100,000 trajectories. The paper studies pre-training on domain-randomized data as a separate experiment (§4.3), not as the benchmark. | [paper, §3.2](https://arxiv.org/html/2506.18088v2#S3.SS2), [§4.3](https://arxiv.org/html/2506.18088v2#S4.SS3) |
+| Left open | One policy per task or one for all 50: the paper fine-tunes "in the single-task setting"; the leaderboard ranks "Co-train and Single-task SFT" on one board. | [paper, §4.5](https://arxiv.org/html/2506.18088v2#S4.SS5), [leaderboard](https://github.com/RoboTwin-Platform/robotwin-platform.github.io/blob/293893a47090320f7b29d1b58ca4f466b29ff75c/leaderboard.html#L50) |
+
+The official
+[download script](https://github.com/RoboTwin-Platform/RoboTwin/blob/11702113eb0ef07d57222e2de88770d020b925c5/scripts/download_xpolicylab_data.sh)
+fetches `<task>/demo_clean.zip`, the same repository's XPolicyLab-format archive, as the training data. That it holds
+the same 50 episodes as `<task>/aloha-agilex_clean_50.zip` is not checked here, and the checks below sample the
+latter.
+
 ## Releases
 
 <!-- generated:releases -->
@@ -53,7 +72,16 @@ availability, converts into the BRCD dataset's annotation layer `layers/source/`
 archives, no extraction:
 
 ```sh
-epishelf convert robotwin2/official/all ./robotwin-clean \
+epishelf convert robotwin2/official/all ./robotwin-clean --file "*/aloha-agilex_clean_50.zip"
+```
+
+That is the standard training set only when the mirror holds all 50 tasks' archives: the reader takes the archives
+present and the pattern only has to match one, so check for 50 tasks and 2,500 episodes. Adding the randomized
+archives builds a different, larger training population
+([additional data](#standard-training-data)); keep it in its own dataset and say so with any score:
+
+```sh
+epishelf convert robotwin2/official/all ./robotwin-clean-and-randomized \
     --file "*/aloha-agilex_clean_50.zip" --file "*/aloha-agilex_randomized_500.zip"
 ```
 

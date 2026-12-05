@@ -20,6 +20,17 @@ path = release.prepare("all", "data/robocasa-h50", episodes=[0, 1])
 dataset = release.load("all", path=path)
 ```
 
+## Standard training data
+
+The paper names no single training set. It trains one multi-task policy on each of four datasets and compares them
+([§V-A](https://arxiv.org/html/2406.02523v1#S5.SS1)); later work picks one of them.
+
+| | Data | Source |
+| --- | --- | --- |
+| Standard, per the paper | Either Human-50 ("1250 human demonstrations spanning all 25 atomic tasks, each with 50") or Generated-3000 (72,000 MimicGen demonstrations, 24 atomic tasks × 3,000), and its 300 and 100 per-task subsets. `davian-h50` and `davian-mg3000` are exports of the two (1,293 and 70,513 episodes; not checked against the paper's 1,250 and 72,000). | [paper, §V-A](https://arxiv.org/html/2406.02523v1#S5.SS1) |
+| Held out | No demonstrations. Evaluation is 50 trials per task in "five fixed evaluation scenes", "only on unseen object instances", two scenes with unseen styles: simulator-side, not part of a release. | [paper, §V-A](https://arxiv.org/html/2406.02523v1#S5.SS1) |
+| Left open | Which dataset and how many demonstrations per task. GR00T N1's 24-task evaluation uses the MimicGen data ("the publicly available dataset of 3000 demonstrations ... generated with MimicGen"), post-training on 30, 100 and 300 demonstrations per task; the subsets are not published. State the dataset and budget with any score. | [GR00T N1, §4.1](https://arxiv.org/html/2503.14734v2#S4.SS1), [§4.4](https://arxiv.org/html/2503.14734v2#S4.SS4.SSS0.Px2) |
+
 ## Releases
 
 <!-- generated:releases -->

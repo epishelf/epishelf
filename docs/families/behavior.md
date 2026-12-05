@@ -19,6 +19,15 @@ path = release.prepare("all", "data/behavior", episodes=[0])  # or a local mirro
 dataset = release.load("all", path=path)
 ```
 
+## Standard training data
+
+| | Data | Source |
+| --- | --- | --- |
+| Standard | `official-2026/all`: 20,000 human teleoperation demonstrations, 200 for each of the 100 tasks. "The training instances and human demonstrations (200 per task) are released to the public." | [evaluation and rules](https://github.com/StanfordVL/BEHAVIOR-1K/blob/5d37e4c872127bdae614ff59ab6a81a18fbfedcc/docs/challenge/evaluation.md#evaluation-protocol-and-logistics), [dataset](https://github.com/StanfordVL/BEHAVIOR-1K/blob/5d37e4c872127bdae614ff59ab6a81a18fbfedcc/docs/challenge/dataset.md) |
+| Held out | Test instances, which are simulator configurations (initial object states and robot poses) and not demonstrations: per task, 20 public instances "in addition to the 200 human-collected demonstrations" (indices 0–9 for reported results, 10–19 as a test set) and hidden ones for the final evaluation. The rules give the hidden set twice, differently: "indices 20-39 are hidden instances reserved for final evaluation" and "We will hold out 10 more instances". | [evaluation and rules](https://github.com/StanfordVL/BEHAVIOR-1K/blob/5d37e4c872127bdae614ff59ab6a81a18fbfedcc/docs/challenge/evaluation.md#evaluation-protocol-and-logistics) |
+| Additional | The same demonstrations as raw HDF5 replay data (`2026-challenge-rawdata`), not cataloged. | [dataset](https://github.com/StanfordVL/BEHAVIOR-1K/blob/5d37e4c872127bdae614ff59ab6a81a18fbfedcc/docs/challenge/dataset.md) |
+| Left open | The training data itself: "You may also collect additional data yourself via teleoperation, RL, scripted policies, or other approaches", and privileged information is allowed during training, not during evaluation. | [evaluation and rules](https://github.com/StanfordVL/BEHAVIOR-1K/blob/5d37e4c872127bdae614ff59ab6a81a18fbfedcc/docs/challenge/evaluation.md#challenge-track) |
+
 ## Releases
 
 <!-- generated:releases -->
