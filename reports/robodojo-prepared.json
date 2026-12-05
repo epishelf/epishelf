@@ -1,15 +1,16 @@
 {
-  "purpose": "Bounded RoboDojo LeRobot preparations and sampled reads; not full-corpus certification",
+  "purpose": "Bounded RoboDojo LeRobot preparations and sampled reads, not the full corpus",
   "environment": {
-    "epishelf": "0.1.0",
-    "pyav": "18.1.0",
-    "pyarrow": "25.0.1"
+    "epishelf": "0.1.1",
+    "pyav": "18.1.1",
+    "pyarrow": "26.0.1"
   },
   "releases": [
     {
-      "release": "joint-v21",
-      "preset": "robodojo/joint-v21",
-      "revision": "35efbc7dedfdbeeb6e95fb749bd885d73d483e41",
+      "address": "robodojo/official-joint-v21/all",
+      "repo": "RoboDojo-Benchmark/RoboDojo",
+      "revision": "7289160159f99f9a65d3dc56921b053e14676326",
+      "path": "data/RoboDojo_lerobot_v21_video",
       "episodes": [
         0,
         1,
@@ -19,7 +20,7 @@
       "max_bytes": 134217728,
       "download_bytes": 74576942,
       "files": 19,
-      "prepare_seconds": 0.1,
+      "prepare_seconds": 41.2,
       "per_episode": [
         {
           "id": "0",
@@ -568,9 +569,10 @@
       ]
     },
     {
-      "release": "joint-v3",
-      "preset": "robodojo/joint-v3",
-      "revision": "35efbc7dedfdbeeb6e95fb749bd885d73d483e41",
+      "address": "robodojo/official-joint-v30/all",
+      "repo": "RoboDojo-Benchmark/RoboDojo",
+      "revision": "7289160159f99f9a65d3dc56921b053e14676326",
+      "path": "data/RoboDojo_lerobot_v30_video",
       "episodes": [
         0,
         1
@@ -578,7 +580,7 @@
       "max_bytes": 1073741824,
       "download_bytes": 737229737,
       "files": 8,
-      "prepare_seconds": 0.5,
+      "prepare_seconds": 30.8,
       "per_episode": [
         {
           "id": "0",
@@ -855,9 +857,10 @@
       ]
     },
     {
-      "release": "ee-v3",
-      "preset": "robodojo/ee-v3",
-      "revision": "35efbc7dedfdbeeb6e95fb749bd885d73d483e41",
+      "address": "robodojo/official-ee/all",
+      "repo": "RoboDojo-Benchmark/RoboDojo",
+      "revision": "7289160159f99f9a65d3dc56921b053e14676326",
+      "path": "data/RoboDojo_ee_lerobot_v30_video",
       "episodes": [
         0,
         1
@@ -865,7 +868,7 @@
       "max_bytes": 1073741824,
       "download_bytes": 735875973,
       "files": 8,
-      "prepare_seconds": 0.5,
+      "prepare_seconds": 32.8,
       "per_episode": [
         {
           "id": "0",
@@ -1168,7 +1171,7 @@
   },
   "frame_alignment": {
     "against_v21": {
-      "joint-v3 episode 0 cam_high": {
+      "official-joint-v30 episode 0 cam_high": {
         "offsets": {
           "0": 19,
           "1": 294,
@@ -1176,7 +1179,7 @@
         },
         "first_shifted_step": 36
       },
-      "joint-v3 episode 0 cam_left_wrist": {
+      "official-joint-v30 episode 0 cam_left_wrist": {
         "offsets": {
           "0": 30,
           "1": 260,
@@ -1184,13 +1187,13 @@
         },
         "first_shifted_step": 33
       },
-      "joint-v3 episode 0 cam_right_wrist": {
+      "official-joint-v30 episode 0 cam_right_wrist": {
         "offsets": {
           "0": 288
         },
         "first_shifted_step": null
       },
-      "joint-v3 episode 1 cam_high": {
+      "official-joint-v30 episode 1 cam_high": {
         "offsets": {
           "0": 27,
           "1": 279,
@@ -1198,50 +1201,50 @@
         },
         "first_shifted_step": 55
       },
-      "joint-v3 episode 1 cam_left_wrist": {
+      "official-joint-v30 episode 1 cam_left_wrist": {
         "offsets": {
           "0": 270
         },
         "first_shifted_step": null
       },
-      "joint-v3 episode 1 cam_right_wrist": {
+      "official-joint-v30 episode 1 cam_right_wrist": {
         "offsets": {
           "0": 296
         },
         "first_shifted_step": null
       },
-      "ee-v3 episode 0 cam_high": {
+      "official-ee episode 0 cam_high": {
         "offsets": {
           "0": 317
         },
         "first_shifted_step": null
       },
-      "ee-v3 episode 0 cam_left_wrist": {
+      "official-ee episode 0 cam_left_wrist": {
         "offsets": {
           "0": 294
         },
         "first_shifted_step": null
       },
-      "ee-v3 episode 0 cam_right_wrist": {
+      "official-ee episode 0 cam_right_wrist": {
         "offsets": {
           "0": 288
         },
         "first_shifted_step": null
       },
-      "ee-v3 episode 1 cam_high": {
+      "official-ee episode 1 cam_high": {
         "offsets": {
           "0": 309
         },
         "first_shifted_step": null
       },
-      "ee-v3 episode 1 cam_left_wrist": {
+      "official-ee episode 1 cam_left_wrist": {
         "offsets": {
           "0": 33,
           "1": 237
         },
         "first_shifted_step": 48
       },
-      "ee-v3 episode 1 cam_right_wrist": {
+      "official-ee episode 1 cam_right_wrist": {
         "offsets": {
           "0": 296
         },
@@ -1249,57 +1252,57 @@
       }
     },
     "against_native_hdf5_episode_0": {
-      "joint-v21 cam_high": {
+      "official-joint-v21 cam_high": {
         "offsets": {
           "0": 319
         },
         "first_shifted_step": null
       },
-      "joint-v21 cam_left_wrist": {
+      "official-joint-v21 cam_left_wrist": {
         "offsets": {
           "0": 294
         },
         "first_shifted_step": null
       },
-      "joint-v21 cam_right_wrist": {
+      "official-joint-v21 cam_right_wrist": {
         "offsets": {
           "0": 291
         },
         "first_shifted_step": null
       },
-      "joint-v3 cam_high": {
+      "official-joint-v30 cam_high": {
         "offsets": {
           "0": 19,
           "1": 300
         },
         "first_shifted_step": 34
       },
-      "joint-v3 cam_left_wrist": {
+      "official-joint-v30 cam_left_wrist": {
         "offsets": {
           "0": 30,
           "1": 264
         },
         "first_shifted_step": 33
       },
-      "joint-v3 cam_right_wrist": {
+      "official-joint-v30 cam_right_wrist": {
         "offsets": {
           "0": 291
         },
         "first_shifted_step": null
       },
-      "ee-v3 cam_high": {
+      "official-ee cam_high": {
         "offsets": {
           "0": 319
         },
         "first_shifted_step": null
       },
-      "ee-v3 cam_left_wrist": {
+      "official-ee cam_left_wrist": {
         "offsets": {
           "0": 294
         },
         "first_shifted_step": null
       },
-      "ee-v3 cam_right_wrist": {
+      "official-ee cam_right_wrist": {
         "offsets": {
           "0": 291
         },

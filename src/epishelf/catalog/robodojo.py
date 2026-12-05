@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from .model import Family, Release, ReportedResult, Source, Transformation
 
-_REPO = ("RoboDojo-Benchmark/RoboDojo", "35efbc7dedfdbeeb6e95fb749bd885d73d483e41")
+_REPO = ("RoboDojo-Benchmark/RoboDojo", "7289160159f99f9a65d3dc56921b053e14676326")
 _XPL = "https://github.com/XPolicyLab/XPolicyLab/blob/5b0674017b9c1525fd8a9d7c25f2b76cae64e945"
 _HF = f"https://huggingface.co/datasets/{_REPO[0]}/tree/{_REPO[1]}/data"
 _DOWNLOAD = (
@@ -176,9 +176,9 @@ FAMILY = Family(
         Release(
             "official-depth",
             "hdf5",
-            "HDF5 trajectories with depth observations.",
-            f"{_HF}/RoboDojo_depth",
-            coverage="35 task directories, 4.11 TB; no reader here.",
+            "HDF5 trajectories with depth observations; the publisher removed them from the repository on 2026-12-01.",
+            f"https://huggingface.co/datasets/{_REPO[0]}/commit/dd25f96dcaff15be721168c8a067c3a3589f09b4",
+            coverage="Was 35 task directories, 4.11 TB; no longer published, and no reader here.",
         ),
         Release(
             "official-real",

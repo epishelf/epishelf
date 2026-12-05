@@ -188,7 +188,7 @@ def test_robodojo_releases_pin_one_hub_folder_each():
         "official-joint-v21": "RoboDojo_lerobot_v21_video",
     }.items():
         source = robodojo.release(name).source("all")
-        assert source.path == f"data/{folder}" and source.revision.startswith("35efbc7d")
+        assert source.path == f"data/{folder}" and source.revision.startswith("72891601")
         inspected = robodojo.release(name).inspect()
         assert any("Open tasks" in omission for omission in inspected["omissions"])
         assert inspected["published_task_ids"] == {"all": 35}

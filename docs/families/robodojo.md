@@ -6,7 +6,7 @@ Benchmark · simulation · [paper](https://arxiv.org/abs/2607.04434) ·
 RoboDojo ([site](https://robodojo-benchmark.com), [leaderboard](https://robodojo-benchmark.com/LeaderBoard)) evaluates
 dual-arm ARX X5 policies in Isaac Sim on 42 tasks in five dimensions, plus random-layout variants of the 12
 Generalization tasks: 54 scored tasks, evaluated by the official cloud evaluator. Its training data is the Hugging
-Face dataset `RoboDojo-Benchmark/RoboDojo`, pinned here at a 2026-09-28 revision, in joint-space and end-effector
+Face dataset `RoboDojo-Benchmark/RoboDojo`, pinned here at a 2026-12-01 revision, in joint-space and end-effector
 LeRobot exports and native HDF5 trajectories.
 
 ## Start here
@@ -48,23 +48,23 @@ episode needs a budget near 1 GB.
 <!-- generated:releases -->
 | Release | Format | Collections | Source | Evidence | Maintained |
 | --- | --- | --- | --- | --- | --- |
-| `official-joint-v30` | lerobot-v3.0 | `all` | [RoboDojo-Benchmark/RoboDojo](https://huggingface.co/datasets/RoboDojo-Benchmark/RoboDojo/tree/35efbc7dedfdbeeb6e95fb749bd885d73d483e41/data/RoboDojo_lerobot_v30_video) | [sampled](#checks) | — |
-| `official-joint-v21` | lerobot-v2.1 | `all` | [RoboDojo-Benchmark/RoboDojo](https://huggingface.co/datasets/RoboDojo-Benchmark/RoboDojo/tree/35efbc7dedfdbeeb6e95fb749bd885d73d483e41/data/RoboDojo_lerobot_v21_video) | [sampled](#checks) | fine-tuning |
-| `official-ee` | lerobot-v3.0 | `all` | [RoboDojo-Benchmark/RoboDojo](https://huggingface.co/datasets/RoboDojo-Benchmark/RoboDojo/tree/35efbc7dedfdbeeb6e95fb749bd885d73d483e41/data/RoboDojo_ee_lerobot_v30_video) | [sampled](#checks) | — |
-| `official-hdf5` | hdf5 | — | [document](https://huggingface.co/datasets/RoboDojo-Benchmark/RoboDojo/tree/35efbc7dedfdbeeb6e95fb749bd885d73d483e41/data/RoboDojo) | reference only | — |
-| `official-depth` | hdf5 | — | [document](https://huggingface.co/datasets/RoboDojo-Benchmark/RoboDojo/tree/35efbc7dedfdbeeb6e95fb749bd885d73d483e41/data/RoboDojo_depth) | reference only | — |
-| `official-real` | hdf5 | — | [document](https://huggingface.co/datasets/RoboDojo-Benchmark/RoboDojo/tree/35efbc7dedfdbeeb6e95fb749bd885d73d483e41/data/RoboDojo_real) | reference only | — |
+| `official-joint-v30` | lerobot-v3.0 | `all` | [RoboDojo-Benchmark/RoboDojo](https://huggingface.co/datasets/RoboDojo-Benchmark/RoboDojo/tree/7289160159f99f9a65d3dc56921b053e14676326/data/RoboDojo_lerobot_v30_video) | [sampled](#checks) | — |
+| `official-joint-v21` | lerobot-v2.1 | `all` | [RoboDojo-Benchmark/RoboDojo](https://huggingface.co/datasets/RoboDojo-Benchmark/RoboDojo/tree/7289160159f99f9a65d3dc56921b053e14676326/data/RoboDojo_lerobot_v21_video) | [sampled](#checks) | fine-tuning |
+| `official-ee` | lerobot-v3.0 | `all` | [RoboDojo-Benchmark/RoboDojo](https://huggingface.co/datasets/RoboDojo-Benchmark/RoboDojo/tree/7289160159f99f9a65d3dc56921b053e14676326/data/RoboDojo_ee_lerobot_v30_video) | [sampled](#checks) | — |
+| `official-hdf5` | hdf5 | — | [document](https://huggingface.co/datasets/RoboDojo-Benchmark/RoboDojo/tree/7289160159f99f9a65d3dc56921b053e14676326/data/RoboDojo) | reference only | — |
+| `official-depth` | hdf5 | — | [document](https://huggingface.co/datasets/RoboDojo-Benchmark/RoboDojo/commit/dd25f96dcaff15be721168c8a067c3a3589f09b4) | reference only | — |
+| `official-real` | hdf5 | — | [document](https://huggingface.co/datasets/RoboDojo-Benchmark/RoboDojo/tree/7289160159f99f9a65d3dc56921b053e14676326/data/RoboDojo_real) | reference only | — |
 
 - `official-joint-v30`: Official LeRobot v3.0 export: 14-D joint and gripper state/action, three 640x480 AV1 cameras at 25 fps.
 - `official-joint-v21`: Official LeRobot v2.1 export, one file per episode: 14-D joint and gripper state/action, three 640x480 AV1 cameras at 25 fps; encoded separately from official-joint-v30.
 - `official-ee`: LeRobot v3.0 end-effector export: 16-D pose and gripper state/action (frame unstated), three 640x480 AV1 cameras at 25 fps.
 - `official-hdf5`: Native per-episode HDF5 trajectories (XPolicyLab trajectory format).
-- `official-depth`: HDF5 trajectories with depth observations.
+- `official-depth`: HDF5 trajectories with depth observations; the publisher removed them from the repository on 2026-12-01.
 - `official-real`: Real-robot HDF5 trajectories on ARX X5, Piper X and Piper.
 <!-- /generated:releases -->
 
 Sizes at the pinned revision: `official-joint-v30` 120 GB, `official-ee` 65 GB, `official-joint-v21` 63 GB,
-`official-hdf5` 1.85 TB, `official-depth` 4.11 TB, `official-real` 0.27 TB; the
+`official-hdf5` 1.85 TB, `official-real` 0.27 TB (`official-depth` was 4.11 TB before the publisher removed it); the
 [download script](https://github.com/RoboDojo-Benchmark/RoboDojo/blob/266130a3ec41ba9b20b0e5648d2f3542f219c06c/scripts/RoboDojo/download_data.sh)
 quotes others. Each LeRobot export holds 3,500 episodes (1,856,102 frames) of 35 task directories, with three AV1
 cameras: `observation.images.cam_high` (the head camera), `cam_left_wrist` and `cam_right_wrist`. Their native
@@ -75,8 +75,8 @@ collection filters on the native `tasks` column, e.g. `release.select(["all"])["
 The HDF5 folders hold one file per episode in
 [XPolicyLab's trajectory format](https://github.com/XPolicyLab/XPolicyLab/blob/5b0674017b9c1525fd8a9d7c25f2b76cae64e945/README.md)
 (every state and action key, end-effector poses, camera parameters; images as encoded bytes whose channel order
-depends on a JPEG comment marker). No epishelf reader maps that format yet; a raw episode is 0.5–0.8 GB and a depth
-episode 1.2–2 GB, so a reader would also need range reads. `official-real` is a different, real-robot dataset (18
+depends on a JPEG comment marker). No epishelf reader maps that format yet; a raw episode is 0.5–0.8 GB (a depth
+episode was 1.2–2 GB), so a reader would also need range reads. `official-real` is a different, real-robot dataset (18
 task directories on ARX X5, Piper X and Piper).
 
 ### Tasks

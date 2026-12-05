@@ -23,7 +23,7 @@ from pathlib import Path
 
 import numpy as np
 
-RD_REV = "35efbc7dedfdbeeb6e95fb749bd885d73d483e41"
+RD_REV = "7289160159f99f9a65d3dc56921b053e14676326"
 RD = {"arrange_largest_number": 0, "build_tower": 100}  # task -> LeRobot v2.1 episode of its HDF5 episode 0
 RD_CAMS = {"cam_head": "cam_high", "cam_left_wrist": "cam_left_wrist", "cam_right_wrist": "cam_right_wrist"}
 LB_REPO = "yifengzhu-hf/LIBERO-datasets"
