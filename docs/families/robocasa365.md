@@ -36,9 +36,12 @@ The 16 Composite-Unseen tasks are "unseen in the pretraining data"
 
 So `target-composite-unseen` is never training data for a leaderboard result, and is training data only for the
 foundation-model benchmark's own Composite-Unseen fine-tuning run. Record which target tasks a model trained on.
-`ember`'s two human pretraining collections hold 32,043 episodes where the paper counts 30,000, and they are not checked
-against the official `pretrain_human300`. The leaderboard requires that dataset unaltered: train a submission on the
-official bundle (`official`, reference only here).
+`ember`'s two human pretraining collections hold 300 task directories (65 atomic, 235 composite) with 100 to 503
+demonstrations each, 32,043 episodes, where the paper counts 300 × 100. The official
+[dataset registry](https://github.com/robocasa/robocasa/blob/8471065f52d088a0070d310c0d6ed599d099089e/robocasa/utils/dataset_registry.py#L3021-L3023)
+builds `pretrain_human300` from every human demonstration of those 300 tasks, without a per-task limit, so the counts
+are consistent; the exports' content is not compared with the official bundles. The leaderboard requires the official
+dataset unaltered (`official`, reference only here).
 
 ## Releases
 

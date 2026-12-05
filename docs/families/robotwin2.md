@@ -36,9 +36,10 @@ The benchmark trains on clean demonstrations only and evaluates in clean (Easy) 
 
 The official
 [download script](https://github.com/RoboTwin-Platform/RoboTwin/blob/11702113eb0ef07d57222e2de88770d020b925c5/scripts/download_xpolicylab_data.sh)
-fetches `<task>/demo_clean.zip`, the same repository's XPolicyLab-format archive, as the training data. That it holds
-the same 50 episodes as `<task>/aloha-agilex_clean_50.zip` is not checked here, and the checks below sample the
-latter.
+fetches `<task>/demo_clean.zip`, the same repository's XPolicyLab-format archive, as the training data. For
+`click_bell`, it holds the same 50 episodes as `aloha-agilex_clean_50.zip`: the same seeds, and in four compared
+episodes the same camera JPEG bytes and joint vectors, re-packaged as `state[t]` and `action[t] = state[t + 1]` with one
+step fewer. The reader here opens the `aloha-agilex_clean_50.zip` layout, not `demo_clean.zip`.
 
 ## Releases
 
