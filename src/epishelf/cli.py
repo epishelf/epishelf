@@ -1,4 +1,4 @@
-"""epishelf: browse the catalog, prepare and check data, convert it to BRCD.
+"""epishelf: browse the catalog, mirror or prepare and check data, convert it to BRCD.
 
 Datasets are catalog addresses (`family/release/collection`, see `epishelf list`) or local paths."""
 
@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from . import RobotDataset, __version__, families
-from .catalog import load, prepare, resolve
+from .catalog import load, mirror, prepare, resolve
 from .catalog.model import KINDS
 from .convert import UNIT_EPISODES
 from .media import encode
@@ -151,6 +151,13 @@ def cmd_prepare(args: argparse.Namespace) -> None:
     print(path)
 
 
+def cmd_mirror(args: argparse.Namespace) -> None:
+    if args.max_bytes is None and not args.dry_run:
+        raise ValueError("--max-bytes is required (or --dry-run to see the plan)")
+    plan = mirror(args.address, root=args.root, max_bytes=args.max_bytes, files=args.file, dry_run=args.dry_run)
+    print(json.dumps(plan, indent=2))
+
+
 def _open(args: argparse.Namespace) -> RobotDataset:
     """A local path, or a catalog address read from its local mirror."""
     options = {}
@@ -272,6 +279,17 @@ def parser() -> argparse.ArgumentParser:
     cmd = sub.add_parser("show", parents=[data_root], help="a family, release or collection in full (offline)")
     cmd.add_argument("address")
     cmd.set_defaults(run=cmd_show)
+
+    cmd = sub.add_parser(
+        "mirror", parents=[data_root], help="download a release's or collection's pinned files into the local mirror"
+    )
+    cmd.add_argument("address", help="family/release, or family/release/collection (a parent selects its children)")
+    cmd.add_argument("--max-bytes", type=parse_bytes, help="download budget; required unless --dry-run")
+    cmd.add_argument(
+        "--file", action="append", help="only files matching this glob, relative to the source path (repeat)"
+    )
+    cmd.add_argument("--dry-run", action="store_true", help="print the plan; download nothing")
+    cmd.set_defaults(run=cmd_mirror)
 
     cmd = sub.add_parser("prepare", parents=[data_root], help="download and verify selected episodes of a collection")
     cmd.add_argument("address", help="family/release/collection")

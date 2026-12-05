@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import hashlib
-from collections.abc import Iterable
-from pathlib import Path
+from collections.abc import Iterable, Mapping, Sequence
+from dataclasses import replace
+from fnmatch import fnmatchcase
+from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING, TypeGuard
 
 from .core import DataError
@@ -14,6 +16,7 @@ if TYPE_CHECKING:
     from huggingface_hub.hf_api import RepoFile, RepoFolder
 
     from ._typing import JSON
+    from .catalog.model import Source
 
 ACQUISITION = "epishelf-acquisition.json"  # the files fetched by download_files, with their hashes
 
@@ -52,12 +55,29 @@ def hub_folder(repo_id: str, revision: str, folder: str) -> dict[str, RepoFile]:
     }
 
 
+def _download_verified(repo_id: str, revision: str, entry: RepoFile, destination: Path) -> str:
+    """Download one file to `destination / entry.path`; its digest, checked against the pinned size and Hub content
+    hash (SHA-256 for LFS files, the Git blob ID otherwise)."""
+    from huggingface_hub import hf_hub_download
+
+    name = entry.path
+    path = Path(hf_hub_download(repo_id, name, repo_type="dataset", revision=revision, local_dir=destination))
+    digest = hashlib.sha256() if entry.lfs else hashlib.sha1()
+    if not entry.lfs:
+        digest.update(f"blob {entry.size}\0".encode())
+    with path.open("rb") as handle:
+        for block in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(block)
+    expected = entry.lfs.sha256 if entry.lfs else entry.blob_id
+    if path.stat().st_size != entry.size or digest.hexdigest() != expected:
+        raise DataError(f"Integrity check failed: {name}")
+    return digest.hexdigest()
+
+
 def download_files(
     repo_id: str, revision: str, files: Iterable[str], destination: Path, *, max_bytes: int
 ) -> dict[str, JSON]:
     """Download an explicit pinned file set, verified by Hub's content hash."""
-    from huggingface_hub import hf_hub_download
-
     if len(revision) != 40 or any(c not in "0123456789abcdef" for c in revision):
         raise ValueError("Use an immutable 40-character Hub commit")
     files = tuple(dict.fromkeys(files))
@@ -73,20 +93,7 @@ def download_files(
         raise DataError("Upstream file sizes are unknown")
     if sum(sizes) > max_bytes:
         raise DataError(f"Selection is {sum(sizes)} bytes, exceeding {max_bytes}")
-    hashes = {}
-    for name in files:
-        path = Path(hf_hub_download(repo_id, name, repo_type="dataset", revision=revision, local_dir=destination))
-        entry = entries[name]
-        digest = hashlib.sha256() if entry.lfs else hashlib.sha1()
-        if not entry.lfs:
-            digest.update(f"blob {entry.size}\0".encode())
-        with path.open("rb") as handle:
-            for block in iter(lambda: handle.read(1024 * 1024), b""):
-                digest.update(block)
-        expected = entry.lfs.sha256 if entry.lfs else entry.blob_id
-        if path.stat().st_size != entry.size or digest.hexdigest() != expected:
-            raise DataError(f"Integrity check failed: {name}")
-        hashes[name] = digest.hexdigest()
+    hashes = {name: _download_verified(repo_id, revision, entries[name], destination) for name in files}
     manifest = {
         "repo_id": repo_id,
         "revision": revision,
@@ -96,3 +103,124 @@ def download_files(
     }
     atomic_json(Path(destination) / ACQUISITION, manifest)
     return manifest
+
+
+def _source_files(
+    source: Source, label: str, listings: dict[tuple[str, str, str], dict[str, RepoFile]]
+) -> tuple[dict[str, RepoFile], str]:
+    """({path: entry} of the files a Hub source names at its commit, the prefix that file paths are relative to): the
+    file `path` names, or every file under it. `listings` caches folder listings by (repo, revision, folder)."""
+    assert source.revision is not None  # Hub sources only
+    if source.path:
+        single = hub_files(source.repo, source.revision, [source.path])
+        if source.path in single:  # one file: globs see its name
+            parent = PurePosixPath(source.path).parent
+            return single, "" if parent == PurePosixPath(".") else f"{parent}/"
+    key = (source.repo, source.revision, source.prefix)
+    if key not in listings:
+        listings[key] = hub_folder(source.repo, source.revision, source.prefix)
+    if not listings[key]:
+        raise DataError(f"{label}: no files at {source.url}")
+    return listings[key], source.prefix
+
+
+def mirror(
+    sources: Mapping[str, Source],
+    root: Path,
+    *,
+    max_bytes: int | None,
+    files: Sequence[str] | None = None,
+    dry_run: bool = False,
+) -> dict[str, JSON]:
+    """Plan, then download, the pinned Hub files of `sources` ({collection: Source}) to their repository paths under
+    `root/hf/<org>/<repo>/`, where `Source.local_path(root)` finds them. `files` (fnmatch globs on paths relative to a
+    source's path) narrow each source's files; companions are always kept. A file present with its pinned size is
+    kept, one with another size is an error; nothing downloads if the bytes still missing exceed `max_bytes`."""
+    if max_bytes is None and not dry_run:
+        raise ValueError("max_bytes is required unless dry_run")
+    if max_bytes is not None and max_bytes <= 0:
+        raise ValueError("max_bytes must be positive")
+    if isinstance(files, str):
+        raise TypeError("files is a list of glob patterns")
+    if files is not None and not files:
+        raise ValueError("files needs at least one glob pattern")
+    for label, source in sources.items():
+        if source.http:
+            raise ValueError(f"{label}: {source.repo} is an HTTP archive, which mirror does not fetch; use prepare")
+    listings: dict[tuple[str, str, str], dict[str, RepoFile]] = {}
+    planned: dict[tuple[str, str], tuple[Source, RepoFile]] = {}  # (repo, path) -> (source, entry), each once
+    matched: set[str] = set()
+    collections: list[dict[str, JSON]] = []
+    for label, source in sources.items():
+        assert source.revision is not None  # HTTP sources were refused above
+        found, prefix = _source_files(source, label, listings)
+        names = list(found)
+        if files is not None:
+            hits = {n: {g for g in files if fnmatchcase(n.removeprefix(prefix), g)} for n in names}
+            names = [n for n in names if hits[n]]
+            matched.update(*hits.values())
+        companions = hub_files(source.repo, source.revision, source.companions)
+        if set(source.companions) - companions.keys():
+            raise DataError(
+                f"{label}: companions absent at {source.revision}: {sorted(set(source.companions) - companions.keys())}"
+            )
+        entries = {**{n: found[n] for n in names}, **companions}
+        for name, entry in entries.items():
+            if entry.size is None:
+                raise DataError(f"{label}: upstream size of {name} is unknown")
+            earlier = planned.setdefault((source.repo, name), (source, entry))
+            if _content(earlier[1]) != _content(entry):
+                raise DataError(f"{source.repo}/{name} differs between revisions {earlier[0].revision} and "
+                                f"{source.revision}; mirror those collections separately")  # fmt: skip
+        collections.append(
+            {
+                "collection": label,
+                **source.identity,
+                "local": str(source.local_path(root)),
+                "files": len(entries),
+                "bytes": sum(e.size or 0 for e in entries.values()),
+            }
+        )
+    if files is not None and set(files) - matched:
+        raise ValueError(f"No file matches {sorted(set(files) - matched)}")
+    missing: list[tuple[Source, RepoFile, Path]] = []
+    present_bytes = 0
+    for (repo, name), (source, entry) in planned.items():
+        repo_root = replace(source, path="").local_path(root)
+        target = safe_target(repo_root, name)
+        if not target.exists():
+            missing.append((source, entry, repo_root))
+        elif not target.is_file() or target.stat().st_size != entry.size:
+            raise DataError(f"{target} exists but is not the pinned {entry.size}-byte file; remove it to mirror it")
+        else:
+            present_bytes += entry.size or 0
+    total = sum(e.size or 0 for _, e in planned.values())
+    download = total - present_bytes
+    plan: dict[str, JSON] = {
+        "root": str(root),
+        "collections": collections,
+        "files": len(planned),
+        "bytes": total,
+        "present_files": len(planned) - len(missing),
+        "present_bytes": present_bytes,
+        "download_files": len(missing),
+        "download_bytes": download,
+        "max_bytes": max_bytes,
+        "dry_run": dry_run,
+    }
+    if dry_run:
+        return plan
+    assert max_bytes is not None  # checked above
+    if download > max_bytes:
+        raise DataError(f"Mirroring needs {download} more bytes ({total} selected, {present_bytes} present), "
+                        f"exceeding max_bytes {max_bytes}; nothing was downloaded")  # fmt: skip
+    for source, entry, repo_root in missing:
+        assert source.revision is not None
+        repo_root.mkdir(parents=True, exist_ok=True)
+        _download_verified(source.repo, source.revision, entry, repo_root)
+    return plan
+
+
+def _content(entry: RepoFile) -> tuple[int | None, str]:
+    """What identifies a file's content: its size and Hub content hash."""
+    return entry.size, entry.lfs.sha256 if entry.lfs else entry.blob_id

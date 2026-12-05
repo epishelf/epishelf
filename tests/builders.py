@@ -91,7 +91,10 @@ def lerobot_v3(root, *, lengths, rate):
 
 
 def fake_hub(monkeypatch, files):
-    """A pinned repository holding `files` {path: bytes}: path lookups, folder listings and downloads are recorded."""
+    """A pinned repository holding `files` {path: bytes}, with their Hub content hashes (`.tar` and `.zip` files as
+    LFS): path lookups, folder listings and downloads (preparation's and `hf_hub_download`'s) are recorded."""
+    import hashlib
+
     import huggingface_hub
 
     from epishelf import preparation as module
@@ -100,8 +103,9 @@ def fake_hub(monkeypatch, files):
 
     def entry(name):
         data = files[name]
-        lfs = SimpleNamespace(sha256="0" * 64) if name.endswith(".tar") else None
-        return SimpleNamespace(path=name, size=len(data), blob_id="", lfs=lfs)
+        lfs = SimpleNamespace(sha256=hashlib.sha256(data).hexdigest()) if name.endswith((".tar", ".zip")) else None
+        blob = hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
+        return SimpleNamespace(path=name, size=len(data), blob_id=blob, lfs=lfs)
 
     def paths_info(repo, paths, **kwargs):
         asked.extend(paths)
@@ -109,7 +113,7 @@ def fake_hub(monkeypatch, files):
 
     def tree(repo, path_in_repo, recursive, **kwargs):
         listed.append(path_in_repo)
-        return [entry(p) for p in files if p.startswith(path_in_repo + "/")]
+        return [entry(p) for p in files if not path_in_repo or p.startswith(path_in_repo + "/")]
 
     monkeypatch.setattr(
         huggingface_hub, "HfApi", lambda: SimpleNamespace(get_paths_info=paths_info, list_repo_tree=tree)
@@ -122,6 +126,14 @@ def fake_hub(monkeypatch, files):
             (destination / name).write_bytes(files[name])
 
     monkeypatch.setattr(module, "download_files", download)
+
+    def hub_download(repo, name, *, repo_type, revision, local_dir):
+        fetched.append(name)
+        (local_dir / name).parent.mkdir(parents=True, exist_ok=True)
+        (local_dir / name).write_bytes(files[name])
+        return str(local_dir / name)
+
+    monkeypatch.setattr(huggingface_hub, "hf_hub_download", hub_download)
     return asked, listed, fetched
 
 

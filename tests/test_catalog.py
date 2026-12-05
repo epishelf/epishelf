@@ -469,7 +469,7 @@ def test_top_level_exports_are_deliberate():
 
     assert sorted(epishelf.__all__) == sorted(
         [
-            *("RobotDataset", "Reader", "load", "prepare", "release", "select", "families", "recipes"),
+            *("RobotDataset", "Reader", "load", "mirror", "prepare", "release", "select", "families", "recipes"),
             *("Collection", "Collections", "EpisodeKey", "Mixture", "EpochSampler", "collate_samples", "resize"),
             *("Layer", "write_layer", "Episode", "Stream", "StreamSpec", "Record", "RecordStream", "Sample"),
             *("EvidenceRef", "DataError", "MissingSourceError", "Alignment", "ClockMap", "TimeIndex"),
@@ -480,7 +480,7 @@ def test_top_level_exports_are_deliberate():
     for name in ("Family", "Release", "Recipe", "Source", "Transformation", "ReportedResult"):
         assert not hasattr(epishelf, name) and name in catalog.__all__
     expected = {"Check", "Stage", "Use", "families", "recipes", "maintained", "resolve", "release", "load"}
-    assert expected | {"prepare", "select", "sources"} <= set(catalog.__all__)
+    assert expected | {"mirror", "prepare", "select", "sources"} <= set(catalog.__all__)
     assert all(hasattr(catalog, name) for name in catalog.__all__)
 
 

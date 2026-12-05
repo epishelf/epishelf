@@ -64,7 +64,7 @@ from .recipes import recipes
 if TYPE_CHECKING:
     from pathlib import Path
 
-    from .._typing import Option, PathLike
+    from .._typing import JSON, Option, PathLike
     from ..collections import Collection
     from ..dataset import RobotDataset
 
@@ -174,6 +174,15 @@ def prepare(address: str, destination: PathLike, **options: Option) -> Path:
     return found.prepare(collection, destination, **options)
 
 
+def mirror(address: str, **options: Option) -> dict[str, JSON]:
+    """Mirror the pinned Hub files of `family/release` (every collection) or of the collections a
+    `family/release/collection` address selects (a parent name selects its children); see Release.mirror."""
+    family, name, collection = resolve(address)
+    if name is None:
+        raise ValueError(f"{address!r} names a family; add a release")
+    return family.releases[name].mirror(None if collection is None else [collection], **options)
+
+
 def select(
     addresses: Iterable[str],
     *,
@@ -214,6 +223,7 @@ __all__ = [
     "families",
     "load",
     "maintained",
+    "mirror",
     "prepare",
     "recipes",
     "release",

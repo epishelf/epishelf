@@ -493,6 +493,34 @@ class Release:
             raise ValueError(f"{self.address}/{collection} is a file set; choose one with file=")
         return prepare(source, f"{self.address}/{collection}", destination=destination, episodes=episodes, **options)
 
+    def mirror(
+        self,
+        collections: Iterable[str] | None = None,
+        *,
+        root: PathLike | None = None,
+        max_bytes: int | None,
+        files: Sequence[str] | None = None,
+        dry_run: bool = False,
+    ) -> dict[str, JSON]:
+        """Download the selected collections' (default: all) pinned Hub files into their local mirrors under `root`,
+        where `load` and `select` read them: every file under each source's path, or `files` (globs relative to it),
+        and its companions. Plans first and downloads nothing beyond `max_bytes`; `dry_run` only plans. Returns the
+        plan: per collection files, bytes and local path; totals; what is already present."""
+        self._require_sources()
+        from ..acquire import mirror
+
+        if isinstance(collections, str):
+            raise TypeError("collections is a list of names")
+        selected = self.collection_names(collections)
+        plan = mirror(
+            {label: self.sources[label] for label in selected},
+            Path(root) if root is not None else default_root(),
+            max_bytes=max_bytes,
+            files=files,
+            dry_run=dry_run,
+        )
+        return {"release": self.address, **plan}
+
     def reported_results(self) -> tuple[ReportedResult, ...]:
         return self.reports
 
