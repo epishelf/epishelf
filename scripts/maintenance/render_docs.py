@@ -244,7 +244,7 @@ def evidence_block():
 
 BADGES = (
     "[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)",
-    "[![PyPI](https://img.shields.io/pypi/v/epishelf?logo=pypi&logoColor=white)](https://pypi.org/project/epishelf/)",
+    "[![PyPI](https://img.shields.io/pypi/v/epishelf?logo=pypi&logoColor=white&cacheSeconds=3600)](https://pypi.org/project/epishelf/)",
     "[![CI](https://github.com/epishelf/epishelf/actions/workflows/ci.yml/badge.svg?branch=main)]"
     "(https://github.com/epishelf/epishelf/actions/workflows/ci.yml)",
     "[![License: Apache 2.0](https://img.shields.io/badge/license-Apache_2.0-blue)](LICENSE)",
