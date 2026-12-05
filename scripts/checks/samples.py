@@ -128,7 +128,7 @@ def lifecycle():
         ("robotwin2/official/all", ["adjust_bottle/aloha-agilex_clean_50.zip", DUMP_BIN]),
         ("robocerebra/official/all", ["coffee_table/case1/demo.hdf5", "kitchen_table/case1/demo.hdf5"]),
     ):
-        dataset = load(address, files=files)
+        dataset = load(address, include=files)
         reports[address] = _checked(dataset, [0, dataset.reader.counts[1]])
     return "preparation-lifecycle", reports
 

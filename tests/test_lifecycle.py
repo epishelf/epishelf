@@ -114,11 +114,11 @@ def test_collection_ids_and_selection(tmp_path):
     assert len(ds) == 2
     assert ds[0].id != ds[1].id
     assert pickle.loads(pickle.dumps(ds))[1]["actions"][0].shape == (2,)
-    subset = RobotDataset.open(tmp_path, backend="hdf5-files", files=["b/demo.hdf5"])
+    subset = RobotDataset.open(tmp_path, backend="hdf5-files", include=["b/demo.hdf5"])
     assert len(subset) == 1
     assert subset[0].metadata["file"] == "b/demo.hdf5"
     with pytest.raises(DataError):
-        RobotDataset.open(tmp_path, backend="hdf5-files", files=["../escape.hdf5"])
+        RobotDataset.open(tmp_path, backend="hdf5-files", include=["../escape.hdf5"])
 
 
 def test_batch_order_padding_and_deduplication():

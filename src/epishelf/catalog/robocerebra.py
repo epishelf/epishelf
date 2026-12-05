@@ -21,7 +21,7 @@ FAMILY = Family(
                     "RoboCerebra_trainset",
                 )
             },
-            coverage="Opens the cases present locally; files= selects some.",
+            coverage="Opens the cases present locally; include= selects some.",
         ),
     ),
     capture="teleop",

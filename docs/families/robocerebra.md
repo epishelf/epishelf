@@ -9,7 +9,7 @@ scene. Here they expose state and action recordings, not verified synchronized c
 ## Start here
 
 Use `official`, the authors' training set. Its one collection, `all`, is a collection of case files: download one case
-with `include=` and `local_dir=`, or read a local mirror and select cases with `files=`.
+with `include=` and `local_dir=`, or read a local mirror and select cases with the same `include=`.
 
 ```python
 import epishelf
@@ -18,7 +18,7 @@ release = epishelf.families["robocerebra"].release("official")
 path = "data/robocerebra"
 release.download(["all"], local_dir=path, episodes=[0], include=["coffee_table/case1/demo.hdf5"])
 dataset = release.load("all", path=path)
-cases = release.load("all", files=["coffee_table/case1/demo.hdf5"])  # from the local mirror
+cases = release.load("all", include=["coffee_table/case1/demo.hdf5"])  # from the local mirror
 ```
 
 ## Releases
@@ -32,7 +32,7 @@ cases = release.load("all", files=["coffee_table/case1/demo.hdf5"])  # from the 
 <!-- /generated:releases -->
 
 Case files are named `<scene>/<case>/demo.hdf5` (for example `kitchen_table/case1/demo.hdf5`); an episode is one demo
-inside a case. Without `files=`, the reader opens every compatible case present locally, which can be more than the
+inside a case. Without `include=`, the reader opens every compatible case present locally, which can be more than the
 sampled cases.
 
 ## Caveats

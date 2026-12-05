@@ -19,7 +19,7 @@ release = epishelf.families["robotwin2"].release("official")
 path = "data/robotwin2"
 release.download(["all"], local_dir=path, episodes=[0], include=["adjust_bottle/aloha-agilex_clean_50.zip"])
 dataset = release.load("all", path=path)
-clean = epishelf.load("robotwin2/official/all", files=["*/aloha-agilex_clean_50.zip"])  # local mirror
+clean = epishelf.load("robotwin2/official/all", include=["*/aloha-agilex_clean_50.zip"])  # local mirror
 ```
 
 ## Standard training data
@@ -30,7 +30,7 @@ The benchmark trains on clean demonstrations only and evaluates in clean (Easy) 
 
 | | Data | Source |
 | --- | --- | --- |
-| Standard | 50 clean aloha-agilex demonstrations of each of the 50 tasks (2,500): `official/all` with `files=["*/aloha-agilex_clean_50.zip"]` over all 50 task directories, or `starvla-clean` (all 50 collections). | [leaderboard](https://github.com/RoboTwin-Platform/robotwin-platform.github.io/blob/293893a47090320f7b29d1b58ca4f466b29ff75c/leaderboard.html#L50): "Training data is fixed to 50 demo_clean trajectories × 50 tasks (2,500 demos total) on Aloha-AgileX, then evaluated 100 trials/task under demo_clean and demo_randomized"; [paper, §4.5](https://arxiv.org/html/2506.18088v2#S4.SS5) |
+| Standard | 50 clean aloha-agilex demonstrations of each of the 50 tasks (2,500): `official/all` with `include=["*/aloha-agilex_clean_50.zip"]` over all 50 task directories, or `starvla-clean` (all 50 collections). | [leaderboard](https://github.com/RoboTwin-Platform/robotwin-platform.github.io/blob/293893a47090320f7b29d1b58ca4f466b29ff75c/leaderboard.html#L50): "Training data is fixed to 50 demo_clean trajectories × 50 tasks (2,500 demos total) on Aloha-AgileX, then evaluated 100 trials/task under demo_clean and demo_randomized"; [paper, §4.5](https://arxiv.org/html/2506.18088v2#S4.SS5) |
 | Held out | No demonstrations; Easy and Hard are evaluation conditions. The domain-randomized demonstrations are not in the fixed training set, so training on them is another setting than the leaderboard's Hard (clean → randomized) column. | [leaderboard](https://github.com/RoboTwin-Platform/robotwin-platform.github.io/blob/293893a47090320f7b29d1b58ca4f466b29ff75c/leaderboard.html#L50) |
 | Additional | `*_randomized_500.zip` (500 domain-randomized demonstrations per task and embodiment), the clean archives of the other embodiments, and `starvla-all`'s `randomized/<task>`: the rest of the authors' pre-collected dataset of over 100,000 trajectories. The paper studies pre-training on domain-randomized data as a separate experiment (§4.3), not as the benchmark. | [paper, §3.2](https://arxiv.org/html/2506.18088v2#S3.SS2), [§4.3](https://arxiv.org/html/2506.18088v2#S4.SS3) |
 | Left open | One policy per task or one for all 50: the paper fine-tunes "in the single-task setting"; the leaderboard ranks "Co-train and Single-task SFT" on one board. | [paper, §4.5](https://arxiv.org/html/2506.18088v2#S4.SS5), [leaderboard](https://github.com/RoboTwin-Platform/robotwin-platform.github.io/blob/293893a47090320f7b29d1b58ca4f466b29ff75c/leaderboard.html#L50) |
@@ -59,7 +59,7 @@ step fewer. The reader here opens the `aloha-agilex_clean_50.zip` layout, not `d
 <!-- /generated:releases -->
 
 **Native archives.** `official/all` holds the task/config ZIPs present in the local mirror; the reader discovers
-compatible archives, so the sampled task names are not a whitelist. `files=` selects relative paths or globs
+compatible archives, so the sampled task names are not a whitelist. `include=` selects relative paths or globs
 (`"*/aloha-agilex_clean_50.zip"`: every task's clean aloha-agilex demonstrations); a pattern matching no file is an
 error. For archives at the upstream path `<task>/<config>.zip`, episode metadata adds `robotwin_task`,
 `robotwin_config`, `robotwin_embodiment` and `robotwin_split` (`clean`/`randomized`, from the config name), so
@@ -74,7 +74,7 @@ availability, converts into the BRCD dataset's annotation layer `layers/source/`
 archives, no extraction:
 
 ```sh
-epishelf convert robotwin2/official/all ./robotwin-clean --file "*/aloha-agilex_clean_50.zip"
+epishelf convert robotwin2/official/all ./robotwin-clean --include "*/aloha-agilex_clean_50.zip"
 ```
 
 That is the standard training set only when the mirror holds all 50 tasks' archives: the reader takes the archives
@@ -84,7 +84,7 @@ archives builds a different, larger training population
 
 ```sh
 epishelf convert robotwin2/official/all ./robotwin-clean-and-randomized \
-    --file "*/aloha-agilex_clean_50.zip" --file "*/aloha-agilex_randomized_500.zip"
+    --include "*/aloha-agilex_clean_50.zip" --include "*/aloha-agilex_randomized_500.zip"
 ```
 
 Episode numbers restart in every `<config>/data/` directory. Opening one extracted directory with

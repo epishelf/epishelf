@@ -159,8 +159,8 @@ def _open(args: argparse.Namespace) -> RobotDataset:
     options = {}
     if getattr(args, "mapping", None):
         options["mapping"] = args.mapping
-    if getattr(args, "file", None):
-        options["files"] = args.file
+    if getattr(args, "include", None):
+        options["include"] = args.include
     if Path(args.dataset).exists():
         return RobotDataset.open(args.dataset, backend=args.backend, **options)
     if args.backend != "auto":
@@ -248,9 +248,10 @@ def parser() -> argparse.ArgumentParser:
     opening.add_argument("--backend", default="auto", help="for a local path: the reader (default: detected)")
     opening.add_argument("--mapping", help="for a BRCD path: a mapping other than its mapping.json")
     opening.add_argument(
-        "--file",
+        "--include",
         action="append",
-        help="a file set (RoboTwin ZIPs, HDF5 cases): a file or glob relative to the dataset (repeat)",
+        help="a file set (RoboTwin ZIPs, HDF5 cases): only files matching this path or glob, relative to the dataset "
+        "(repeat)",
     )
 
     cmd = sub.add_parser("list", parents=[output], help="families, a family's releases, or a release's collections")

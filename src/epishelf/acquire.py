@@ -9,6 +9,7 @@ from collections.abc import Iterable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import replace
 from fnmatch import fnmatchcase
+from functools import lru_cache
 from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING, TypeGuard
 
@@ -118,8 +119,8 @@ def mirror(
     max_workers: int = 8,
 ) -> dict[str, JSON]:
     """Plan, then download, the pinned Hub files of `sources` ({collection: Source}) to their repository paths under
-    `root/hf/<org>/<repo>/`, where `Source.local_path(root)` finds them. `include` and `exclude` (fnmatch globs on
-    paths relative to a source's path) narrow each source's files; companions are always kept. A file present with its
+    `root/hf/<org>/<repo>/`, where `Source.local_path(root)` finds them. `include` and `exclude` (globs on
+    paths relative to a source's path, read as `Path.glob` does) narrow each source's files; companions are always kept. A file present with its
     pinned size is kept; one with another size, or one an earlier run mirrored with other content (a moved pin), is an
     error. Nothing downloads if the bytes still missing exceed `max_bytes` (None: no limit). `max_workers` files
     download at once."""
@@ -146,9 +147,9 @@ def mirror(
             found, prefix = hub_folder(source.repo, source.revision, source.prefix), source.prefix
         if not found:
             raise DataError(f"{label}: no files at {source.url}")
-        names = [n for n in found if not any(fnmatchcase(n.removeprefix(prefix), g) for g in exclude or ())]
+        names = [n for n in found if not any(glob_match(n.removeprefix(prefix), g) for g in exclude or ())]
         if include is not None:
-            hits = {n: {g for g in include if fnmatchcase(n.removeprefix(prefix), g)} for n in names}
+            hits = {n: {g for g in include if glob_match(n.removeprefix(prefix), g)} for n in names}
             names = [n for n in names if hits[n]]
             matched.update(*hits.values())
         companions = hub_files(source.repo, source.revision, source.companions)
@@ -236,6 +237,21 @@ def mirror(
         for repo_root in written:
             atomic_json(repo_root / MIRROR, dict(sorted(receipts[repo_root].items())))
     return plan
+
+
+def glob_match(path: str, pattern: str) -> bool:
+    """Whether a relative path matches a glob as `Path.glob` reads it, which is how a file set's `include` selects
+    local files: `*`, `?` and `[]` stay within one path segment, `**` spans any number of them."""
+    return _segments(tuple(path.split("/")), tuple(pattern.split("/")))
+
+
+@lru_cache(maxsize=None)
+def _segments(path: tuple[str, ...], pattern: tuple[str, ...]) -> bool:
+    if not pattern:
+        return not path
+    if pattern[0] == "**":
+        return _segments(path, pattern[1:]) or (bool(path) and _segments(path[1:], pattern))
+    return bool(path) and fnmatchcase(path[0], pattern[0]) and _segments(path[1:], pattern[1:])
 
 
 def _hash(entry: RepoFile) -> str:

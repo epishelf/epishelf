@@ -30,7 +30,7 @@ not take is an error that lists those it does.
 | `lerobot`, `agibot2026` | `random_access`: no readahead on video files (training windows); `repair_shard_index`: find a v3 episode's data shard by its index range, after auditing the source |
 | `brcd` | `mapping`: a dict or JSON path (default: the dataset's `mapping.json`); `random_access` |
 | `hdf5` | `profile`: a semantic profile (`maniskill/pickcube-motionplanning@1`) |
-| `hdf5-files`, `robotwin-files` | `files`: paths or glob patterns under the root; `max_open_readers`; `opened` |
+| `hdf5-files`, `robotwin-files` | `include`: paths or glob patterns under the root; `max_open_readers`; `opened` |
 | `robotwin` | `max_episode_bytes`: the largest episode buffered from a ZIP |
 | `calvin` | `profile` (`calvin/official@1`); `trust_pickle`: load the pickled language annotations |
 | `robochallenge` | `release`: the camera layout; `repo`: the repository named in episode IDs |
@@ -119,7 +119,7 @@ and flat. It runs only when asked for; no reader converts on its own:
 
 ```
 epishelf convert <address or path> <destination> [--backend B] [--stream S ...] [--rate HZ] [--encoding E]
-                 [--workers N] [--threads T] [--unit-episodes U] [--file F ...]
+                 [--workers N] [--threads T] [--unit-episodes U] [--include F ...]
 ```
 
 ```python
@@ -135,8 +135,8 @@ decoded RGB images losslessly. Neither requires a source-specific conversion com
 epishelf convert ./dataset ./brcd --stream cam --stream action --encoding copy
 ```
 
-`--file` selects files of a `robotwin-files` or `hdf5-files` source by relative path or glob pattern
-(`files=` in Python); a pattern that matches nothing is an error. Use stream names declared by the source. The output
+`--include` selects files of a `robotwin-files` or `hdf5-files` source by relative path or glob pattern
+(`include=` in Python); a pattern that matches nothing is an error. Use stream names declared by the source. The output
 always has `mapping.json`, Arrow tables, media packs and a conversion receipt: one BRCD dataset, whatever the number of
 workers. Selecting streams is explicit; this output represents the selected data, not a byte-for-byte archive of source
 metadata.
