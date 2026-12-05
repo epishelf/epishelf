@@ -74,6 +74,10 @@ Maintained data is grouped by what it is for, **fine-tuning** (commonly for a be
 either group an entry is a release, or a mixture: a stage of a [recipe](#published-training-recipes), whose
 releases are maintained with it. Every maintained release is sampled against its source.
 
+A maintained release is not, by itself, a benchmark's training set: a release may also hold held-out or additional
+collections. Each benchmark's family page says which collections its protocol trains on and which it holds out, under
+"Standard training data".
+
 <!-- generated:maintained -->
 ### Fine-tuning datasets
 
@@ -82,7 +86,6 @@ Data to fine-tune a policy on, commonly for a benchmark.
 | Dataset | Release | Format | Domain |
 | --- | --- | --- | --- |
 | [LIBERO](families/libero.md) | `ipec-no-noops` | lerobot-v2.1 | sim |
-| [LIBERO-Plus](families/libero-plus.md) | `official` | lerobot-v2.1 | sim |
 | [CALVIN](families/calvin.md) | `official` | calvin-npz | sim |
 | [RoboTwin 2.0](families/robotwin2.md) | `official` | robotwin-native | sim |
 | [RoboCasa](families/robocasa.md) | `davian-h50` | lerobot-v3.0 | sim |
@@ -113,7 +116,7 @@ Data for training policies evaluated on a closed-loop benchmark.
 | Family | Domain | Releases | Data |
 | --- | --- | --- | --- |
 | [LIBERO](families/libero.md) | sim | `nvidia`, **`ipec-no-noops`**, `lerobot-video`, `huggingfacevla-images`, `molmoact2`, `official` | Four-suite demonstrations in several conversions |
-| [LIBERO-Plus](families/libero-plus.md) | sim | **`official`**, `lerobot` | Additional LIBERO-Plus training corpus |
+| [LIBERO-Plus](families/libero-plus.md) | sim | `official`, `lerobot` | Additional LIBERO-Plus training corpus |
 | [CALVIN](families/calvin.md) | sim | **`official`** | D→D, ABC→D and ABCD→D recordings with language |
 | [RoboTwin 2.0](families/robotwin2.md) | sim | **`official`**, `lerobot-unified`, `starvla-clean`, `starvla-all` | Task/config demonstrations across robot embodiments; StarVLA's clean/randomized LeRobot exports |
 | [DOMINO](families/domino.md) | sim | `official` | Dynamic-object task/config demonstrations in RoboTwin's native layout |
@@ -200,7 +203,7 @@ family page lists its checks in full; [reports](../reports/README.md) says what 
 | [libero/huggingfacevla-images](families/libero.md#checks) | reader | 0 | — | — |
 | [libero/molmoact2](families/libero.md#checks) | sampled | 1 | [molmoact2-sources](../reports/molmoact2-sources.json) | — |
 | [libero/official](families/libero.md#checks) | reference only | 0 | — | — |
-| [libero-plus/official](families/libero-plus.md#checks) | sampled | 1 | [real-and-plus-sources](../reports/real-and-plus-sources.json) | yes |
+| [libero-plus/official](families/libero-plus.md#checks) | sampled | 1 | [real-and-plus-sources](../reports/real-and-plus-sources.json) | — |
 | [libero-plus/lerobot](families/libero-plus.md#checks) | sampled | 1 | [real-and-plus-sources](../reports/real-and-plus-sources.json) | — |
 | [calvin/official](families/calvin.md#checks) | sampled | 1 | [calvin-complete-recording](../reports/calvin-complete-recording.json) | yes |
 | [robotwin2/official](families/robotwin2.md#checks) | sampled | 2 | [robotwin-task-selectors](../reports/robotwin-task-selectors.json) | yes |

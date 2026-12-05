@@ -16,10 +16,32 @@ silently substituting Ember.
 import epishelf
 
 release = epishelf.families["robocasa365"].release("ember")
-path = release.prepare("target-atomic", "data/robocasa365-target-atomic", episodes=[0])
-dataset = release.load("target-atomic", path=path)
-pretrain = release.select(["pretrain-atomic", "pretrain-composite"])  # Collections over local mirrors
+path = release.prepare("pretrain-atomic", "data/robocasa365-pretrain-atomic", episodes=[0])
+dataset = release.load("pretrain-atomic", path=path)
+human300 = release.select(["pretrain-atomic", "pretrain-composite"])  # Ember's exports of the human pretraining data
 ```
+
+## Standard training data
+
+RoboCasa365 defines more than one benchmark, and they train on different collections
+([benchmarking overview](https://github.com/robocasa/robocasa/blob/8471065f52d088a0070d310c0d6ed599d099089e/docs/benchmarking/benchmarking_overview.md)).
+The 16 Composite-Unseen tasks are "unseen in the pretraining data"
+([paper, §3.4.2](https://arxiv.org/html/2603.04356v1#S3.SS4.SSS2)): no pretraining collection holds them, and
+`target-composite-unseen` is their only demonstrations.
+
+| Benchmark | Trains on | Must not train on | Source |
+| --- | --- | --- | --- |
+| Multi-task learning, the [official leaderboard](https://robocasa.ai/leaderboard.html) | The human pretraining data (`pretrain_human300`, 300 tasks × 100 demonstrations), which `pretrain-atomic` and `pretrain-composite` export | Everything else: `pretrain-mg` and all three `target-*` collections. "The only RoboCasa data allowed is the `pretrain_human300` dataset, used unaltered. Do not add subtask annotations or finetune on any other RoboCasa data beyond it". Composite-Unseen is evaluated zero-shot. | [leaderboard rules](https://github.com/robocasa/robocasa-web/blob/56b66ad38f0f2ed6c9157ebc31d1ef33385c7c43/leaderboard.html#L251-L293), [multi-task learning](https://github.com/robocasa/robocasa/blob/8471065f52d088a0070d310c0d6ed599d099089e/docs/benchmarking/multitask_learning.md) |
+| Foundation model learning | Pretraining on the two human collections and `pretrain-mg` (`pretrain_human300_mg60`), then fine-tuning "independently on three separate splits": `target-atomic`, `target-composite-seen`, `target-composite-unseen`, each evaluated on its own tasks, with 10%, 30% or 100% of the split | Not stated | [foundation model learning](https://github.com/robocasa/robocasa/blob/8471065f52d088a0070d310c0d6ed599d099089e/docs/benchmarking/foundation_model_learning.md), [paper, §4.2](https://arxiv.org/html/2603.04356v1#S4.SS2) |
+
+So `target-composite-unseen` is never training data for a leaderboard result, and is training data only for the
+foundation-model benchmark's own Composite-Unseen fine-tuning run. Record which target tasks a model trained on.
+`ember`'s two human pretraining collections hold 300 task directories (65 atomic, 235 composite) with 100 to 503
+demonstrations each, 32,043 episodes, where the paper counts 300 × 100. The official
+[dataset registry](https://github.com/robocasa/robocasa/blob/8471065f52d088a0070d310c0d6ed599d099089e/robocasa/utils/dataset_registry.py#L3021-L3023)
+builds `pretrain_human300` from every human demonstration of those 300 tasks, without a per-task limit, so the counts
+are consistent; the exports' content is not compared with the official bundles. The leaderboard requires the official
+dataset unaltered (`official`, reference only here).
 
 ## Releases
 
@@ -34,8 +56,8 @@ pretrain = release.select(["pretrain-atomic", "pretrain-composite"])  # Collecti
 <!-- /generated:releases -->
 
 `ember` keeps each export as its own collection: `pretrain-mg`, `pretrain-atomic`, `pretrain-composite`,
-`target-atomic`, `target-composite-seen` and `target-composite-unseen`. Pretraining and target subsets serve different
-roles; record which target tasks were actually included in training.
+`target-atomic`, `target-composite-seen` and `target-composite-unseen`. Pretraining and target collections serve
+different roles ([standard training data](#standard-training-data)).
 
 ## Caveats
 

@@ -19,6 +19,27 @@ path = release.prepare("debug/validation", "data/calvin-debug", episodes=[0])
 dataset = release.load("debug/validation", path=path)  # trust_pickle=True also loads the language pickle
 ```
 
+## Standard training data
+
+CALVIN defines three training/test combinations and publishes one archive for each
+([paper, §III-C1](https://arxiv.org/html/2112.03227v4#S3.SS3.SSS1),
+[dataset README](https://github.com/mees/calvin/blob/fa03f01f19c65920e18cf37398a9ce859274af76/dataset/README.md)).
+The paper does not name one of them the standard and calls the zero-shot one "the hardest combination". All three are
+evaluated in environment D.
+
+| Setting | Trains on | Held out | Source |
+| --- | --- | --- | --- |
+| Single environment (D→D) | `d_d/training` | — | "Training in a single environment and evaluating the policy in the same environment" |
+| Multi environment (ABCD→D) | `abcd_d/training` | — | "Training in all four environments and evaluating the policy in one of them" |
+| Zero-shot multi environment (ABC→D) | `abc_d/training` | Environment D: "the policy has never seen the test environment during training". Recordings of D from another archive must not be added. | "training in three environments and evaluating the policy in the fourth unseen one" |
+
+In every setting the test instructions are held out: "The language instructions used for testing are not included in
+the training set" ([§III-C2](https://arxiv.org/html/2112.03227v4#S3.SS3.SSS2)). Each archive's `validation` folder
+carries the language embeddings "used only during the Rollouts (test inference)"
+([dataset README](https://github.com/mees/calvin/blob/fa03f01f19c65920e18cf37398a9ce859274af76/dataset/README.md#language-annotations)).
+Neither source says whether the `validation` recordings may be trained on, so this page does not treat
+`<setting>/validation` as training data. `debug` is no benchmark split.
+
 ## Releases
 
 <!-- generated:releases -->

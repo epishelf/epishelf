@@ -282,12 +282,16 @@ import epishelf
 from epishelf import Mixture
 
 suites = epishelf.release("libero/ipec-no-noops").select(["spatial", "object"])  # local mirrors
-parts = {"libero": suites["spatial"] | suites["object"], **epishelf.select(["libero-plus/official/all"])}
-views = {
-    name: part.dataset().view(anchor="action", offsets={"action": range(16)}, boundary="clamp")
-    for name, part in parts.items()
+libero = suites["spatial"] | suites["object"]
+clean = ["*/aloha-agilex_clean_50.zip"]  # the clean demonstrations: the standard training set
+robotwin = epishelf.select(["robotwin2/official/all"], files=clean)["robotwin2/official/all"]
+views = {  # each component keeps its own streams and chunk length
+    "libero": libero.dataset().view(anchor="action", offsets={"action": range(16)}, boundary="clamp"),
+    "robotwin": robotwin.dataset().view(
+        anchor="joint_action/vector", offsets={"joint_action/vector": range(50)}, boundary="clamp"
+    ),
 }
-mixture = Mixture(views, weights={"libero": 1, "libero-plus/official/all": 3})
+mixture = Mixture(views, weights={"libero": 1, "robotwin": 1})
 mixture.manifest()  # weights, sizes, sources, revisions: a record of what was trained on
 ```
 

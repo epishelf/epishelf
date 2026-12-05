@@ -5,7 +5,7 @@
 [![PyPI](https://img.shields.io/pypi/v/epishelf?logo=pypi&logoColor=white)](https://pypi.org/project/epishelf/)
 [![CI](https://github.com/epishelf/epishelf/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/epishelf/epishelf/actions/workflows/ci.yml)
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache_2.0-blue)](LICENSE)
-[![Datasets: 15 maintained · 61 catalogued](https://img.shields.io/badge/datasets-15%20maintained%20%C2%B7%2061%20catalogued-087E8B)](docs/catalog.md)
+[![Datasets: 14 maintained · 61 catalogued](https://img.shields.io/badge/datasets-14%20maintained%20%C2%B7%2061%20catalogued-087E8B)](docs/catalog.md)
 <!-- /generated:badges -->
 
 **Robot datasets. One episode interface.**
@@ -17,9 +17,9 @@ state, actions, language, subgoals and reasoning records, each with its own indi
 episodes you select need, leaves models and losses to your trainer, and names every release's publisher, pinned source and
 what was done to the data.
 
-It reads LeRobot v2.x and v3.0, HDF5, RoboTwin, CALVIN and the other layouts robot data is published in
-([formats](docs/formats.md#sources-read-as-published)) as they are, and can [convert](#convert-for-faster-training-reads)
-any of them to a layout made for fast training reads.
+It reads LeRobot v2.x and v3.0 and robomimic-style HDF5, and the layouts particular to RoboTwin 2.0, CALVIN and other
+datasets ([formats](docs/formats.md#sources-read-as-published)), as they are published, and can
+[convert](#convert-for-faster-training-reads) any of them to a layout made for fast training reads.
 
 ## What you can do with it
 
@@ -116,9 +116,13 @@ Releases of any families mix by explicit weights; the manifest records what was 
 ```python
 from epishelf import Mixture
 
-parts = {"libero": train, **epishelf.select(["libero-plus/official/all"])}
-views = {name: part.dataset().view(anchor="action", offsets={"action": range(16)}) for name, part in parts.items()}
-mixture = Mixture(views, weights={"libero": 1, "libero-plus/official/all": 3})
+clean = ["*/aloha-agilex_clean_50.zip"]  # the clean demonstrations: the standard training set
+robotwin = epishelf.select(["robotwin2/official/all"], files=clean)["robotwin2/official/all"]
+views = {  # each component keeps its own streams and chunk length
+    "libero": train.dataset().view(anchor="action", offsets={"action": range(16)}),
+    "robotwin": robotwin.dataset().view(anchor="joint_action/vector", offsets={"joint_action/vector": range(50)}),
+}
+mixture = Mixture(views, weights={"libero": 1, "robotwin": 1})
 mixture.manifest()  # weights, sizes, sources and revisions of each component
 ```
 
@@ -161,7 +165,6 @@ Data to fine-tune a policy on, commonly for a benchmark.
 | Dataset | Release | Format | Domain |
 | --- | --- | --- | --- |
 | [LIBERO](docs/families/libero.md) | `ipec-no-noops` | lerobot-v2.1 | sim |
-| [LIBERO-Plus](docs/families/libero-plus.md) | `official` | lerobot-v2.1 | sim |
 | [CALVIN](docs/families/calvin.md) | `official` | calvin-npz | sim |
 | [RoboTwin 2.0](docs/families/robotwin2.md) | `official` | robotwin-native | sim |
 | [RoboCasa](docs/families/robocasa.md) | `davian-h50` | lerobot-v3.0 | sim |
@@ -179,7 +182,7 @@ Data to pre-train on: a corpus, or a published checkpoint's mixture.
 | --- | --- |
 | [MolmoAct2: Pre- and post-training](docs/recipes/molmoact2.md) | [`bimanual-yam/molmoact2`](docs/families/bimanual-yam.md), [`so100/molmoact2`](docs/families/so100.md), [`droid/molmoact2`](docs/families/droid.md), [`molmoact/molmoact2`](docs/families/molmoact.md), [`oxe/molmoact2`](docs/families/oxe.md) |
 
-The [catalog](docs/catalog.md) also records 46 more releases (33 families in all) and 1 more recipe as they were when added: documented the same way, read the same way where a reader exists, and not followed.
+The [catalog](docs/catalog.md) also records 47 more releases (33 families in all) and 1 more recipe as they were when added: documented the same way, read the same way where a reader exists, and not followed.
 <!-- /generated:maintained -->
 
 ## Documentation

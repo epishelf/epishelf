@@ -33,6 +33,10 @@ FAMILY = Family(
                     evidence="https://huggingface.co/collections/ember-lab-berkeley/robocasa365",
                 ),
             ),
+            coverage="The official leaderboard trains on the human pretraining data only, which pretrain-atomic and "
+            "pretrain-composite export; pretrain-mg and the target-* collections belong to the foundation-model "
+            "benchmark (pretraining, per-split fine-tuning). target-composite-unseen holds tasks absent from every "
+            "pretraining collection.",
             omissions=("Target composite exports have no declared per-frame subtask fields in meta/info.json.",),
         ),
         Release(

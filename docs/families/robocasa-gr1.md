@@ -21,6 +21,15 @@ episode = release.load("PnPCanToDrawerClose", path=path)[0]
 episode.metadata["source_modality"]["action"]  # {'left_arm': {'start': 0, 'end': 7, ...}, ...}
 ```
 
+## Standard training data
+
+| | Data | Source |
+| --- | --- | --- |
+| Standard | `nvidia`, all 24 collections: 1,000 demonstrations per task ("We generate 1000 demonstrations for each task using the DexMimicGen system"), which the dataset card lists as "Humanoid robot tabletop manipulation - downsampled: 24k trajectories" among the "datasets used for post-training of GR00T N1". | [GR00T N1, §4.1](https://arxiv.org/html/2503.14734v2#S4.SS1), [dataset card](https://huggingface.co/datasets/nvidia/PhysicalAI-Robotics-GR00T-X-Embodiment-Sim/blob/ea7ac0b68f87da62f1e726771bba0fe74300802f/README.md) |
+| Held out | No demonstrations. The 18 `PosttrainPnPNovel*` tasks use receptacle combinations "unseen in our pre-training data", a statement about GR00T N1's pre-training, not about this release. | [GR00T N1, §4.1](https://arxiv.org/html/2503.14734v2#S4.SS1) |
+| Additional | In the same repository, not cataloged: `gr1_arms_waist.*` (10,000 per task, "240k trajectories"). In another repository, not cataloged: the GR00T Teleop Simulation dataset, "1000 human-collected demos per task". | [dataset card](https://huggingface.co/datasets/nvidia/PhysicalAI-Robotics-GR00T-X-Embodiment-Sim/blob/ea7ac0b68f87da62f1e726771bba0fe74300802f/README.md), [task repository](https://github.com/robocasa/robocasa-gr1-tabletop-tasks/blob/4840e671596f93ca03651524b9f72ffb1aadfeff/README.md#playback-of-demonstration-trajectories) |
+| Left open | The budget. The paper's scores post-train on 30, 100 and 300 demonstrations per task (Table 2 uses 100) and those subsets are not published; the VLAct result below uses all 1,000. State the budget with any score. | [GR00T N1, §4.4](https://arxiv.org/html/2503.14734v2#S4.SS4.SSS0.Px2) |
+
 ## Releases
 
 <!-- generated:releases -->

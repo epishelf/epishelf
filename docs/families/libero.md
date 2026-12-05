@@ -21,6 +21,20 @@ dataset = release.load("spatial", path=path)
 suites = release.select(["spatial", "object", "goal", "10"])  # Collections over local mirrors, one per suite
 ```
 
+## Standard training data
+
+LIBERO publishes 50 human-teleoperated demonstrations for every task
+([paper, §4.4](https://arxiv.org/html/2306.03310v2#S4.SS4)) and has no held-out tasks: a policy is evaluated on the
+tasks it was trained on. The four-suite fine-tuning setup below is
+[OpenVLA's (Appendix E.1)](https://arxiv.org/html/2406.09246v3#A5.SS1).
+
+| | Data | Source |
+| --- | --- | --- |
+| Standard | The demonstrations of Spatial, Object, Goal and Long (`10`): 10 tasks × 50 each. OpenVLA re-renders them at 256×256, filters no-op actions and drops demonstrations that fail on replay, leaving 432, 454, 428 and 379 episodes. `ipec-no-noops` holds those four suites with the same episode counts; equivalence beyond the counts is unchecked. | [OpenVLA, Appendix E.1](https://arxiv.org/html/2406.09246v3#A5.SS1) |
+| Held out | No demonstrations. The test environments are unchanged and use "the same initial environment configurations provided by the original LIBERO benchmark"; those are simulator files, not part of any release here. | [OpenVLA, Appendix E.1](https://arxiv.org/html/2406.09246v3#A5.SS1) |
+| Additional | `90` (`nvidia`): LIBERO-90 "serves as the data source for pretraining" and is not one of the four evaluated suites. The [LIBERO-Plus](libero-plus.md) corpus is another benchmark's additional data. | [paper, §4.2](https://arxiv.org/html/2306.03310v2#S4.SS2) |
+| Left open | One policy per suite or one for all four: OpenVLA fine-tunes "on the target task suite"; the StarVLA and VLAct results below train the four jointly. | [OpenVLA, Appendix E.1](https://arxiv.org/html/2406.09246v3#A5.SS1) |
+
 ## Releases
 
 <!-- generated:releases -->

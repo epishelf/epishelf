@@ -33,6 +33,15 @@ episode["annotation.tasks"].records[0].payload  # {'tasks': ['Arrange the number
 v3.0 episode shares about 100 MB of Parquet and 200 MB per camera of video with its neighbours, so even one v3.0
 episode needs a budget near 1 GB.
 
+## Standard training data
+
+| | Data | Source |
+| --- | --- | --- |
+| Standard | All 35 task directories, 3,500 trajectories: `all` of one LeRobot export (`official-joint-v21`, `official-joint-v30` or `official-ee`; the same episodes). That is 100 demonstrations for each of 34 training tasks plus `dlc`, 100 pick-and-place trajectories under domain randomization that belong to no evaluation task. | [paper, §3.1.2](https://arxiv.org/html/2607.04434v3#S3.SS1.SSS2), [Appendix D.1](https://arxiv.org/html/2607.04434v3#A4.SS1) |
+| Held out | The eight Open tasks (`align_blocks`, `solve_equation`, `stack_blocks_by_language`, `general_pickup`, `classify_objects_by_language`, `pick_from_conveyor_by_image`, `store_tools_in_toolbox`, `pour_by_language`): "The Open dimension is excluded from the training set". No demonstrations of them, or of the 12 random-layout Generalization variants, are published; Generalization demonstrations are collected "without domain randomization". A policy trained on an export has seen 34 of the 54 scored tasks. | [paper, §3.1.2](https://arxiv.org/html/2607.04434v3#S3.SS1.SSS2) |
+| Additional | `official-real`: the demonstrations of the separate real-robot benchmark (18 tasks, three embodiments). | [paper, §3.2.2](https://arxiv.org/html/2607.04434v3#S3.SS2.SSS2) |
+| Not established | Whether leaderboard entries may add other data or drop `dlc` (one entry [below](#published-use-and-results) trains without it): the paper states what is provided and gives no rule on other data. | — |
+
 ## Releases
 
 <!-- generated:releases -->
@@ -97,11 +106,9 @@ in the alphabetical order of the HDF5 task directories, and `meta/tasks` lists t
 | 1600–1699 | `match_and_pick_from_conveyor` | Memory | 3400–3499 | `sweep_blocks` | Generalization |
 | 1700–1799 | `organize_table` | Long-Horizon | | | |
 
-**No training data** exists for the eight Open tasks (`align_blocks`, `solve_equation`, `stack_blocks_by_language`,
-`general_pickup`, `classify_objects_by_language`, `pick_from_conveyor_by_image`, `store_tools_in_toolbox`,
-`pour_by_language`) or for the 12 random-layout Generalization variants, which keep the objective and change the
-initial arrangement. Generalization demonstrations were collected without domain randomization; `dlc` is the only
-randomized data. A policy trained on these exports has seen 34 of the 54 scored tasks.
+**No training data** exists for the eight Open tasks or for the 12 random-layout Generalization variants, which keep
+the objective and change the initial arrangement; `dlc` is the only randomized data
+([standard training data](#standard-training-data)).
 
 ### State and action
 
