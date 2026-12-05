@@ -41,7 +41,7 @@ episode["joint_action/vector"]  # aloha-agilex: 14-D, per arm 6 joints then the 
 - `official`: Dynamic manipulation tasks in RoboTwin's native layout: `<task>/<embodiment>_<clean|randomized>_level<k>_<count>.zip` (35 tasks, five embodiments, levels 1-3).
 <!-- /generated:releases -->
 
-`all` reads the archives under `dataset/` in the local mirror; `files=` selects archives by relative path or glob,
+`all` reads the archives under `dataset/` in the local mirror; `include=` selects archives by relative path or glob,
 e.g. `"*/aloha-agilex_clean_level1_50.zip"`. Episode metadata adds `robotwin_task`, `robotwin_config`,
 `robotwin_embodiment`, `robotwin_split` and `robotwin_level`, so collections filter on them. Each episode holds the
 RoboTwin native fields: `joint_action/*`, `endpose/*` and the cameras (`observation/<camera>/rgb`, 240×320, with

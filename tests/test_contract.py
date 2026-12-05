@@ -281,7 +281,7 @@ def test_an_option_the_reader_does_not_take_is_named(tmp_path):
         RobotDataset.open(tmp_path, backend="lerobot", mapping={})
     with pytest.raises(TypeError, match=r"agibot2026 reader does not take profile; .*random_access"):  # **options
         RobotDataset.open(tmp_path, backend="agibot2026", profile="x")
-    with pytest.raises(TypeError, match=r"hdf5-files reader does not take reader_backend; .*files, max_open"):
+    with pytest.raises(TypeError, match=r"hdf5-files reader does not take reader_backend; .*include, max_open"):
         RobotDataset.open(tmp_path, backend="hdf5-files", reader_backend="robotwin")
 
 

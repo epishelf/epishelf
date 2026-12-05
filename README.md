@@ -123,7 +123,7 @@ Releases of any families mix by explicit weights; the manifest records what was 
 from epishelf import Mixture
 
 clean = ["*/aloha-agilex_clean_50.zip"]  # the clean demonstrations: the standard training set
-robotwin = epishelf.select(["robotwin2/official/all"], files=clean)["robotwin2/official/all"]
+robotwin = epishelf.select(["robotwin2/official/all"], include=clean)["robotwin2/official/all"]
 views = {  # each component keeps its own streams and chunk length
     "libero": train.dataset().view(anchor="action", offsets={"action": range(16)}),
     "robotwin": robotwin.dataset().view(anchor="joint_action/vector", offsets={"joint_action/vector": range(50)}),

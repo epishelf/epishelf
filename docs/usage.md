@@ -102,10 +102,10 @@ whole collection belongs in the mirror. A selection has no dry run.
 
 Loading a prepared selection checks that it was prepared from the same source (repository, revision and path): a name
 is not identity. Collections of files (RoboTwin and DOMINO task/config ZIPs, RoboCerebra cases) read the files present
-locally, `files=` selects some by path or glob, and a selection takes one archive, its path given in `include`:
+locally, `include=` selects some by path or glob, and a downloaded selection takes exactly one archive path there:
 
 ```python
-epishelf.load("robotwin2/official/all", files=["adjust_bottle/*.zip"])
+epishelf.load("robotwin2/official/all", include=["adjust_bottle/*.zip"])
 epishelf.download(
     "robotwin2/official/all",
     episodes=[0],
@@ -328,7 +328,7 @@ from epishelf import Mixture
 suites = epishelf.release("libero/ipec-no-noops").select(["spatial", "object"])  # local mirrors
 libero = suites["spatial"] | suites["object"]
 clean = ["*/aloha-agilex_clean_50.zip"]  # the clean demonstrations: the standard training set
-robotwin = epishelf.select(["robotwin2/official/all"], files=clean)["robotwin2/official/all"]
+robotwin = epishelf.select(["robotwin2/official/all"], include=clean)["robotwin2/official/all"]
 views = {  # each component keeps its own streams and chunk length
     "libero": libero.dataset().view(anchor="action", offsets={"action": range(16)}, boundary="clamp"),
     "robotwin": robotwin.dataset().view(

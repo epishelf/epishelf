@@ -289,3 +289,12 @@ def test_download_files_keeps_its_receipt(tmp_path, monkeypatch):
     assert set(receipt) == {"repo_id", "revision", "files", "coverage", "selected_bytes"}
     assert receipt["selected_bytes"] == 5 and receipt["coverage"] == "partial" and len(receipt["files"]) == 2
     assert json.loads((tmp_path / ACQUISITION).read_text()) == receipt
+
+
+def test_download_globs_read_as_the_file_set_reader_reads_them():
+    from epishelf.acquire import glob_match
+
+    assert glob_match("task/aloha_clean_50.zip", "*/aloha_clean_50.zip")
+    assert not glob_match("a/b/demo.hdf5", "*/demo.hdf5") and not glob_match("a/demo.hdf5", "*")
+    assert glob_match("a/b/demo.hdf5", "**/demo.hdf5") and glob_match("demo.hdf5", "**/demo.hdf5")
+    assert glob_match("a/b/c", "a/**") and not glob_match("a", "a/*")

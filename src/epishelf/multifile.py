@@ -23,11 +23,11 @@ class FileSetReader(Reader):
         root: PathLike,
         *,
         reader_backend: str,
-        files: Iterable[str] | None = None,
+        include: Iterable[str] | None = None,
         max_open_readers: int = 1,
         opened: Mapping[str, Reader] | None = None,
     ) -> None:
-        """Episodes of the files under `root` (`files`: paths or glob patterns), each ID qualified by its file.
+        """Episodes of the files under `root` (`include`: paths or glob patterns), each ID qualified by its file.
         `opened` ({relative path: reader}) stands for files already read elsewhere, as a prepared archive is, so their
         episodes keep the IDs they have in the full set."""
         self.root = Path(root)
@@ -38,13 +38,13 @@ class FileSetReader(Reader):
         if max_open_readers < 1:
             raise ValueError("max_open_readers must be positive")
         self.max_open_readers = max_open_readers
-        explicit = files is not None
+        explicit = include is not None
         if self.opened:
-            files = list(self.opened)
-        elif files is None:
-            files = [FILE_SETS[reader_backend][0]]
+            include = list(self.opened)
+        elif include is None:
+            include = [FILE_SETS[reader_backend][0]]
         self.files: list[str] = []
-        for name in files:  # a glob pattern (relative to the root) selects its matches in sorted order
+        for name in include:  # a glob pattern (relative to the root) selects its matches in sorted order
             if any(c in name for c in "*?["):
                 found = sorted(str(p.relative_to(self.root)) for p in self.root.glob(name) if p.is_file())
                 if not found and explicit:

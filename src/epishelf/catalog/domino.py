@@ -17,8 +17,8 @@ FAMILY = Family(
             "`<task>/<embodiment>_<clean|randomized>_level<k>_<count>.zip` (35 tasks, five embodiments, levels 1-3).",
             "https://github.com/H-EmbodVis/DOMINO",
             {"all": Source("robotwin-files", *_DOMINO, "dataset")},
-            coverage="Opens the task/config ZIPs present locally; files= selects some, and a selection takes one "
-            "named in include=.",
+            coverage="Opens the task/config ZIPs present locally; include= selects some, and a downloaded selection "
+            "takes exactly one.",
         ),
     ),
     capture="scripted",

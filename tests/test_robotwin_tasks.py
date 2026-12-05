@@ -22,7 +22,7 @@ def test_task_config_load_and_prepare(tmp_path, task):
         handle["joint_action/vector"] = np.arange(12).reshape(3, 4)
     with zipfile.ZipFile(archive_path, "w") as archive:
         archive.writestr(f"{task}/data/episode0.hdf5", buffer.getvalue())
-    native = release.load("all", root=tmp_path / "sources", files=[file])
+    native = release.load("all", root=tmp_path / "sources", include=[file])
     assert native[0]["joint_action/vector"][0].shape == (4,)
     path = prepared(
         release.address + "/all",
@@ -91,7 +91,7 @@ def test_cli_converts_selected_upstream_archives(tmp_path, capsys, monkeypatch):
     root = _upstream_tree(tmp_path / "dataset", configs=("aloha-agilex_clean_50", "aloha-agilex_randomized_500"))
     out = tmp_path / "out"
     argv = ["epishelf", "convert", str(root), str(out), "--backend", "robotwin-files", "--quiet"]
-    monkeypatch.setattr(sys, "argv", [*argv, "--file", "*/aloha-agilex_clean_50.zip"])
+    monkeypatch.setattr(sys, "argv", [*argv, "--include", "*/aloha-agilex_clean_50.zip"])
     main()
     capsys.readouterr()
     converted = RobotDataset.open(out, backend="brcd", mapping=out / "mapping.json")
@@ -104,9 +104,11 @@ def test_cli_converts_selected_upstream_archives(tmp_path, capsys, monkeypatch):
     assert table.column("robotwin_task").to_pylist() == ["adjust_bottle"] * 2 + ["beat_block_hammer"] * 2
     assert set(table.column("robotwin_split").to_pylist()) == {"clean"}
     assert set(table.column("robotwin_embodiment").to_pylist()) == {"aloha-agilex"}
-    native = RobotDataset.open(root, backend="robotwin-files", files=["beat_block_hammer/*.zip"])
+    native = RobotDataset.open(root, backend="robotwin-files", include=["beat_block_hammer/*.zip"])
     assert [native[i].metadata["robotwin_split"] for i in range(len(native))] == ["clean"] * 2 + ["randomized"] * 2
-    monkeypatch.setattr(sys, "argv", [*argv[:3], str(tmp_path / "none"), *argv[4:], "--file", "*/piper_clean_50.zip"])
+    monkeypatch.setattr(
+        sys, "argv", [*argv[:3], str(tmp_path / "none"), *argv[4:], "--include", "*/piper_clean_50.zip"]
+    )
     with pytest.raises(SystemExit):
         main()  # a pattern matching nothing is an error, not an empty selection
     assert "no file matches" in capsys.readouterr().err
@@ -131,7 +133,7 @@ def test_separately_prepared_archives_keep_the_mirror_identities(tmp_path):
     mirror = release.source("all").local_path(tmp_path / "sources")
     _upstream_tree(mirror, configs=("aloha-agilex_clean_50", "aloha-agilex_randomized_500"))
     files = ["adjust_bottle/aloha-agilex_clean_50.zip", "adjust_bottle/aloha-agilex_randomized_500.zip"]
-    whole = release.select(root=tmp_path / "sources", files=files)["all"]
+    whole = release.select(root=tmp_path / "sources", include=files)["all"]
     parts = [
         release.select(
             path=prepared(
