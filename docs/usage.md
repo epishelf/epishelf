@@ -283,7 +283,8 @@ from epishelf import Mixture
 
 suites = epishelf.release("libero/ipec-no-noops").select(["spatial", "object"])  # local mirrors
 libero = suites["spatial"] | suites["object"]
-robotwin = epishelf.select(["robotwin2/official/all"])["robotwin2/official/all"]
+clean = ["*/aloha-agilex_clean_50.zip"]  # the clean demonstrations: the standard training set
+robotwin = epishelf.select(["robotwin2/official/all"], files=clean)["robotwin2/official/all"]
 views = {  # each component keeps its own streams and chunk length
     "libero": libero.dataset().view(anchor="action", offsets={"action": range(16)}, boundary="clamp"),
     "robotwin": robotwin.dataset().view(
