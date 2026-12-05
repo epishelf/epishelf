@@ -17,9 +17,9 @@ state, actions, language, subgoals and reasoning records, each with its own indi
 episodes you select need, leaves models and losses to your trainer, and names every release's publisher, pinned source and
 what was done to the data.
 
-It reads LeRobot v2.x and v3.0, HDF5, RoboTwin, CALVIN and the other layouts robot data is published in
-([formats](docs/formats.md#sources-read-as-published)) as they are, and can [convert](#convert-for-faster-training-reads)
-any of them to a layout made for fast training reads.
+It reads LeRobot v2.x and v3.0 and robomimic-style HDF5, and the layouts particular to RoboTwin 2.0, CALVIN and other
+datasets ([formats](docs/formats.md#sources-read-as-published)), as they are published, and can
+[convert](#convert-for-faster-training-reads) any of them to a layout made for fast training reads.
 
 ## What you can do with it
 
@@ -116,9 +116,12 @@ Releases of any families mix by explicit weights; the manifest records what was 
 ```python
 from epishelf import Mixture
 
-parts = {"libero": train, **epishelf.select(["libero-plus/official/all"])}
-views = {name: part.dataset().view(anchor="action", offsets={"action": range(16)}) for name, part in parts.items()}
-mixture = Mixture(views, weights={"libero": 1, "libero-plus/official/all": 3})
+robotwin = epishelf.select(["robotwin2/official/all"])["robotwin2/official/all"]
+views = {  # each component keeps its own streams and chunk length
+    "libero": train.dataset().view(anchor="action", offsets={"action": range(16)}),
+    "robotwin": robotwin.dataset().view(anchor="joint_action/vector", offsets={"joint_action/vector": range(50)}),
+}
+mixture = Mixture(views, weights={"libero": 1, "robotwin": 1})
 mixture.manifest()  # weights, sizes, sources and revisions of each component
 ```
 
