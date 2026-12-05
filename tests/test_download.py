@@ -246,6 +246,7 @@ def test_local_dir_prepares_episodes_or_the_whole_collection(tmp_path, monkeypat
     plan = epishelf.download(address, local_dir=tmp_path / "all", dry_run=True)
     assert plan["episodes"] == "all" and plan["dry_run"] and plan["files"] == 5  # 2 metadata files and 3 episodes
     assert sorted(fetched) == [prefix + "meta/episodes.jsonl", prefix + "meta/info.json"]  # planning metadata only
+    assert not (tmp_path / "all").exists()
     plan = epishelf.download(address, local_dir=tmp_path / "all")
     dataset = epishelf.load(address, path=tmp_path / "all")
     assert [e.id for e in dataset] == ["0", "1", "2"] and plan["files"] == 6

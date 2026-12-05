@@ -561,7 +561,7 @@ class Release:
         }
         selection: dict[str, JSON] = {"collection": label, **source.identity}
         if dry_run:
-            found = plan(source, address, **options)
+            found = plan(source, address, max_bytes=max_bytes, **options)
             names = found["files"]  # None where only reading the source would tell
             count = None if names is None else len(names)
             selection.update(local=found["local"], files=count, bytes=found["bytes"], read_bytes=found["read_bytes"])

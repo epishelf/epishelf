@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 import threading
 from collections.abc import Iterable, Mapping, Sequence
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import replace
 from fnmatch import fnmatchcase
 from pathlib import Path, PurePosixPath
@@ -246,8 +246,8 @@ def mirror(
         repo_root.mkdir(parents=True, exist_ok=True)
     pool = ThreadPoolExecutor(max_workers)
     try:
-        for future in [pool.submit(fetch, *item) for item in missing]:
-            future.result()  # the first failure stops the rest
+        for future in as_completed([pool.submit(fetch, *item) for item in missing]):
+            future.result()  # the first failure to finish cancels what has not started
     finally:  # an interrupted run keeps the record of what it did write
         pool.shutdown(wait=True, cancel_futures=True)
         for repo_root in written:

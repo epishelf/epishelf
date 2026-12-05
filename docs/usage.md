@@ -91,9 +91,9 @@ epishelf check data/spatial
 ```
 
 Preparation downloads the selected source episodes and the metadata they need, checks every file against the pinned
-repository and publishes a marker; the result reopens offline. A dry run of a selection downloads a LeRobot source's
-metadata into `local_dir` to plan from, and states only the archive bytes it would read where the selection is found
-while reading (AgiBot World archives). LeRobot preparation looks up exactly the files a selection needs, so it reaches
+repository and publishes a marker; the result reopens offline. A dry run of a selection leaves `local_dir` untouched:
+it downloads a LeRobot source's metadata elsewhere to plan from, states only the archive bytes it would read where the
+selection is found while reading (AgiBot World archives), and does not plan `include_media`. LeRobot preparation looks up exactly the files a selection needs, so it reaches
 episodes past the 100,000 files a repository listing returns; a chunk directory published as one uncompressed tar
 (RoboInter) is downloaded whole and only the selected episodes extracted. Reusing a destination verifies sizes and
 SHA-256 receipts; a different selection needs a different destination. Writer locks and markers keep incomplete

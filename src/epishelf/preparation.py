@@ -154,23 +154,30 @@ def plan(
     *,
     destination: PathLike,
     episodes: Iterable[SupportsIndex] | None,
+    max_bytes: int | None = None,
     include_media: bool = False,
     root: PathLike | None = None,
     max_source_read_bytes: int = MAX_SOURCE_READ_BYTES,
 ) -> dict[str, JSON]:
-    """What `prepare` would download, without downloading payloads: {"local": the entrypoint, "files": [repository
-    or archive paths], "bytes": their size, "read_bytes": source bytes read to select them}; None where it cannot be
-    known without reading the source. A LeRobot source's metadata is downloaded into `destination` to plan from;
-    include_media is not planned."""
-    selected, _, destination, _ = _request(source, address, destination, episodes, None, include_media)
+    """What `prepare` would download, without downloading payloads or touching `destination`: {"local": the
+    entrypoint, "files": [repository or archive paths], "bytes": their size, "read_bytes": source bytes read to select
+    them}; None where it cannot be known without reading the source, or with include_media, whose media is not
+    planned. A LeRobot source's metadata, within `max_bytes`, is downloaded into a temporary directory to plan from."""
+    from tempfile import TemporaryDirectory
+
+    selected, budget, destination, _ = _request(source, address, destination, episodes, max_bytes, include_media)
     if source.backend not in PREPARERS:
         raise DataError(f"{source.key}: no pinned Hub episode preparation")
     found: dict[str, JSON] = {}
     module, name = PREPARERS[source.backend]
     preparer = getattr(import_module(f".{module}", __package__), name)
-    local = preparer(
-        source, destination, selected, UNLIMITED, root=root, max_source_read_bytes=max_source_read_bytes, plan=found
-    )
+    with TemporaryDirectory(prefix="epishelf-plan-") as staging:
+        local = preparer(
+            source, Path(staging), selected, budget, root=root, max_source_read_bytes=max_source_read_bytes, plan=found
+        )
+        local = destination / Path(local).relative_to(staging)
+    if include_media:
+        found.update(files=None, bytes=None)
     return {"local": str(local), **found}
 
 

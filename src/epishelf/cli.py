@@ -288,7 +288,7 @@ def parser() -> argparse.ArgumentParser:
     cmd.add_argument(
         "--dry-run",
         action="store_true",
-        help="print the plan, download nothing (with --local-dir, a LeRobot source's metadata is downloaded to plan)",
+        help="print the plan, download nothing (with --local-dir, a LeRobot source's metadata is fetched to plan from)",
     )
     cmd.add_argument("--max-workers", type=int, default=8, help="files downloaded at once (ignored with --local-dir)")
     cmd.add_argument(
