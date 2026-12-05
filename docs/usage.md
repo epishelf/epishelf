@@ -66,9 +66,10 @@ epishelf mirror robotwin2/official/all --file "*/aloha-agilex_clean_50.zip" --ma
 
 It plans first: each collection's files, bytes and local path, and what is already present. `max_bytes` is required:
 nothing downloads if the bytes still missing exceed it, and `dry_run=True` (`--dry-run`) only returns the plan. A file
-present at its pinned size is kept, so a rerun resumes; one of another size is an error. Downloads are checked against
-the Hub's content hash. `files=` (`--file`) globs, relative to the source's path, narrow a file set; HTTP archives
-(CALVIN) are not mirrored, prepare them.
+present at its pinned size is kept, so a rerun resumes; one of another size, or one mirrored earlier from a commit
+where its content differed, is an error. Downloads are checked against the Hub's content hash. Files a newer pin no
+longer has are left in place: mirror a moved pin into a fresh root. `files=` (`--file`) globs, relative to the
+source's path, narrow a file set; HTTP archives (CALVIN) are not mirrored, prepare them.
 
 `prepare` downloads a bounded selection of episodes into a separate destination:
 

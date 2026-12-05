@@ -19,6 +19,7 @@ if TYPE_CHECKING:
     from .catalog.model import Source
 
 ACQUISITION = "epishelf-acquisition.json"  # the files fetched by download_files, with their hashes
+MIRROR = ".epishelf-mirror.json"  # at a mirrored repository's root: {path: content hash} of the files mirror wrote
 
 
 def _is_file(item: RepoFile | RepoFolder) -> TypeGuard[RepoFile]:
@@ -135,7 +136,8 @@ def mirror(
     """Plan, then download, the pinned Hub files of `sources` ({collection: Source}) to their repository paths under
     `root/hf/<org>/<repo>/`, where `Source.local_path(root)` finds them. `files` (fnmatch globs on paths relative to a
     source's path) narrow each source's files; companions are always kept. A file present with its pinned size is
-    kept, one with another size is an error; nothing downloads if the bytes still missing exceed `max_bytes`."""
+    kept; one with another size, or one an earlier run mirrored with other content (a moved pin), is an error. Nothing
+    downloads if the bytes still missing exceed `max_bytes`."""
     if max_bytes is None and not dry_run:
         raise ValueError("max_bytes is required unless dry_run")
     if max_bytes is not None and max_bytes <= 0:
@@ -185,13 +187,18 @@ def mirror(
         raise ValueError(f"No file matches {sorted(set(files) - matched)}")
     missing: list[tuple[Source, RepoFile, Path]] = []
     present_bytes = 0
+    receipts: dict[Path, dict[str, str]] = {}  # per repository root: what earlier runs wrote
     for (repo, name), (source, entry) in planned.items():
         repo_root = replace(source, path="").local_path(root)
+        if repo_root not in receipts:
+            receipts[repo_root] = _read_receipt(repo_root)
         target = safe_target(repo_root, name)
         if not target.exists():
             missing.append((source, entry, repo_root))
         elif not target.is_file() or target.stat().st_size != entry.size:
             raise DataError(f"{target} exists but is not the pinned {entry.size}-byte file; remove it to mirror it")
+        elif receipts[repo_root].get(name, _content(entry)[1]) != _content(entry)[1]:  # same size, another commit's
+            raise DataError(f"{target} was mirrored from another revision than {source.revision}; remove it")
         else:
             present_bytes += entry.size or 0
     total = sum(e.size or 0 for _, e in planned.values())
@@ -214,15 +221,29 @@ def mirror(
     if download > max_bytes:
         raise DataError(f"Mirroring needs {download} more bytes ({total} selected, {present_bytes} present), "
                         f"exceeding max_bytes {max_bytes}; nothing was downloaded")  # fmt: skip
-    for source, entry, repo_root in missing:
-        assert source.revision is not None
-        repo_root.mkdir(parents=True, exist_ok=True)
-        try:
-            _download_verified(source.repo, source.revision, entry, repo_root)
-        except DataError:  # a rejected file must not pass as present, by its size, on a rerun
-            (repo_root / entry.path).unlink(missing_ok=True)
-            raise
+    written: set[Path] = set()
+    try:
+        for source, entry, repo_root in missing:
+            assert source.revision is not None
+            repo_root.mkdir(parents=True, exist_ok=True)
+            try:
+                _download_verified(source.repo, source.revision, entry, repo_root)
+            except DataError:  # a rejected file must not pass as present, by its size, on a rerun
+                (repo_root / entry.path).unlink(missing_ok=True)
+                raise
+            receipts[repo_root][entry.path] = _content(entry)[1]
+            written.add(repo_root)
+    finally:  # an interrupted run keeps the record of what it did write
+        for repo_root in written:
+            atomic_json(repo_root / MIRROR, receipts[repo_root])
     return plan
+
+
+def _read_receipt(repo_root: Path) -> dict[str, str]:
+    import json
+
+    path = repo_root / MIRROR
+    return json.loads(path.read_text()) if path.is_file() else {}
 
 
 def _content(entry: RepoFile) -> tuple[int | None, str]:

@@ -118,6 +118,15 @@ def test_a_rerun_resumes_and_a_resized_file_is_an_error(tmp_path, monkeypatch):
     assert fetched == ["b"]
 
 
+def test_a_moved_pin_does_not_pass_a_same_size_file_as_present(tmp_path, monkeypatch):
+    fake_hub(monkeypatch, {"a": b"x" * 600})
+    _release(all=Source("lerobot", "org/repo", REVISION, "")).mirror(root=tmp_path, max_bytes=600)
+    fake_hub(monkeypatch, {"a": b"y" * 600})  # the same path and size at another commit
+    moved = _release(all=Source("lerobot", "org/repo", "b" * 40, ""))
+    with pytest.raises(DataError, match="mirrored from another revision"):
+        moved.mirror(root=tmp_path, max_bytes=600, dry_run=True)
+
+
 def test_downloads_are_checked_against_the_hub_hash(tmp_path, monkeypatch):
     import huggingface_hub
 
