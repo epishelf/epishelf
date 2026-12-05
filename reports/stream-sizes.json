@@ -1,0 +1,106 @@
+{
+  "source": "synthetic BRCD dataset built by the script (no corpus data)",
+  "workload": {
+    "episodes": 3,
+    "steps_per_episode": 900,
+    "rate_hz": 30,
+    "cameras": "3 x 640x480 RGB, mp4/av1:gop=2 (SVT-AV1 crf 30), decoded by dav1d",
+    "window": "clamped; every camera at offset 0 and action offsets 0..29",
+    "history": "cam_head at offsets -500..25 step 25 (20 frames)",
+    "small_size": [
+      128,
+      128
+    ],
+    "post_resize": "OpenCV cv2.resize INTER_AREA per frame, after the read",
+    "timing": "median per batch of random anchors, warm page cache, one process per workload, decoders opened by a first batch that is not counted"
+  },
+  "environment": {
+    "cpus": 28,
+    "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+    "python": "3.11.14",
+    "tensorcodec": "0.4.1",
+    "pyav": "18.1.0",
+    "ffmpeg_threads_per_decoder": 1
+  },
+  "script": "scripts/benchmark_stream_sizes.py",
+  "runs": [
+    {
+      "workload": "current",
+      "batch": 1,
+      "batches": 30,
+      "read_ms": 7.35,
+      "post_resize_ms": 0.0,
+      "history_bytes_per_sample_as_read": 0,
+      "total_ms": 7.35
+    },
+    {
+      "workload": "history_native",
+      "batch": 1,
+      "batches": 30,
+      "read_ms": 35.36,
+      "post_resize_ms": 0.0,
+      "history_bytes_per_sample_as_read": 18432000,
+      "total_ms": 35.36
+    },
+    {
+      "workload": "history_native_then_resize",
+      "batch": 1,
+      "batches": 30,
+      "read_ms": 36.78,
+      "post_resize_ms": 8.83,
+      "history_bytes_per_sample_as_read": 983040,
+      "total_ms": 45.61
+    },
+    {
+      "workload": "history_decoder_resize",
+      "batch": 1,
+      "batches": 30,
+      "read_ms": 40.99,
+      "post_resize_ms": 0.0,
+      "history_bytes_per_sample_as_read": 983040,
+      "total_ms": 40.99
+    },
+    {
+      "workload": "current",
+      "batch": 16,
+      "batches": 10,
+      "read_ms": 84.62,
+      "post_resize_ms": 0.0,
+      "history_bytes_per_sample_as_read": 0,
+      "total_ms": 84.62
+    },
+    {
+      "workload": "history_native",
+      "batch": 16,
+      "batches": 10,
+      "read_ms": 398.0,
+      "post_resize_ms": 0.0,
+      "history_bytes_per_sample_as_read": 18432000,
+      "total_ms": 398.0
+    },
+    {
+      "workload": "history_native_then_resize",
+      "batch": 16,
+      "batches": 10,
+      "read_ms": 429.78,
+      "post_resize_ms": 145.05,
+      "history_bytes_per_sample_as_read": 983040,
+      "total_ms": 574.83
+    },
+    {
+      "workload": "history_decoder_resize",
+      "batch": 16,
+      "batches": 10,
+      "read_ms": 455.06,
+      "post_resize_ms": 0.0,
+      "history_bytes_per_sample_as_read": 983040,
+      "total_ms": 455.06
+    }
+  ],
+  "per_frame_sequential": {
+    "decoder": "libdav1d",
+    "dav1d_decode_only_ms": 0.506,
+    "tensorcodec_rgb_native_ms": 1.195,
+    "tensorcodec_rgb_128_ms": 1.344
+  }
+}

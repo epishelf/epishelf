@@ -1,0 +1,29 @@
+name: release
+
+# A tag vX.Y.Z that matches the package version: checks, build, publish to PyPI.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write  # PyPI trusted publishing; no token stored in the repository
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
+        with:
+          python-version: "3.11"
+      - run: make check-tag TAG=${{ github.ref_name }}
+      - run: uv sync --group dev
+      - run: make check
+      - run: make build
+      - run: uv publish --trusted-publishing always

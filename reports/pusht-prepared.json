@@ -1,0 +1,617 @@
+{
+  "spec": {
+    "backend": "lerobot",
+    "path": "<PROJECT_ROOT>/artifacts/pusht-prepared",
+    "status": "experimental",
+    "episodes": 1,
+    "coverage": "partial",
+    "selection": {
+      "preset": "pusht",
+      "source": "lerobot/pusht",
+      "revision": "7628202a2180972f291ba1bc6723834921e72c19",
+      "episodes": [
+        0
+      ],
+      "files": [
+        "meta/info.json",
+        "meta/episodes/chunk-000/file-000.parquet",
+        "data/chunk-000/file-000.parquet",
+        "videos/observation.image/chunk-000/file-000.mp4",
+        "meta/tasks.parquet",
+        "meta/stats.json"
+      ],
+      "coverage": "partial",
+      "download_bytes": 7680844
+    }
+  },
+  "episodes": 1,
+  "read_evidence": "sampled",
+  "selected_episodes": [
+    0
+  ],
+  "results": [
+    {
+      "episode_index": 0,
+      "episode_id": "0",
+      "issues": [],
+      "streams": {
+        "observation.image": {
+          "spec": {
+            "name": "observation.image",
+            "kind": "image",
+            "dtype": "uint8",
+            "shape": [
+              96,
+              96,
+              3
+            ],
+            "clock": "episode/frame",
+            "units": null,
+            "semantics": {
+              "source_feature": {
+                "dtype": "video",
+                "shape": [
+                  96,
+                  96,
+                  3
+                ],
+                "names": [
+                  "height",
+                  "width",
+                  "channel"
+                ],
+                "video_info": {
+                  "video.fps": 10.0,
+                  "video.codec": "av1",
+                  "video.pix_fmt": "yuv420p",
+                  "video.is_depth_map": false,
+                  "has_audio": false
+                }
+              },
+              "normalization": "RGB HWC uint8 for RGB only; non-RGB video rejected",
+              "action_semantics": null
+            },
+            "schema": "robotrajectory/stream@1"
+          },
+          "length": 161,
+          "status": "read_pass",
+          "samples": [
+            {
+              "index": 0,
+              "shape": [
+                96,
+                96,
+                3
+              ],
+              "dtype": "uint8",
+              "seconds": 0.008274152874946594
+            },
+            {
+              "index": 80,
+              "shape": [
+                96,
+                96,
+                3
+              ],
+              "dtype": "uint8",
+              "seconds": 0.004302686080336571
+            },
+            {
+              "index": 160,
+              "shape": [
+                96,
+                96,
+                3
+              ],
+              "dtype": "uint8",
+              "seconds": 0.004200570285320282
+            }
+          ]
+        },
+        "observation.state": {
+          "spec": {
+            "name": "observation.state",
+            "kind": "source",
+            "dtype": "float32",
+            "shape": [
+              2
+            ],
+            "clock": "episode/frame",
+            "units": null,
+            "semantics": {
+              "source_feature": {
+                "dtype": "float32",
+                "shape": [
+                  2
+                ],
+                "names": {
+                  "motors": [
+                    "motor_0",
+                    "motor_1"
+                  ]
+                },
+                "fps": 10.0
+              },
+              "normalization": "native",
+              "action_semantics": null
+            },
+            "schema": "robotrajectory/stream@1"
+          },
+          "length": 161,
+          "status": "read_pass",
+          "samples": [
+            {
+              "index": 0,
+              "shape": [
+                2
+              ],
+              "dtype": "float32",
+              "seconds": 0.001909276470541954
+            },
+            {
+              "index": 80,
+              "shape": [
+                2
+              ],
+              "dtype": "float32",
+              "seconds": 0.001431829296052456
+            },
+            {
+              "index": 160,
+              "shape": [
+                2
+              ],
+              "dtype": "float32",
+              "seconds": 0.0014023063704371452
+            }
+          ]
+        },
+        "action": {
+          "spec": {
+            "name": "action",
+            "kind": "action",
+            "dtype": "float32",
+            "shape": [
+              2
+            ],
+            "clock": "episode/frame",
+            "units": null,
+            "semantics": {
+              "source_feature": {
+                "dtype": "float32",
+                "shape": [
+                  2
+                ],
+                "names": {
+                  "motors": [
+                    "motor_0",
+                    "motor_1"
+                  ]
+                },
+                "fps": 10.0
+              },
+              "normalization": "native",
+              "action_semantics": "unknown"
+            },
+            "schema": "robotrajectory/stream@1"
+          },
+          "length": 161,
+          "status": "read_pass",
+          "samples": [
+            {
+              "index": 0,
+              "shape": [
+                2
+              ],
+              "dtype": "float32",
+              "seconds": 0.0014862213283777237
+            },
+            {
+              "index": 80,
+              "shape": [
+                2
+              ],
+              "dtype": "float32",
+              "seconds": 0.001489904709160328
+            },
+            {
+              "index": 160,
+              "shape": [
+                2
+              ],
+              "dtype": "float32",
+              "seconds": 0.0013056835159659386
+            }
+          ]
+        },
+        "episode_index": {
+          "spec": {
+            "name": "episode_index",
+            "kind": "source",
+            "dtype": "int64",
+            "shape": [
+              1
+            ],
+            "clock": "episode/frame",
+            "units": null,
+            "semantics": {
+              "source_feature": {
+                "dtype": "int64",
+                "shape": [
+                  1
+                ],
+                "names": null,
+                "fps": 10.0
+              },
+              "normalization": "native",
+              "action_semantics": null
+            },
+            "schema": "robotrajectory/stream@1"
+          },
+          "length": 161,
+          "status": "read_pass",
+          "samples": [
+            {
+              "index": 0,
+              "shape": [],
+              "dtype": "int64",
+              "seconds": 0.001302332617342472
+            },
+            {
+              "index": 80,
+              "shape": [],
+              "dtype": "int64",
+              "seconds": 0.0012837918475270271
+            },
+            {
+              "index": 160,
+              "shape": [],
+              "dtype": "int64",
+              "seconds": 0.0013040890917181969
+            }
+          ]
+        },
+        "frame_index": {
+          "spec": {
+            "name": "frame_index",
+            "kind": "source",
+            "dtype": "int64",
+            "shape": [
+              1
+            ],
+            "clock": "episode/frame",
+            "units": null,
+            "semantics": {
+              "source_feature": {
+                "dtype": "int64",
+                "shape": [
+                  1
+                ],
+                "names": null,
+                "fps": 10.0
+              },
+              "normalization": "native",
+              "action_semantics": null
+            },
+            "schema": "robotrajectory/stream@1"
+          },
+          "length": 161,
+          "status": "read_pass",
+          "samples": [
+            {
+              "index": 0,
+              "shape": [],
+              "dtype": "int64",
+              "seconds": 0.0014590155333280563
+            },
+            {
+              "index": 80,
+              "shape": [],
+              "dtype": "int64",
+              "seconds": 0.0013059889897704124
+            },
+            {
+              "index": 160,
+              "shape": [],
+              "dtype": "int64",
+              "seconds": 0.0012484528124332428
+            }
+          ]
+        },
+        "timestamp": {
+          "spec": {
+            "name": "timestamp",
+            "kind": "source",
+            "dtype": "float32",
+            "shape": [
+              1
+            ],
+            "clock": "episode/frame",
+            "units": null,
+            "semantics": {
+              "source_feature": {
+                "dtype": "float32",
+                "shape": [
+                  1
+                ],
+                "names": null,
+                "fps": 10.0
+              },
+              "normalization": "native",
+              "action_semantics": null
+            },
+            "schema": "robotrajectory/stream@1"
+          },
+          "length": 161,
+          "status": "read_pass",
+          "samples": [
+            {
+              "index": 0,
+              "shape": [],
+              "dtype": "float32",
+              "seconds": 0.001234465278685093
+            },
+            {
+              "index": 80,
+              "shape": [],
+              "dtype": "float32",
+              "seconds": 0.0012809690088033676
+            },
+            {
+              "index": 160,
+              "shape": [],
+              "dtype": "float32",
+              "seconds": 0.0012329313904047012
+            }
+          ]
+        },
+        "next.reward": {
+          "spec": {
+            "name": "next.reward",
+            "kind": "source",
+            "dtype": "float32",
+            "shape": [
+              1
+            ],
+            "clock": "episode/frame",
+            "units": null,
+            "semantics": {
+              "source_feature": {
+                "dtype": "float32",
+                "shape": [
+                  1
+                ],
+                "names": null,
+                "fps": 10.0
+              },
+              "normalization": "native",
+              "action_semantics": null
+            },
+            "schema": "robotrajectory/stream@1"
+          },
+          "length": 161,
+          "status": "read_pass",
+          "samples": [
+            {
+              "index": 0,
+              "shape": [],
+              "dtype": "float32",
+              "seconds": 0.0014348570257425308
+            },
+            {
+              "index": 80,
+              "shape": [],
+              "dtype": "float32",
+              "seconds": 0.00135841965675354
+            },
+            {
+              "index": 160,
+              "shape": [],
+              "dtype": "float32",
+              "seconds": 0.0012456737458705902
+            }
+          ]
+        },
+        "next.done": {
+          "spec": {
+            "name": "next.done",
+            "kind": "source",
+            "dtype": "bool",
+            "shape": [
+              1
+            ],
+            "clock": "episode/frame",
+            "units": null,
+            "semantics": {
+              "source_feature": {
+                "dtype": "bool",
+                "shape": [
+                  1
+                ],
+                "names": null,
+                "fps": 10.0
+              },
+              "normalization": "native",
+              "action_semantics": null
+            },
+            "schema": "robotrajectory/stream@1"
+          },
+          "length": 161,
+          "status": "read_pass",
+          "samples": [
+            {
+              "index": 0,
+              "shape": [],
+              "dtype": "bool",
+              "seconds": 0.0013996455818414688
+            },
+            {
+              "index": 80,
+              "shape": [],
+              "dtype": "bool",
+              "seconds": 0.001349644735455513
+            },
+            {
+              "index": 160,
+              "shape": [],
+              "dtype": "bool",
+              "seconds": 0.0012390734627842903
+            }
+          ]
+        },
+        "next.success": {
+          "spec": {
+            "name": "next.success",
+            "kind": "source",
+            "dtype": "bool",
+            "shape": [
+              1
+            ],
+            "clock": "episode/frame",
+            "units": null,
+            "semantics": {
+              "source_feature": {
+                "dtype": "bool",
+                "shape": [
+                  1
+                ],
+                "names": null,
+                "fps": 10.0
+              },
+              "normalization": "native",
+              "action_semantics": null
+            },
+            "schema": "robotrajectory/stream@1"
+          },
+          "length": 161,
+          "status": "read_pass",
+          "samples": [
+            {
+              "index": 0,
+              "shape": [],
+              "dtype": "bool",
+              "seconds": 0.0014031194150447845
+            },
+            {
+              "index": 80,
+              "shape": [],
+              "dtype": "bool",
+              "seconds": 0.0012882649898529053
+            },
+            {
+              "index": 160,
+              "shape": [],
+              "dtype": "bool",
+              "seconds": 0.0012695221230387688
+            }
+          ]
+        },
+        "index": {
+          "spec": {
+            "name": "index",
+            "kind": "source",
+            "dtype": "int64",
+            "shape": [
+              1
+            ],
+            "clock": "episode/frame",
+            "units": null,
+            "semantics": {
+              "source_feature": {
+                "dtype": "int64",
+                "shape": [
+                  1
+                ],
+                "names": null,
+                "fps": 10.0
+              },
+              "normalization": "native",
+              "action_semantics": null
+            },
+            "schema": "robotrajectory/stream@1"
+          },
+          "length": 161,
+          "status": "read_pass",
+          "samples": [
+            {
+              "index": 0,
+              "shape": [],
+              "dtype": "int64",
+              "seconds": 0.0012418897822499275
+            },
+            {
+              "index": 80,
+              "shape": [],
+              "dtype": "int64",
+              "seconds": 0.0013048984110355377
+            },
+            {
+              "index": 160,
+              "shape": [],
+              "dtype": "int64",
+              "seconds": 0.0012312810868024826
+            }
+          ]
+        },
+        "task_index": {
+          "spec": {
+            "name": "task_index",
+            "kind": "source",
+            "dtype": "int64",
+            "shape": [
+              1
+            ],
+            "clock": "episode/frame",
+            "units": null,
+            "semantics": {
+              "source_feature": {
+                "dtype": "int64",
+                "shape": [
+                  1
+                ],
+                "names": null,
+                "fps": 10.0
+              },
+              "normalization": "native",
+              "action_semantics": null
+            },
+            "schema": "robotrajectory/stream@1"
+          },
+          "length": 161,
+          "status": "read_pass",
+          "samples": [
+            {
+              "index": 0,
+              "shape": [],
+              "dtype": "int64",
+              "seconds": 0.0014316458255052567
+            },
+            {
+              "index": 80,
+              "shape": [],
+              "dtype": "int64",
+              "seconds": 0.0013130204752087593
+            },
+            {
+              "index": 160,
+              "shape": [],
+              "dtype": "int64",
+              "seconds": 0.0012575499713420868
+            }
+          ]
+        }
+      },
+      "seconds": 0.058765726163983345
+    }
+  ],
+  "metrics": {
+    "sample_count": 33,
+    "sample_read_p95_ms": 4.241416603326797,
+    "samples_per_s": 576.6894391647922,
+    "peak_rss_bytes": 99082240,
+    "cache_state": "uncontrolled; not a cold-storage benchmark",
+    "host": "<HOST>"
+  },
+  "support_status": "experimental",
+  "certification": "not established by sampled getitem checks"
+}

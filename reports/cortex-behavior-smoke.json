@@ -1,0 +1,238 @@
+{
+  "spec": {
+    "backend": "cortex",
+    "path": "<DATA_ROOT>/cortex/repository/behavior_norm_mem_train.jsonl",
+    "status": "experimental",
+    "episodes": 1,
+    "preset": {
+      "name": "cortex/behavior/train",
+      "backend": "cortex",
+      "relative_path": "cortex/repository/behavior_norm_mem_train.jsonl",
+      "source": "Steinate/Cortex",
+      "revision": "1b561c78c94e931b56eb1464158ead5c9445abc5",
+      "status": "experimental",
+      "note": "Annotation overlay; exact referenced media must be resolved independently. Empty validation releases remain empty."
+    },
+    "source_identity": "declared preset; local content verification not performed on open"
+  },
+  "episodes": 1,
+  "selected_episodes": [
+    0
+  ],
+  "results": [
+    {
+      "episode_index": 0,
+      "episode_id": "task-0002:20010",
+      "issues": [
+        "segment 0: gap or overlap at 0:60",
+        "segment 26: stop 13920 exceeds declared length 13860",
+        "annotation coverage ends at 13920, declared length 13860"
+      ],
+      "streams": {
+        "annotation.subgoals": {
+          "spec": {
+            "name": "annotation.subgoals",
+            "kind": "annotation",
+            "dtype": "record",
+            "shape": [],
+            "clock": "episode/frame",
+            "units": null,
+            "semantics": {},
+            "schema": "robotrajectory/stream@1"
+          },
+          "length": 27,
+          "status": "annotation_pass",
+          "records": 27
+        },
+        "annotation.memory": {
+          "spec": {
+            "name": "annotation.memory",
+            "kind": "annotation",
+            "dtype": "record",
+            "shape": [],
+            "clock": "episode/frame",
+            "units": null,
+            "semantics": {},
+            "schema": "robotrajectory/stream@1"
+          },
+          "length": 27,
+          "status": "annotation_pass",
+          "records": 27
+        },
+        "observation.images.rgb.head": {
+          "spec": {
+            "name": "observation.images.rgb.head",
+            "kind": "image",
+            "dtype": "uint8",
+            "shape": [],
+            "clock": "episode/frame",
+            "units": null,
+            "semantics": {
+              "source_path": "videos/task-0002/{video_key}/episode_00020010.mp4",
+              "fps": null,
+              "availability": "unknown"
+            },
+            "schema": "robotrajectory/stream@1"
+          },
+          "length": 13860,
+          "status": "read_pass",
+          "samples": [
+            {
+              "index": 0,
+              "shape": [
+                720,
+                720,
+                3
+              ],
+              "dtype": "uint8",
+              "seconds": 0.010072173550724983
+            },
+            {
+              "index": 6930,
+              "shape": [
+                720,
+                720,
+                3
+              ],
+              "dtype": "uint8",
+              "seconds": 0.1743326038122177
+            },
+            {
+              "index": 13859,
+              "shape": [
+                720,
+                720,
+                3
+              ],
+              "dtype": "uint8",
+              "seconds": 0.1348985517397523
+            }
+          ]
+        },
+        "observation.images.rgb.left_wrist": {
+          "spec": {
+            "name": "observation.images.rgb.left_wrist",
+            "kind": "image",
+            "dtype": "uint8",
+            "shape": [],
+            "clock": "episode/frame",
+            "units": null,
+            "semantics": {
+              "source_path": "videos/task-0002/{video_key}/episode_00020010.mp4",
+              "fps": null,
+              "availability": "unknown"
+            },
+            "schema": "robotrajectory/stream@1"
+          },
+          "length": 13860,
+          "status": "read_pass",
+          "samples": [
+            {
+              "index": 0,
+              "shape": [
+                480,
+                480,
+                3
+              ],
+              "dtype": "uint8",
+              "seconds": 0.004984223283827305
+            },
+            {
+              "index": 6930,
+              "shape": [
+                480,
+                480,
+                3
+              ],
+              "dtype": "uint8",
+              "seconds": 0.10828505642712116
+            },
+            {
+              "index": 13859,
+              "shape": [
+                480,
+                480,
+                3
+              ],
+              "dtype": "uint8",
+              "seconds": 0.06285814568400383
+            }
+          ]
+        },
+        "observation.images.rgb.right_wrist": {
+          "spec": {
+            "name": "observation.images.rgb.right_wrist",
+            "kind": "image",
+            "dtype": "uint8",
+            "shape": [],
+            "clock": "episode/frame",
+            "units": null,
+            "semantics": {
+              "source_path": "videos/task-0002/{video_key}/episode_00020010.mp4",
+              "fps": null,
+              "availability": "unknown"
+            },
+            "schema": "robotrajectory/stream@1"
+          },
+          "length": 13860,
+          "status": "read_pass",
+          "samples": [
+            {
+              "index": 0,
+              "shape": [
+                480,
+                480,
+                3
+              ],
+              "dtype": "uint8",
+              "seconds": 0.0045042140409350395
+            },
+            {
+              "index": 6930,
+              "shape": [
+                480,
+                480,
+                3
+              ],
+              "dtype": "uint8",
+              "seconds": 0.09397615306079388
+            },
+            {
+              "index": 13859,
+              "shape": [
+                480,
+                480,
+                3
+              ],
+              "dtype": "uint8",
+              "seconds": 0.06326653249561787
+            }
+          ]
+        }
+      },
+      "seconds": 0.6584881246089935
+    }
+  ],
+  "metrics": {
+    "sample_count": 9,
+    "sample_read_p95_ms": 158.55898298323154,
+    "samples_per_s": 13.694927001731351,
+    "peak_rss_bytes": 264994816,
+    "cache_state": "uncontrolled; not a cold-storage benchmark",
+    "host": "<HOST>"
+  },
+  "support_status": "experimental",
+  "certification": "not established by sampled getitem checks",
+  "acquisition": {
+    "repo_id": "behavior-1k/2025-challenge-demos",
+    "revision": "33639692425296185f245aaa648530178c7b3d2b",
+    "files": {
+      "meta/info.json": "51ff6a59d0758c3450818f14bf172b86f2592e33",
+      "videos/task-0002/observation.images.rgb.head/episode_00020010.mp4": "6052e8df242624c4e9c8c301c5f8e77b876850899a004064dd0951476ff1b729",
+      "videos/task-0002/observation.images.rgb.left_wrist/episode_00020010.mp4": "fcfbb9435211f6afd436f5373d69c2a6a6346cc5483d093c9c5bc32514f290eb",
+      "videos/task-0002/observation.images.rgb.right_wrist/episode_00020010.mp4": "b26708c0e91974ea65ce0c7ffce60fb14f3b75f15f0da6d7a2a4b84ef0aa445c"
+    },
+    "coverage": "partial",
+    "selected_bytes": 35376769
+  }
+}

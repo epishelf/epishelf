@@ -1,0 +1,2671 @@
+{
+  "purpose": "Bounded preparations and sampled reads of the releases added for MolmoAct2; not certification",
+  "environment": {
+    "epishelf": "0.1.0",
+    "pyav": "18.1.0",
+    "pyarrow": "25.0.1"
+  },
+  "releases": [
+    {
+      "benchmark": "droid",
+      "release": "molmoact2-v3",
+      "collection": "all",
+      "preset": "droid/molmoact2",
+      "revision": "e44d3138c64cfeb1c24fbbce087b475fb1233728",
+      "episodes": [
+        0
+      ],
+      "max_bytes": 3221225472,
+      "download_bytes": 771546763,
+      "archives": [],
+      "files": 8,
+      "prepare_seconds": 48.3,
+      "per_episode": [
+        {
+          "id": "0",
+          "streams": {
+            "action": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                8
+              ],
+              "length": 237
+            },
+            "action.cartesian_position": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 237
+            },
+            "action.cartesian_velocity": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 237
+            },
+            "action.gripper_position": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                1
+              ],
+              "length": 237
+            },
+            "action.gripper_velocity": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                1
+              ],
+              "length": 237
+            },
+            "action.joint_position": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                7
+              ],
+              "length": 237
+            },
+            "action.joint_velocity": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                7
+              ],
+              "length": 237
+            },
+            "action.original": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                7
+              ],
+              "length": 237
+            },
+            "annotation.tasks": {
+              "record": 1
+            },
+            "building": {
+              "kind": "source",
+              "dtype": "string",
+              "shape": [
+                1
+              ],
+              "length": 237
+            },
+            "camera_extrinsics.exterior_1_left": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 237
+            },
+            "camera_extrinsics.exterior_2_left": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 237
+            },
+            "camera_extrinsics.wrist_left": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 237
+            },
+            "collector_id": {
+              "kind": "source",
+              "dtype": "string",
+              "shape": [
+                1
+              ],
+              "length": 237
+            },
+            "date": {
+              "kind": "source",
+              "dtype": "string",
+              "shape": [
+                1
+              ],
+              "length": 237
+            },
+            "discount": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                1
+              ],
+              "length": 237
+            },
+            "episode_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 237
+            },
+            "frame_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 237
+            },
+            "index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 237
+            },
+            "is_episode_successful": {
+              "kind": "source",
+              "dtype": "bool",
+              "shape": [
+                1
+              ],
+              "length": 237
+            },
+            "is_first": {
+              "kind": "source",
+              "dtype": "bool",
+              "shape": [
+                1
+              ],
+              "length": 237
+            },
+            "is_last": {
+              "kind": "source",
+              "dtype": "bool",
+              "shape": [
+                1
+              ],
+              "length": 237
+            },
+            "is_terminal": {
+              "kind": "source",
+              "dtype": "bool",
+              "shape": [
+                1
+              ],
+              "length": 237
+            },
+            "language_instruction": {
+              "kind": "source",
+              "dtype": "string",
+              "shape": [
+                1
+              ],
+              "length": 237
+            },
+            "language_instruction_2": {
+              "kind": "source",
+              "dtype": "string",
+              "shape": [
+                1
+              ],
+              "length": 237
+            },
+            "language_instruction_3": {
+              "kind": "source",
+              "dtype": "string",
+              "shape": [
+                1
+              ],
+              "length": 237
+            },
+            "observation.images.exterior_1_left": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                180,
+                320,
+                3
+              ],
+              "length": 237
+            },
+            "observation.images.exterior_2_left": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                180,
+                320,
+                3
+              ],
+              "length": 237
+            },
+            "observation.images.wrist_left": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                180,
+                320,
+                3
+              ],
+              "length": 237
+            },
+            "observation.state": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                8
+              ],
+              "length": 237
+            },
+            "observation.state.cartesian_position": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 237
+            },
+            "observation.state.gripper_position": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                1
+              ],
+              "length": 237
+            },
+            "observation.state.joint_position": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                7
+              ],
+              "length": 237
+            },
+            "reward": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                1
+              ],
+              "length": 237
+            },
+            "task_category": {
+              "kind": "source",
+              "dtype": "string",
+              "shape": [
+                1
+              ],
+              "length": 237
+            },
+            "task_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 237
+            },
+            "timestamp": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                1
+              ],
+              "length": 237
+            }
+          },
+          "values_equal_source_parquet": [
+            "is_first",
+            "is_last",
+            "is_terminal",
+            "language_instruction",
+            "language_instruction_2",
+            "language_instruction_3",
+            "observation.state.gripper_position",
+            "observation.state.cartesian_position",
+            "observation.state.joint_position",
+            "observation.state",
+            "action.gripper_position",
+            "action.gripper_velocity",
+            "action.cartesian_position",
+            "action.cartesian_velocity",
+            "action.joint_position",
+            "action.joint_velocity",
+            "action.original",
+            "action",
+            "discount",
+            "reward",
+            "task_category",
+            "building",
+            "collector_id",
+            "date",
+            "camera_extrinsics.wrist_left",
+            "camera_extrinsics.exterior_1_left",
+            "camera_extrinsics.exterior_2_left",
+            "is_episode_successful",
+            "timestamp",
+            "frame_index",
+            "episode_index",
+            "index",
+            "task_index"
+          ],
+          "values_differ_from_source_parquet": [],
+          "frames": {
+            "observation.images.wrist_left": {
+              "steps": [
+                0,
+                118,
+                236
+              ],
+              "shape": [
+                180,
+                320,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                93.28,
+                98.52,
+                118.67
+              ]
+            },
+            "observation.images.exterior_1_left": {
+              "steps": [
+                0,
+                118,
+                236
+              ],
+              "shape": [
+                180,
+                320,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                76.38,
+                68.33,
+                71.46
+              ]
+            },
+            "observation.images.exterior_2_left": {
+              "steps": [
+                0,
+                118,
+                236
+              ],
+              "shape": [
+                180,
+                320,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                64.56,
+                62.03,
+                59.5
+              ]
+            }
+          },
+          "task_record": {
+            "scope": [
+              0,
+              237
+            ],
+            "tasks": [
+              "Pick up the blue ring from the table and put it in the wooden tray"
+            ],
+            "in_meta_tasks": true
+          },
+          "probe": {
+            "state_equals_joint_position_and_gripper": true,
+            "is_episode_successful": true,
+            "language_instruction_present": true
+          }
+        }
+      ]
+    },
+    {
+      "benchmark": "molmoact",
+      "release": "molmoact2-v3",
+      "collection": "tabletop",
+      "preset": "molmoact/molmoact2-tabletop",
+      "revision": "fe932b71549b3f01fc5b89ef8be452ca8f51de68",
+      "episodes": [
+        0
+      ],
+      "max_bytes": 2147483648,
+      "download_bytes": 426540391,
+      "archives": [],
+      "files": 8,
+      "prepare_seconds": 26.9,
+      "per_episode": [
+        {
+          "id": "0",
+          "streams": {
+            "action.abs_ee_action": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                7
+              ],
+              "length": 156
+            },
+            "action.del_ee_action": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                7
+              ],
+              "length": 156
+            },
+            "annotation.tasks": {
+              "record": 1
+            },
+            "episode_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 156
+            },
+            "frame_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 156
+            },
+            "index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 156
+            },
+            "observation.images.primary": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "length": 156
+            },
+            "observation.images.secondary": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "length": 156
+            },
+            "observation.images.wrist": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "length": 156
+            },
+            "observation.state": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                7
+              ],
+              "length": 156
+            },
+            "task_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 156
+            },
+            "timestamp": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                1
+              ],
+              "length": 156
+            }
+          },
+          "values_equal_source_parquet": [
+            "observation.state",
+            "action.abs_ee_action",
+            "action.del_ee_action",
+            "timestamp",
+            "frame_index",
+            "episode_index",
+            "index",
+            "task_index"
+          ],
+          "values_differ_from_source_parquet": [],
+          "frames": {
+            "observation.images.primary": {
+              "steps": [
+                0,
+                78,
+                155
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                143.76,
+                143.49,
+                139.86
+              ]
+            },
+            "observation.images.secondary": {
+              "steps": [
+                0,
+                78,
+                155
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                128.38,
+                129.55,
+                128.83
+              ]
+            },
+            "observation.images.wrist": {
+              "steps": [
+                0,
+                78,
+                155
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                121.52,
+                144.13,
+                114.64
+              ]
+            }
+          },
+          "task_record": {
+            "scope": [
+              0,
+              156
+            ],
+            "tasks": [
+              "close the box"
+            ],
+            "in_meta_tasks": true
+          },
+          "probe": {
+            "abs_ee_action_t_vs_state_t_plus_1": {
+              "equal_steps": "0/155",
+              "max_abs": 0.023495852947235107
+            },
+            "del_ee_position_minus_abs_change_max_abs": 0.0,
+            "del_ee_position_minus_state_change_max_abs": 0.0,
+            "gripper_values": [
+              -0.0129,
+              -0.0128
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "benchmark": "molmoact",
+      "release": "molmoact2-v3",
+      "collection": "household",
+      "preset": "molmoact/molmoact2-household",
+      "revision": "13ac3afd9bb26b0811f493f5c7c825a6582cda3b",
+      "episodes": [
+        0
+      ],
+      "max_bytes": 2147483648,
+      "download_bytes": 726216239,
+      "archives": [],
+      "files": 8,
+      "prepare_seconds": 40.0,
+      "per_episode": [
+        {
+          "id": "0",
+          "streams": {
+            "action.abs_ee_action": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                7
+              ],
+              "length": 167
+            },
+            "action.del_ee_action": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                7
+              ],
+              "length": 167
+            },
+            "annotation.tasks": {
+              "record": 1
+            },
+            "episode_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 167
+            },
+            "frame_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 167
+            },
+            "index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 167
+            },
+            "observation.images.primary": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "length": 167
+            },
+            "observation.images.secondary": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "length": 167
+            },
+            "observation.images.wrist": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "length": 167
+            },
+            "observation.state": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                7
+              ],
+              "length": 167
+            },
+            "task_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 167
+            },
+            "timestamp": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                1
+              ],
+              "length": 167
+            }
+          },
+          "values_equal_source_parquet": [
+            "observation.state",
+            "action.abs_ee_action",
+            "action.del_ee_action",
+            "timestamp",
+            "frame_index",
+            "episode_index",
+            "index",
+            "task_index"
+          ],
+          "values_differ_from_source_parquet": [],
+          "frames": {
+            "observation.images.primary": {
+              "steps": [
+                0,
+                83,
+                166
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                213.18,
+                215.56,
+                215.13
+              ]
+            },
+            "observation.images.secondary": {
+              "steps": [
+                0,
+                83,
+                166
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                198.08,
+                201.62,
+                200.4
+              ]
+            },
+            "observation.images.wrist": {
+              "steps": [
+                0,
+                83,
+                166
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                160.44,
+                203.54,
+                195.46
+              ]
+            }
+          },
+          "task_record": {
+            "scope": [
+              0,
+              167
+            ],
+            "tasks": [
+              "lift the pillow"
+            ],
+            "in_meta_tasks": true
+          },
+          "probe": {
+            "abs_ee_action_t_vs_state_t_plus_1": {
+              "equal_steps": "0/166",
+              "max_abs": 6.277789115905762
+            },
+            "del_ee_position_minus_abs_change_max_abs": 0.0,
+            "del_ee_position_minus_state_change_max_abs": 0.0,
+            "gripper_values": [
+              -0.0139,
+              -0.0138,
+              -0.0137
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "benchmark": "bimanual-yam",
+      "release": "molmoact2-v3",
+      "collection": "all",
+      "preset": "bimanual-yam/molmoact2",
+      "revision": "e9f21ae15074330839f2ac25ed4b49d76dfa1f9c",
+      "episodes": [
+        0
+      ],
+      "max_bytes": 3221225472,
+      "download_bytes": 846595284,
+      "archives": [],
+      "files": 8,
+      "prepare_seconds": 42.5,
+      "per_episode": [
+        {
+          "id": "0",
+          "streams": {
+            "action": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                14
+              ],
+              "length": 1732
+            },
+            "annotation.tasks": {
+              "record": 1
+            },
+            "episode_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 1732
+            },
+            "frame_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 1732
+            },
+            "index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 1732
+            },
+            "observation.images.left": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                360,
+                640,
+                3
+              ],
+              "length": 1732
+            },
+            "observation.images.right": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                360,
+                640,
+                3
+              ],
+              "length": 1732
+            },
+            "observation.images.top": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                360,
+                640,
+                3
+              ],
+              "length": 1732
+            },
+            "observation.state": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                14
+              ],
+              "length": 1732
+            },
+            "task_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 1732
+            },
+            "timestamp": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                1
+              ],
+              "length": 1732
+            }
+          },
+          "values_equal_source_parquet": [
+            "action",
+            "observation.state",
+            "timestamp",
+            "frame_index",
+            "episode_index",
+            "index",
+            "task_index"
+          ],
+          "values_differ_from_source_parquet": [],
+          "frames": {
+            "observation.images.right": {
+              "steps": [
+                0,
+                866,
+                1731
+              ],
+              "shape": [
+                360,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                114.95,
+                111.93,
+                107.75
+              ]
+            },
+            "observation.images.left": {
+              "steps": [
+                0,
+                866,
+                1731
+              ],
+              "shape": [
+                360,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                118.58,
+                112.37,
+                114.86
+              ]
+            },
+            "observation.images.top": {
+              "steps": [
+                0,
+                866,
+                1731
+              ],
+              "shape": [
+                360,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                112.95,
+                106.97,
+                116.38
+              ]
+            }
+          },
+          "task_record": {
+            "scope": [
+              0,
+              1732
+            ],
+            "tasks": [
+              "Spell out Ai2"
+            ],
+            "in_meta_tasks": true
+          },
+          "probe": {
+            "state_dim": [
+              14
+            ],
+            "action_dim": [
+              14
+            ],
+            "action_equals_state": false,
+            "action_t_vs_state_t_plus_1": {
+              "equal_steps": "0/1731",
+              "max_abs": 0.6108186841011047
+            },
+            "action_minus_state_max_abs": 0.790368914604187
+          }
+        }
+      ]
+    },
+    {
+      "benchmark": "oxe",
+      "release": "molmoact2-v3",
+      "collection": "bc-z",
+      "preset": "oxe/bc-z-molmoact2",
+      "revision": "cc12f4f4567edd1ecbf2d0ce72e806d6cbbfe22d",
+      "episodes": [
+        0
+      ],
+      "max_bytes": 2147483648,
+      "download_bytes": 292713940,
+      "archives": [],
+      "files": 6,
+      "prepare_seconds": 21.6,
+      "per_episode": [
+        {
+          "id": "0",
+          "streams": {
+            "action": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                7
+              ],
+              "length": 113
+            },
+            "annotation.tasks": {
+              "record": 1
+            },
+            "episode_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 113
+            },
+            "frame_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 113
+            },
+            "index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 113
+            },
+            "observation.images.image": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                171,
+                213,
+                3
+              ],
+              "length": 113
+            },
+            "observation.state": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                8
+              ],
+              "length": 113
+            },
+            "task_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 113
+            },
+            "timestamp": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                1
+              ],
+              "length": 113
+            }
+          },
+          "values_equal_source_parquet": [
+            "observation.state",
+            "action",
+            "timestamp",
+            "frame_index",
+            "episode_index",
+            "index",
+            "task_index"
+          ],
+          "values_differ_from_source_parquet": [],
+          "frames": {
+            "observation.images.image": {
+              "steps": [
+                0,
+                56,
+                112
+              ],
+              "shape": [
+                172,
+                214,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                81.95,
+                78.59,
+                78.27
+              ]
+            }
+          },
+          "task_record": {
+            "scope": [
+              0,
+              113
+            ],
+            "tasks": [
+              "place the white sponge in the ceramic bowl"
+            ],
+            "in_meta_tasks": true
+          },
+          "probe": {
+            "action_min": [
+              -0.048900000751018524,
+              -0.10769999772310257,
+              -0.03669999912381172,
+              -0.14020000398159027,
+              -0.23600000143051147,
+              -0.11299999803304672,
+              0.0
+            ],
+            "action_max": [
+              0.09610000252723694,
+              0.03970000147819519,
+              0.04910000041127205,
+              0.2021999955177307,
+              0.12710000574588776,
+              0.07859999686479568,
+              1.0
+            ],
+            "action_distinct_values_per_dim": [
+              112,
+              112,
+              112,
+              112,
+              112,
+              112,
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "benchmark": "oxe",
+      "release": "molmoact2-v3",
+      "collection": "rt-1",
+      "preset": "oxe/rt-1-molmoact2",
+      "revision": "56f8834c03a6d92820a6d0a0731cf2f85b5689a7",
+      "episodes": [
+        0
+      ],
+      "max_bytes": 2147483648,
+      "download_bytes": 313406264,
+      "archives": [],
+      "files": 6,
+      "prepare_seconds": 18.4,
+      "per_episode": [
+        {
+          "id": "0",
+          "streams": {
+            "action": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                7
+              ],
+              "length": 115
+            },
+            "annotation.tasks": {
+              "record": 1
+            },
+            "episode_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 115
+            },
+            "frame_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 115
+            },
+            "index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 115
+            },
+            "observation.images.image": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                256,
+                320,
+                3
+              ],
+              "length": 115
+            },
+            "observation.state": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                8
+              ],
+              "length": 115
+            },
+            "task_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 115
+            },
+            "timestamp": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                1
+              ],
+              "length": 115
+            }
+          },
+          "values_equal_source_parquet": [
+            "observation.state",
+            "action",
+            "timestamp",
+            "frame_index",
+            "episode_index",
+            "index",
+            "task_index"
+          ],
+          "values_differ_from_source_parquet": [],
+          "frames": {
+            "observation.images.image": {
+              "steps": [
+                0,
+                57,
+                114
+              ],
+              "shape": [
+                256,
+                320,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                80.04,
+                72.01,
+                80.65
+              ]
+            }
+          },
+          "task_record": {
+            "scope": [
+              0,
+              115
+            ],
+            "tasks": [
+              "pick rxbar chocolate from bottom drawer and place on counter"
+            ],
+            "in_meta_tasks": true
+          },
+          "probe": {
+            "action_min": [
+              -0.09549999982118607,
+              -0.13920000195503235,
+              -0.3977000117301941,
+              -0.49219998717308044,
+              -0.4503999948501587,
+              -0.33970001339912415,
+              0.0
+            ],
+            "action_max": [
+              0.1736000031232834,
+              0.1412999927997589,
+              0.2554999887943268,
+              0.3582000136375427,
+              0.3596999943256378,
+              0.3264999985694885,
+              1.0
+            ],
+            "action_distinct_values_per_dim": [
+              107,
+              109,
+              110,
+              105,
+              105,
+              105,
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "benchmark": "oxe",
+      "release": "molmoact2-v3",
+      "collection": "bridge",
+      "preset": "oxe/bridge-molmoact2",
+      "revision": "6d5664ef3879f734c7270840dd7b099c07913ace",
+      "episodes": [
+        0
+      ],
+      "max_bytes": 2147483648,
+      "download_bytes": 914429354,
+      "archives": [],
+      "files": 9,
+      "prepare_seconds": 53.7,
+      "per_episode": [
+        {
+          "id": "0",
+          "streams": {
+            "action": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                7
+              ],
+              "length": 26
+            },
+            "annotation.tasks": {
+              "record": 1
+            },
+            "episode_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 26
+            },
+            "frame_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 26
+            },
+            "index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 26
+            },
+            "observation.images.image_0": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                256,
+                256,
+                3
+              ],
+              "length": 26
+            },
+            "observation.images.image_1": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                256,
+                256,
+                3
+              ],
+              "length": 26
+            },
+            "observation.images.image_2": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                256,
+                256,
+                3
+              ],
+              "length": 26
+            },
+            "observation.images.image_3": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                256,
+                256,
+                3
+              ],
+              "length": 26
+            },
+            "observation.state": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                8
+              ],
+              "length": 26
+            },
+            "task_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 26
+            },
+            "timestamp": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                1
+              ],
+              "length": 26
+            }
+          },
+          "values_equal_source_parquet": [
+            "observation.state",
+            "action",
+            "timestamp",
+            "frame_index",
+            "episode_index",
+            "index",
+            "task_index"
+          ],
+          "values_differ_from_source_parquet": [],
+          "frames": {
+            "observation.images.image_3": {
+              "steps": [
+                0,
+                13,
+                25
+              ],
+              "shape": [
+                256,
+                256,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "observation.images.image_2": {
+              "steps": [
+                0,
+                13,
+                25
+              ],
+              "shape": [
+                256,
+                256,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                126.58,
+                124.99,
+                124.29
+              ]
+            },
+            "observation.images.image_1": {
+              "steps": [
+                0,
+                13,
+                25
+              ],
+              "shape": [
+                256,
+                256,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                114.19,
+                114.76,
+                117.01
+              ]
+            },
+            "observation.images.image_0": {
+              "steps": [
+                0,
+                13,
+                25
+              ],
+              "shape": [
+                256,
+                256,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                125.28,
+                125.28,
+                124.45
+              ]
+            }
+          },
+          "task_record": {
+            "scope": [
+              0,
+              26
+            ],
+            "tasks": [
+              "put small spoon from basket to tray"
+            ],
+            "in_meta_tasks": true
+          },
+          "probe": {
+            "action_min": [
+              -0.009399999864399433,
+              -0.028999999165534973,
+              -0.037700001150369644,
+              -0.1404999941587448,
+              -0.08340000361204147,
+              -0.07259999960660934,
+              0.0
+            ],
+            "action_max": [
+              0.020800000056624413,
+              0.011500000022351742,
+              0.043800000101327896,
+              0.03420000150799751,
+              0.052299998700618744,
+              0.1290999948978424,
+              1.0
+            ],
+            "action_distinct_values_per_dim": [
+              26,
+              26,
+              26,
+              26,
+              26,
+              26,
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "benchmark": "libero",
+      "release": "molmoact2-v3",
+      "collection": "all",
+      "preset": "libero-molmoact2/all",
+      "revision": "fe3ead447f44c0ea950396360b304cc2fb6be8f8",
+      "episodes": [
+        0,
+        1692
+      ],
+      "max_bytes": 1073741824,
+      "download_bytes": 149068074,
+      "archives": [],
+      "files": 6,
+      "prepare_seconds": 15.8,
+      "per_episode": [
+        {
+          "id": "0",
+          "streams": {
+            "action": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                7
+              ],
+              "length": 214
+            },
+            "annotation.tasks": {
+              "record": 1
+            },
+            "episode_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 214
+            },
+            "frame_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 214
+            },
+            "index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 214
+            },
+            "observation.images.image": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                256,
+                256,
+                3
+              ],
+              "length": 214
+            },
+            "observation.images.wrist_image": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                256,
+                256,
+                3
+              ],
+              "length": 214
+            },
+            "observation.state": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                8
+              ],
+              "length": 214
+            },
+            "task_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 214
+            },
+            "timestamp": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                1
+              ],
+              "length": 214
+            }
+          },
+          "values_equal_source_parquet": [
+            "observation.state",
+            "action",
+            "timestamp",
+            "frame_index",
+            "episode_index",
+            "index",
+            "task_index"
+          ],
+          "values_differ_from_source_parquet": [],
+          "frames": {
+            "observation.images.image": {
+              "steps": [
+                0,
+                107,
+                213
+              ],
+              "shape": [
+                256,
+                256,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                69.24,
+                66.77,
+                65.03
+              ]
+            },
+            "observation.images.wrist_image": {
+              "steps": [
+                0,
+                107,
+                213
+              ],
+              "shape": [
+                256,
+                256,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                68.71,
+                68.14,
+                75.71
+              ]
+            }
+          },
+          "task_record": {
+            "scope": [
+              0,
+              214
+            ],
+            "tasks": [
+              "put the white mug on the left plate and put the yellow and white mug on the right plate"
+            ],
+            "in_meta_tasks": true
+          },
+          "probe": {
+            "action_min": [
+              -0.39640000462532043,
+              -0.728600025177002,
+              -0.551800012588501,
+              -0.12319999933242798,
+              -0.07289999723434448,
+              -0.09749999642372131,
+              -1.0
+            ],
+            "action_max": [
+              0.4740999937057495,
+              0.792900025844574,
+              0.6481999754905701,
+              0.06109999865293503,
+              0.1136000007390976,
+              0.0471000000834465,
+              1.0
+            ],
+            "action_distinct_values_per_dim": [
+              107,
+              147,
+              152,
+              78,
+              93,
+              88,
+              2
+            ]
+          }
+        },
+        {
+          "id": "1692",
+          "streams": {
+            "action": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                7
+              ],
+              "length": 109
+            },
+            "annotation.tasks": {
+              "record": 1
+            },
+            "episode_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 109
+            },
+            "frame_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 109
+            },
+            "index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 109
+            },
+            "observation.images.image": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                256,
+                256,
+                3
+              ],
+              "length": 109
+            },
+            "observation.images.wrist_image": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                256,
+                256,
+                3
+              ],
+              "length": 109
+            },
+            "observation.state": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                8
+              ],
+              "length": 109
+            },
+            "task_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 109
+            },
+            "timestamp": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                1
+              ],
+              "length": 109
+            }
+          },
+          "values_equal_source_parquet": [
+            "observation.state",
+            "action",
+            "timestamp",
+            "frame_index",
+            "episode_index",
+            "index",
+            "task_index"
+          ],
+          "values_differ_from_source_parquet": [],
+          "frames": {
+            "observation.images.image": {
+              "steps": [
+                0,
+                54,
+                108
+              ],
+              "shape": [
+                256,
+                256,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                118.93,
+                118.81,
+                116.11
+              ]
+            },
+            "observation.images.wrist_image": {
+              "steps": [
+                0,
+                54,
+                108
+              ],
+              "shape": [
+                256,
+                256,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                124.46,
+                133.23,
+                132.7
+              ]
+            }
+          },
+          "task_record": {
+            "scope": [
+              0,
+              109
+            ],
+            "tasks": [
+              "pick up the black bowl on the ramekin and place it on the plate"
+            ],
+            "in_meta_tasks": true
+          },
+          "probe": {
+            "action_min": [
+              -0.6991000175476074,
+              -0.12860000133514404,
+              -0.9375,
+              -0.11569999903440475,
+              -0.16820000112056732,
+              -0.1467999964952469,
+              -1.0
+            ],
+            "action_max": [
+              0.9375,
+              0.75,
+              0.814300000667572,
+              0.10180000215768814,
+              0.16290000081062317,
+              0.031099999323487282,
+              1.0
+            ],
+            "action_distinct_values_per_dim": [
+              86,
+              70,
+              91,
+              62,
+              71,
+              75,
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "benchmark": "so100",
+      "release": "molmoact2-community",
+      "collection": "00ri/so100_battery",
+      "preset": "so100/00ri/so100_battery",
+      "revision": "f619ae763ab6c4e7488c32a4c51f99246a761f5d",
+      "episodes": [
+        0
+      ],
+      "max_bytes": 1073741824,
+      "download_bytes": 3369304,
+      "archives": [],
+      "files": 6,
+      "prepare_seconds": 8.8,
+      "per_episode": [
+        {
+          "id": "0",
+          "streams": {
+            "action": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 554
+            },
+            "annotation.tasks": {
+              "record": 1
+            },
+            "episode_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 554
+            },
+            "frame_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 554
+            },
+            "index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 554
+            },
+            "observation.images.laptop": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "length": 554
+            },
+            "observation.images.phone": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "length": 554
+            },
+            "observation.state": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 554
+            },
+            "task_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 554
+            },
+            "timestamp": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                1
+              ],
+              "length": 554
+            }
+          },
+          "values_equal_source_parquet": [
+            "action",
+            "observation.state",
+            "timestamp",
+            "frame_index",
+            "episode_index",
+            "index",
+            "task_index"
+          ],
+          "values_differ_from_source_parquet": [],
+          "frames": {
+            "observation.images.laptop": {
+              "steps": [
+                0,
+                277,
+                553
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                150.24,
+                144.92,
+                151.51
+              ]
+            },
+            "observation.images.phone": {
+              "steps": [
+                0,
+                277,
+                553
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                155.67,
+                149.32,
+                156.82
+              ]
+            }
+          },
+          "task_record": {
+            "scope": [
+              0,
+              554
+            ],
+            "tasks": [
+              "Grasp a battery and put it in the bin."
+            ],
+            "in_meta_tasks": true
+          },
+          "probe": {
+            "state_dim": [
+              6
+            ],
+            "action_dim": [
+              6
+            ],
+            "action_equals_state": false,
+            "action_t_vs_state_t_plus_1": {
+              "equal_steps": "0/553",
+              "max_abs": 9.140625
+            },
+            "action_minus_state_max_abs": 11.07421875
+          }
+        }
+      ]
+    },
+    {
+      "benchmark": "so100",
+      "release": "molmoact2-community",
+      "collection": "aaaRick/so100_test613sec",
+      "preset": "so100/aaaRick/so100_test613sec",
+      "revision": "b24a8c8ab28cf87a26c99ca35a2d9a87a1db9f5a",
+      "episodes": [
+        0
+      ],
+      "max_bytes": 1073741824,
+      "download_bytes": 4263405,
+      "archives": [],
+      "files": 6,
+      "prepare_seconds": 9.6,
+      "per_episode": [
+        {
+          "id": "0",
+          "streams": {
+            "action": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 486
+            },
+            "annotation.tasks": {
+              "record": 1
+            },
+            "episode_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 486
+            },
+            "frame_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 486
+            },
+            "index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 486
+            },
+            "observation.images.laptop": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "length": 486
+            },
+            "observation.images.phone": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "length": 486
+            },
+            "observation.state": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 486
+            },
+            "task_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 486
+            },
+            "timestamp": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                1
+              ],
+              "length": 486
+            }
+          },
+          "values_equal_source_parquet": [
+            "action",
+            "observation.state",
+            "timestamp",
+            "frame_index",
+            "episode_index",
+            "index",
+            "task_index"
+          ],
+          "values_differ_from_source_parquet": [],
+          "frames": {
+            "observation.images.laptop": {
+              "steps": [
+                0,
+                243,
+                485
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                152.88,
+                147.75,
+                148.03
+              ]
+            },
+            "observation.images.phone": {
+              "steps": [
+                0,
+                243,
+                485
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                158.91,
+                156.83,
+                158.47
+              ]
+            }
+          },
+          "task_record": {
+            "scope": [
+              0,
+              486
+            ],
+            "tasks": [
+              "Grasp a tape and put it in the drawing circle."
+            ],
+            "in_meta_tasks": true
+          },
+          "probe": {
+            "state_dim": [
+              6
+            ],
+            "action_dim": [
+              6
+            ],
+            "action_equals_state": false,
+            "action_t_vs_state_t_plus_1": {
+              "equal_steps": "0/485",
+              "max_abs": 8.349609375
+            },
+            "action_minus_state_max_abs": 11.513671875
+          }
+        }
+      ]
+    },
+    {
+      "benchmark": "so100",
+      "release": "molmoact2-community",
+      "collection": "kozakvoj/so101_test5",
+      "preset": "so100/kozakvoj/so101_test5",
+      "revision": "745dad983c013b0dec4676d376e6313e0599d16f",
+      "episodes": [
+        0
+      ],
+      "max_bytes": 1073741824,
+      "download_bytes": 9414492,
+      "archives": [],
+      "files": 5,
+      "prepare_seconds": 8.1,
+      "per_episode": [
+        {
+          "id": "0",
+          "streams": {
+            "action": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 566
+            },
+            "annotation.tasks": {
+              "record": 1
+            },
+            "episode_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 566
+            },
+            "frame_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 566
+            },
+            "index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 566
+            },
+            "observation.images.front": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "length": 566
+            },
+            "observation.state": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 566
+            },
+            "task_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 566
+            },
+            "timestamp": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                1
+              ],
+              "length": 566
+            }
+          },
+          "values_equal_source_parquet": [
+            "action",
+            "observation.state",
+            "timestamp",
+            "frame_index",
+            "episode_index",
+            "index",
+            "task_index"
+          ],
+          "values_differ_from_source_parquet": [],
+          "frames": {
+            "observation.images.front": {
+              "steps": [
+                0,
+                283,
+                565
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                76.43,
+                86.64,
+                82.85
+              ]
+            }
+          },
+          "task_record": {
+            "scope": [
+              0,
+              566
+            ],
+            "tasks": [
+              "Grasp a lego block and put it in the bin."
+            ],
+            "in_meta_tasks": true
+          },
+          "probe": {
+            "state_dim": [
+              6
+            ],
+            "action_dim": [
+              6
+            ],
+            "action_equals_state": false,
+            "action_t_vs_state_t_plus_1": {
+              "equal_steps": "0/565",
+              "max_abs": 10.01953125
+            },
+            "action_minus_state_max_abs": 14.150390625
+          }
+        }
+      ]
+    },
+    {
+      "benchmark": "so100",
+      "release": "molmoact2-community",
+      "collection": "zheng6677/new_so101_test1",
+      "preset": "so100/zheng6677/new_so101_test1",
+      "revision": "22a14614b5004f8087183e282c78318bcb87b9a6",
+      "episodes": [
+        0
+      ],
+      "max_bytes": 1073741824,
+      "download_bytes": 9068995,
+      "archives": [],
+      "files": 6,
+      "prepare_seconds": 10.4,
+      "per_episode": [
+        {
+          "id": "0",
+          "streams": {
+            "action": {
+              "kind": "action",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 715
+            },
+            "annotation.tasks": {
+              "record": 1
+            },
+            "episode_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 715
+            },
+            "frame_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 715
+            },
+            "index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 715
+            },
+            "observation.images.left": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "length": 715
+            },
+            "observation.images.top": {
+              "kind": "image",
+              "dtype": "uint8",
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "length": 715
+            },
+            "observation.state": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                6
+              ],
+              "length": 715
+            },
+            "task_index": {
+              "kind": "source",
+              "dtype": "int64",
+              "shape": [
+                1
+              ],
+              "length": 715
+            },
+            "timestamp": {
+              "kind": "source",
+              "dtype": "float32",
+              "shape": [
+                1
+              ],
+              "length": 715
+            }
+          },
+          "values_equal_source_parquet": [
+            "action",
+            "observation.state",
+            "timestamp",
+            "frame_index",
+            "episode_index",
+            "index",
+            "task_index"
+          ],
+          "values_differ_from_source_parquet": [],
+          "frames": {
+            "observation.images.top": {
+              "steps": [
+                0,
+                357,
+                714
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                80.8,
+                77.27,
+                81.01
+              ]
+            },
+            "observation.images.left": {
+              "steps": [
+                0,
+                357,
+                714
+              ],
+              "shape": [
+                480,
+                640,
+                3
+              ],
+              "dtype": "uint8",
+              "mean": [
+                100.3,
+                110.68,
+                100.1
+              ]
+            }
+          },
+          "task_record": {
+            "scope": [
+              0,
+              715
+            ],
+            "tasks": [
+              "Grasp a lego block and put it in the bin."
+            ],
+            "in_meta_tasks": true
+          },
+          "probe": {
+            "state_dim": [
+              6
+            ],
+            "action_dim": [
+              6
+            ],
+            "action_equals_state": false,
+            "action_t_vs_state_t_plus_1": {
+              "equal_steps": "0/714",
+              "max_abs": 13.53243350982666
+            },
+            "action_minus_state_max_abs": 16.69921875
+          }
+        }
+      ]
+    }
+  ],
+  "libero_episode_totals": {
+    "molmoact2-v3": {
+      "episodes": 1693,
+      "frames": 273465
+    },
+    "ipec-no-noops-v1": {
+      "spatial": {
+        "episodes": 432,
+        "frames": 52970
+      },
+      "object": {
+        "episodes": 454,
+        "frames": 66984
+      },
+      "goal": {
+        "episodes": 428,
+        "frames": 52042
+      },
+      "10": {
+        "episodes": 379,
+        "frames": 101469
+      }
+    },
+    "ipec_total_episodes": 1693
+  },
+  "so100_manifest": {
+    "pinned": 1206,
+    "coverage": "1206 of the 1220 community repositories in MolmoAct2's list, each pinned at its head when cataloged; the rest were unreachable. Their LeRobot versions, cameras and joint conventions vary by repository."
+  }
+}

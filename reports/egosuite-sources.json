@@ -1,0 +1,465 @@
+{
+ "script": "scripts/checks/egosuite.py",
+ "argv": [
+  "--root",
+  "<DATA_ROOT>",
+  "--collection",
+  "EgoStandard/mcap",
+  "--collection",
+  "EgoStandard-body/mcap",
+  "--scan",
+  "300"
+ ],
+ "commit": "9bdee296dfd1cff50a9d19c74e76366b355fefa3",
+ "environment": {
+  "epishelf": "0.2.0",
+  "pyav": "18.1.0",
+  "pyarrow": "25.0.1",
+  "mcap": "1.5.0",
+  "mcap-protobuf-support": "0.5.4",
+  "protobuf": "7.36.2"
+ },
+ "conversion": {
+  "rate": 20,
+  "size": [
+   364,
+   480
+  ],
+  "encoding": "mp4/h264:crf=20:gop=10"
+ },
+ "collections": [
+  {
+   "prefix": "EgoStandard/mcap",
+   "episodes_under_root": 134300,
+   "episodes_held_twice": 228,
+   "chosen": {
+    "30 fps, hands only": "000071f9-007f-4d5c-b201-977bc53fcfc4",
+    "25 fps, hands only": "00025d1d-a1f4-46d8-93f8-f70ff15b87ef"
+   },
+   "convert_seconds": 59.1,
+   "converted_bytes": 11667920,
+   "source_bytes": 101520456,
+   "verification": {
+    "episodes": 2,
+    "samples_compared": 66,
+    "result": "values and lossless images equal; lossy images measured",
+    "records_compared": 23,
+    "lossy": {
+     "sensor.camera.head_left.video": {
+      "psnr_db_min": 31.81,
+      "max_abs_diff": 100
+     }
+    }
+   },
+   "recorded_converter": {
+    "script": "scripts/convert/egosuite.py",
+    "version": 1,
+    "commit": "9bdee296dfd1cff50a9d19c74e76366b355fefa3",
+    "arguments": {
+     "rate": 20.0,
+     "size": [
+      364,
+      480
+     ],
+     "cameras": [
+      "head_left"
+     ],
+     "encoding": "mp4/h264:crf=20:gop=10",
+     "uuids": 2
+    },
+    "resampling": {
+     "profile": "egosuite/latest-frame@1",
+     "rate_hz": 20.0,
+     "period_ns": 50000000,
+     "fidelity": "lossy",
+     "resize": {
+      "size": [
+       364,
+       480
+      ],
+      "filter": "swscale area"
+     }
+    }
+   },
+   "recorded_profile": {
+    "profile": "egosuite/latest-frame@1",
+    "rate_hz": 20.0,
+    "period_ns": 50000000,
+    "fidelity": "lossy",
+    "resize": {
+     "size": [
+      364,
+      480
+     ],
+     "filter": "swscale area"
+    }
+   },
+   "episode_counts": [
+    {
+     "id": "000071f9-007f-4d5c-b201-977bc53fcfc4",
+     "source_frames": 1330,
+     "ticks": 887,
+     "frames_repeated": 0,
+     "frames_skipped": 443,
+     "max_lag_ns": 16667001
+    },
+    {
+     "id": "00025d1d-a1f4-46d8-93f8-f70ff15b87ef",
+     "source_frames": 435,
+     "ticks": 348,
+     "frames_repeated": 0,
+     "frames_skipped": 87,
+     "max_lag_ns": 30000001
+    }
+   ],
+   "episodes": [
+    {
+     "id": "000071f9-007f-4d5c-b201-977bc53fcfc4",
+     "bytes": 59784181,
+     "source_frames": 1330,
+     "ticks": 887,
+     "log_time_equals_publish_time_and_header_ts": true,
+     "frames_with_every_topic": 1330,
+     "converted_length_equals_ticks": true,
+     "source_frames_equal_independent_selection": true,
+     "values_equal_independent_read": {
+      "/pose/head": true,
+      "/pose/headcam": true,
+      "/pose/left_hand": true,
+      "/pose/right_eye_cam": true,
+      "/pose/right_hand": true,
+      "/sensor/camera/head_left/intrinsic": true,
+      "/sensor/camera/head_left/extrinsic": true,
+      "/annotation/bad_frame/pose/hand": true
+     },
+     "bad_hand": {
+      "flagged_source_frames": 0,
+      "flagged_ticks": 0,
+      "records": 0,
+      "problem_types": []
+     },
+     "video": {
+      "packets": 1330,
+      "frames_decoded": 1330,
+      "converted_shape": [
+       887,
+       364,
+       480,
+       3
+      ],
+      "psnr_db_against_the_selected_frame": [
+       37.16,
+       38.8
+      ],
+      "psnr_db_against_the_previous_tick_frame_median": 29.43,
+      "ticks_closest_to_their_own_frame": 886,
+      "ticks_compared_with_a_neighbour": 886
+     },
+     "head_relative_to_headcam_max_deviation": 1.2232556904391567e-07,
+     "right_eye_in_headcam_m": [
+      0.06393,
+      -4e-05,
+      0.0002
+     ],
+     "rate": {
+      "measured_fps": 30.0,
+      "interval_ns": [
+       33332999,
+       33334001
+      ]
+     },
+     "segments": {
+      "messages": 2,
+      "records": 2,
+      "logged_at_first_frame_plus_start_time": true
+     },
+     "selection_equals_the_five_topic_rule": true
+    },
+    {
+     "id": "00025d1d-a1f4-46d8-93f8-f70ff15b87ef",
+     "bytes": 41736275,
+     "source_frames": 435,
+     "ticks": 348,
+     "log_time_equals_publish_time_and_header_ts": true,
+     "frames_with_every_topic": 435,
+     "converted_length_equals_ticks": true,
+     "source_frames_equal_independent_selection": true,
+     "values_equal_independent_read": {
+      "/pose/head": true,
+      "/pose/headcam": true,
+      "/pose/left_hand": true,
+      "/pose/right_eye_cam": true,
+      "/pose/right_hand": true,
+      "/sensor/camera/head_left/intrinsic": true,
+      "/sensor/camera/head_left/extrinsic": true,
+      "/annotation/bad_frame/pose/hand": true
+     },
+     "bad_hand": {
+      "flagged_source_frames": 20,
+      "flagged_ticks": 17,
+      "records": 17,
+      "problem_types": [
+       "left:occlusion"
+      ]
+     },
+     "video": {
+      "packets": 435,
+      "frames_decoded": 435,
+      "converted_shape": [
+       348,
+       364,
+       480,
+       3
+      ],
+      "psnr_db_against_the_selected_frame": [
+       31.81,
+       33.62
+      ],
+      "psnr_db_against_the_previous_tick_frame_median": 20.55,
+      "ticks_closest_to_their_own_frame": 347,
+      "ticks_compared_with_a_neighbour": 347
+     },
+     "head_relative_to_headcam_max_deviation": 5.674565866677084e-08,
+     "right_eye_in_headcam_m": [
+      0.06392,
+      -0.00038,
+      0.00037
+     ],
+     "rate": {
+      "measured_fps": 25.0,
+      "interval_ns": [
+       39999999,
+       40000001
+      ]
+     },
+     "segments": {
+      "messages": 4,
+      "records": 4,
+      "logged_at_first_frame_plus_start_time": true
+     },
+     "selection_equals_the_five_topic_rule": true
+    }
+   ]
+  },
+  {
+   "prefix": "EgoStandard-body/mcap",
+   "episodes_under_root": 11973,
+   "episodes_held_twice": 0,
+   "chosen": {
+    "30 fps, body": "000111e9-3d9d-476f-a2aa-29754296a672",
+    "25 fps, body": "00062f8d-8e77-4302-9970-505eb69f0a60"
+   },
+   "convert_seconds": 48.5,
+   "converted_bytes": 9982529,
+   "source_bytes": 71066501,
+   "verification": {
+    "episodes": 2,
+    "samples_compared": 96,
+    "result": "values and lossless images equal; lossy images measured",
+    "records_compared": 169,
+    "lossy": {
+     "sensor.camera.head_left.video": {
+      "psnr_db_min": 39.49,
+      "max_abs_diff": 39
+     }
+    }
+   },
+   "recorded_converter": {
+    "script": "scripts/convert/egosuite.py",
+    "version": 1,
+    "commit": "9bdee296dfd1cff50a9d19c74e76366b355fefa3",
+    "arguments": {
+     "rate": 20.0,
+     "size": [
+      364,
+      480
+     ],
+     "cameras": [
+      "head_left"
+     ],
+     "encoding": "mp4/h264:crf=20:gop=10",
+     "uuids": 2
+    },
+    "resampling": {
+     "profile": "egosuite/latest-frame@1",
+     "rate_hz": 20.0,
+     "period_ns": 50000000,
+     "fidelity": "lossy",
+     "resize": {
+      "size": [
+       364,
+       480
+      ],
+      "filter": "swscale area"
+     }
+    }
+   },
+   "recorded_profile": {
+    "profile": "egosuite/latest-frame@1",
+    "rate_hz": 20.0,
+    "period_ns": 50000000,
+    "fidelity": "lossy",
+    "resize": {
+     "size": [
+      364,
+      480
+     ],
+     "filter": "swscale area"
+    }
+   },
+   "episode_counts": [
+    {
+     "id": "000111e9-3d9d-476f-a2aa-29754296a672",
+     "source_frames": 1133,
+     "ticks": 755,
+     "frames_repeated": 0,
+     "frames_skipped": 378,
+     "max_lag_ns": 16667001
+    },
+    {
+     "id": "00062f8d-8e77-4302-9970-505eb69f0a60",
+     "source_frames": 500,
+     "ticks": 400,
+     "frames_repeated": 0,
+     "frames_skipped": 100,
+     "max_lag_ns": 30000001
+    }
+   ],
+   "episodes": [
+    {
+     "id": "000111e9-3d9d-476f-a2aa-29754296a672",
+     "bytes": 50040887,
+     "source_frames": 1133,
+     "ticks": 755,
+     "log_time_equals_publish_time_and_header_ts": true,
+     "frames_with_every_topic": 1133,
+     "converted_length_equals_ticks": true,
+     "source_frames_equal_independent_selection": true,
+     "values_equal_independent_read": {
+      "/pose/body": true,
+      "/pose/head": true,
+      "/pose/headcam": true,
+      "/pose/left_hand": true,
+      "/pose/lower_body": true,
+      "/pose/right_eye_cam": true,
+      "/pose/right_hand": true,
+      "/pose/upper_body": true,
+      "/sensor/camera/head_left/intrinsic": true,
+      "/sensor/camera/head_left/extrinsic": true,
+      "/annotation/bad_frame/pose/hand": true
+     },
+     "bad_hand": {
+      "flagged_source_frames": 0,
+      "flagged_ticks": 0,
+      "records": 0,
+      "problem_types": []
+     },
+     "video": {
+      "packets": 1133,
+      "frames_decoded": 1133,
+      "converted_shape": [
+       755,
+       364,
+       480,
+       3
+      ],
+      "psnr_db_against_the_selected_frame": [
+       39.21,
+       39.93
+      ],
+      "psnr_db_against_the_previous_tick_frame_median": 28.38,
+      "ticks_closest_to_their_own_frame": 754,
+      "ticks_compared_with_a_neighbour": 754
+     },
+     "head_relative_to_headcam_max_deviation": 2.8841675009448446e-07,
+     "right_eye_in_headcam_m": [
+      0.06399,
+      0.00034,
+      0.00025
+     ],
+     "body_is_upper_then_lower": false,
+     "rate": {
+      "measured_fps": 30.0,
+      "interval_ns": [
+       33332999,
+       33334001
+      ]
+     },
+     "segments": {
+      "messages": 6,
+      "records": 6,
+      "logged_at_first_frame_plus_start_time": true
+     },
+     "selection_equals_the_five_topic_rule": true
+    },
+    {
+     "id": "00062f8d-8e77-4302-9970-505eb69f0a60",
+     "bytes": 21025614,
+     "source_frames": 500,
+     "ticks": 400,
+     "log_time_equals_publish_time_and_header_ts": true,
+     "frames_with_every_topic": 500,
+     "converted_length_equals_ticks": true,
+     "source_frames_equal_independent_selection": true,
+     "values_equal_independent_read": {
+      "/pose/body": true,
+      "/pose/head": true,
+      "/pose/headcam": true,
+      "/pose/left_hand": true,
+      "/pose/lower_body": true,
+      "/pose/right_eye_cam": true,
+      "/pose/right_hand": true,
+      "/pose/upper_body": true,
+      "/sensor/camera/head_left/intrinsic": true,
+      "/sensor/camera/head_left/extrinsic": true,
+      "/annotation/bad_frame/pose/hand": true
+     },
+     "bad_hand": {
+      "flagged_source_frames": 0,
+      "flagged_ticks": 0,
+      "records": 0,
+      "problem_types": []
+     },
+     "video": {
+      "packets": 500,
+      "frames_decoded": 500,
+      "converted_shape": [
+       400,
+       364,
+       480,
+       3
+      ],
+      "psnr_db_against_the_selected_frame": [
+       39.49,
+       40.26
+      ],
+      "psnr_db_against_the_previous_tick_frame_median": 32.42,
+      "ticks_closest_to_their_own_frame": 398,
+      "ticks_compared_with_a_neighbour": 399
+     },
+     "head_relative_to_headcam_max_deviation": 5.135509134786276e-08,
+     "right_eye_in_headcam_m": [
+      0.06422,
+      -0.00015,
+      0.00041
+     ],
+     "body_is_upper_then_lower": false,
+     "rate": {
+      "measured_fps": 25.0,
+      "interval_ns": [
+       39999999,
+       40000001
+      ]
+     },
+     "segments": {
+      "messages": 4,
+      "records": 4,
+      "logged_at_first_frame_plus_start_time": true
+     },
+     "selection_equals_the_five_topic_rule": true
+    }
+   ]
+  }
+ ],
+ "peak_rss_bytes": 1692168192
+}

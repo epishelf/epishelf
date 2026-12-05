@@ -1,0 +1,509 @@
+{
+ "script": "scripts/checks/droid_rlds.py",
+ "argv": [],
+ "commit": "a52464cc08f20b874b75cb5269724c8d21e81914",
+ "environment": {
+  "epishelf": "0.1.0",
+  "pyav": "18.1.0",
+  "pyarrow": "25.0.1"
+ },
+ "cadene": {
+  "address": "droid/cadene-1.0.0/all",
+  "repo": "cadene/droid",
+  "revision": "c8fbc029c9786fd4377ea20d9535e86d88199c0f",
+  "path": ""
+ },
+ "rlds": {
+  "release": "https://storage.googleapis.com/gresearch/robotics/droid/1.0.0",
+  "builder": {
+   "name": "r2d2_faceblur",
+   "version": "1.4.0"
+  }
+ },
+ "episodes": [
+  {
+   "episode": 0,
+   "rlds": {
+    "shard": 0,
+    "record": 0,
+    "offset": 0,
+    "object": {
+     "generation": "1710518471729835",
+     "size": "872321682",
+     "md5Hash": "eH7ohETyu36wCr3pe5V8xg==",
+     "crc32c": "A7A67g=="
+    }
+   },
+   "rlds_file_path": "gs://xembodiment_data/r2d2/r2d2-data-full/TRI/success/2024-02-08/Thu_Feb__8_16:38:30_2024/trajectory.h5",
+   "length": [240, 240],
+   "relations": {
+    "observation.state[:6] = observation/cartesian_position": {
+     "equal": true,
+     "max_abs_difference": 0.0
+    },
+    "observation.state[6] = 0": {
+     "equal": true,
+     "max_abs_difference": 0.0
+    },
+    "observation.state[7] = observation/gripper_position": {
+     "equal": true,
+     "max_abs_difference": 0.0
+    },
+    "action[:6] = action_dict/cartesian_velocity": {
+     "equal": true,
+     "max_abs_difference": 0.0
+    },
+    "action[6] = 1 - action_dict/gripper_position": {
+     "equal": true,
+     "max_abs_difference": 0.0
+    },
+    "action[6] = action_dict/gripper_position": {
+     "equal": false,
+     "max_abs_difference": 1.0
+    },
+    "rlds action = action_dict/cartesian_position + gripper_position": {
+     "equal": true
+    }
+   },
+   "language": {
+    "cadene_tasks": [""],
+    "rlds": {
+     "language_instruction": [""],
+     "language_instruction_2": [""],
+     "language_instruction_3": [""]
+    }
+   },
+   "cameras": {
+    "steps": [0, 120, 239],
+    "exterior_image_1_left": {
+     "psnr_db": {
+      "exterior_image_1_left": [10.28, 10.74, 10.46],
+      "exterior_image_2_left": [37.57, 36.8, 37.72],
+      "wrist_image_left": [10.81, 11.0, 9.49]
+     },
+     "matches": "exterior_image_2_left"
+    },
+    "exterior_image_2_left": {
+     "psnr_db": {
+      "exterior_image_1_left": [37.73, 37.05, 37.62],
+      "exterior_image_2_left": [10.31, 10.76, 10.47],
+      "wrist_image_left": [10.2, 10.04, 9.01]
+     },
+     "matches": "exterior_image_1_left"
+    },
+    "wrist_image_left": {
+     "psnr_db": {
+      "exterior_image_1_left": [10.15, 10.02, 9.02],
+      "exterior_image_2_left": [10.8, 10.98, 9.52],
+      "wrist_image_left": [36.95, 37.13, 38.03]
+     },
+     "matches": "wrist_image_left"
+    }
+   }
+  },
+  {
+   "episode": 1,
+   "rlds": {
+    "shard": 0,
+    "record": 1,
+    "offset": 16940700,
+    "object": {
+     "generation": "1710518471729835",
+     "size": "872321682",
+     "md5Hash": "eH7ohETyu36wCr3pe5V8xg==",
+     "crc32c": "A7A67g=="
+    }
+   },
+   "rlds_file_path": "gs://xembodiment_data/r2d2/r2d2-data-full/TRI/success/2024-02-21/Wed_Feb_21_11:53:22_2024/trajectory.h5",
+   "length": [193, 193],
+   "relations": {
+    "observation.state[:6] = observation/cartesian_position": {
+     "equal": true,
+     "max_abs_difference": 0.0
+    },
+    "observation.state[6] = 0": {
+     "equal": true,
+     "max_abs_difference": 0.0
+    },
+    "observation.state[7] = observation/gripper_position": {
+     "equal": true,
+     "max_abs_difference": 0.0
+    },
+    "action[:6] = action_dict/cartesian_velocity": {
+     "equal": true,
+     "max_abs_difference": 0.0
+    },
+    "action[6] = 1 - action_dict/gripper_position": {
+     "equal": true,
+     "max_abs_difference": 0.0
+    },
+    "action[6] = action_dict/gripper_position": {
+     "equal": false,
+     "max_abs_difference": 1.0
+    },
+    "rlds action = action_dict/cartesian_position + gripper_position": {
+     "equal": true
+    }
+   },
+   "language": {
+    "cadene_tasks": [""],
+    "rlds": {
+     "language_instruction": [""],
+     "language_instruction_2": [""],
+     "language_instruction_3": [""]
+    }
+   },
+   "cameras": {
+    "steps": [0, 96, 192],
+    "exterior_image_1_left": {
+     "psnr_db": {
+      "exterior_image_1_left": [8.68, 9.21, 9.08],
+      "exterior_image_2_left": [36.06, 35.72, 35.78],
+      "wrist_image_left": [6.9, 6.74, 7.43]
+     },
+     "matches": "exterior_image_2_left"
+    },
+    "exterior_image_2_left": {
+     "psnr_db": {
+      "exterior_image_1_left": [36.67, 36.0, 35.81],
+      "exterior_image_2_left": [8.67, 9.2, 9.08],
+      "wrist_image_left": [7.28, 9.28, 8.18]
+     },
+     "matches": "exterior_image_1_left"
+    },
+    "wrist_image_left": {
+     "psnr_db": {
+      "exterior_image_1_left": [7.24, 9.32, 8.24],
+      "exterior_image_2_left": [6.85, 6.75, 7.47],
+      "wrist_image_left": [38.47, 37.86, 38.09]
+     },
+     "matches": "wrist_image_left"
+    }
+   }
+  },
+  {
+   "episode": 23058,
+   "rlds": {
+    "shard": 518,
+    "record": 13,
+    "offset": 190305730,
+    "object": {
+     "generation": "1710518473516433",
+     "size": "814015544",
+     "md5Hash": "CgFseQI+3xf4S69dq4mkrQ==",
+     "crc32c": "C9u4nA=="
+    }
+   },
+   "rlds_file_path": "gs://xembodiment_data/r2d2/r2d2-data-full/TRI/success/2024-01-29/Mon_Jan_29_15:24:01_2024/trajectory.h5",
+   "length": [342, 342],
+   "relations": {
+    "observation.state[:6] = observation/cartesian_position": {
+     "equal": true,
+     "max_abs_difference": 0.0
+    },
+    "observation.state[6] = 0": {
+     "equal": true,
+     "max_abs_difference": 0.0
+    },
+    "observation.state[7] = observation/gripper_position": {
+     "equal": true,
+     "max_abs_difference": 0.0
+    },
+    "action[:6] = action_dict/cartesian_velocity": {
+     "equal": true,
+     "max_abs_difference": 0.0
+    },
+    "action[6] = 1 - action_dict/gripper_position": {
+     "equal": true,
+     "max_abs_difference": 0.0
+    },
+    "action[6] = action_dict/gripper_position": {
+     "equal": false,
+     "max_abs_difference": 1.0
+    },
+    "rlds action = action_dict/cartesian_position + gripper_position": {
+     "equal": true
+    }
+   },
+   "language": {
+    "cadene_tasks": [""],
+    "rlds": {
+     "language_instruction": [""],
+     "language_instruction_2": [""],
+     "language_instruction_3": [""]
+    }
+   },
+   "cameras": {
+    "steps": [0, 171, 341],
+    "exterior_image_1_left": {
+     "psnr_db": {
+      "exterior_image_1_left": [9.7, 9.85, 9.9],
+      "exterior_image_2_left": [37.25, 34.9, 36.95],
+      "wrist_image_left": [8.18, 7.61, 8.78]
+     },
+     "matches": "exterior_image_2_left"
+    },
+    "exterior_image_2_left": {
+     "psnr_db": {
+      "exterior_image_1_left": [37.82, 36.4, 37.99],
+      "exterior_image_2_left": [9.69, 9.87, 9.91],
+      "wrist_image_left": [9.71, 8.69, 10.16]
+     },
+     "matches": "exterior_image_1_left"
+    },
+    "wrist_image_left": {
+     "psnr_db": {
+      "exterior_image_1_left": [9.53, 8.51, 10.01],
+      "exterior_image_2_left": [8.05, 7.49, 8.67],
+      "wrist_image_left": [37.31, 35.19, 36.54]
+     },
+     "matches": "wrist_image_left"
+    }
+   }
+  },
+  {
+   "episode": 46116,
+   "rlds": {
+    "shard": 1025,
+    "record": 30,
+    "offset": 498354273,
+    "object": {
+     "generation": "1710518478916316",
+     "size": "757818227",
+     "md5Hash": "GIcq1oHt4n94ElnsgQRB9Q==",
+     "crc32c": "ysGOjg=="
+    }
+   },
+   "rlds_file_path": "gs://xembodiment_data/r2d2/r2d2-data-full/REAL/failure/2023-07-15/Sat_Jul_15_14:11:04_2023/trajectory.h5",
+   "length": [275, 275],
+   "relations": {
+    "observation.state[:6] = observation/cartesian_position": {
+     "equal": true,
+     "max_abs_difference": 0.0
+    },
+    "observation.state[6] = 0": {
+     "equal": true,
+     "max_abs_difference": 0.0
+    },
+    "observation.state[7] = observation/gripper_position": {
+     "equal": true,
+     "max_abs_difference": 0.0
+    },
+    "action[:6] = action_dict/cartesian_velocity": {
+     "equal": true,
+     "max_abs_difference": 0.0
+    },
+    "action[6] = 1 - action_dict/gripper_position": {
+     "equal": true,
+     "max_abs_difference": 0.0
+    },
+    "action[6] = action_dict/gripper_position": {
+     "equal": false,
+     "max_abs_difference": 1.0
+    },
+    "rlds action = action_dict/cartesian_position + gripper_position": {
+     "equal": true
+    }
+   },
+   "language": {
+    "cadene_tasks": [""],
+    "rlds": {
+     "language_instruction": [""],
+     "language_instruction_2": [""],
+     "language_instruction_3": [""]
+    }
+   },
+   "cameras": {
+    "steps": [0, 137, 274],
+    "exterior_image_1_left": {
+     "psnr_db": {
+      "exterior_image_1_left": [37.02, 34.33, 36.34],
+      "exterior_image_2_left": [8.56, 8.26, 8.22],
+      "wrist_image_left": [8.74, 7.58, 9.99]
+     },
+     "matches": "exterior_image_1_left"
+    },
+    "exterior_image_2_left": {
+     "psnr_db": {
+      "exterior_image_1_left": [8.48, 8.19, 8.17],
+      "exterior_image_2_left": [35.68, 34.82, 35.15],
+      "wrist_image_left": [8.49, 7.92, 8.32]
+     },
+     "matches": "exterior_image_2_left"
+    },
+    "wrist_image_left": {
+     "psnr_db": {
+      "exterior_image_1_left": [8.64, 7.54, 9.95],
+      "exterior_image_2_left": [8.49, 7.95, 8.34],
+      "wrist_image_left": [35.51, 34.01, 36.7]
+     },
+     "matches": "wrist_image_left"
+    }
+   }
+  },
+  {
+   "episode": 69174,
+   "rlds": {
+    "shard": 1532,
+    "record": 34,
+    "offset": 629167164,
+    "object": {
+     "generation": "1710518477291330",
+     "size": "644393105",
+     "md5Hash": "koWztd+fF28sDDFdDqO4Bg==",
+     "crc32c": "rhbBKA=="
+    }
+   },
+   "rlds_file_path": "gs://xembodiment_data/r2d2/r2d2-data-full/TRI/success/2023-11-02/Thu_Nov__2_17:19:39_2023/trajectory.h5",
+   "length": [217, 217],
+   "relations": {
+    "observation.state[:6] = observation/cartesian_position": {
+     "equal": true,
+     "max_abs_difference": 0.0
+    },
+    "observation.state[6] = 0": {
+     "equal": true,
+     "max_abs_difference": 0.0
+    },
+    "observation.state[7] = observation/gripper_position": {
+     "equal": true,
+     "max_abs_difference": 0.0
+    },
+    "action[:6] = action_dict/cartesian_velocity": {
+     "equal": true,
+     "max_abs_difference": 0.0
+    },
+    "action[6] = 1 - action_dict/gripper_position": {
+     "equal": true,
+     "max_abs_difference": 0.0
+    },
+    "action[6] = action_dict/gripper_position": {
+     "equal": false,
+     "max_abs_difference": 1.0
+    },
+    "rlds action = action_dict/cartesian_position + gripper_position": {
+     "equal": true
+    }
+   },
+   "language": {
+    "cadene_tasks": ["Put the white lid on the green bottle."],
+    "rlds": {
+     "language_instruction": ["Put the white lid on the green bottle."],
+     "language_instruction_2": [""],
+     "language_instruction_3": [""]
+    }
+   },
+   "cameras": {
+    "steps": [0, 108, 216],
+    "exterior_image_1_left": {
+     "psnr_db": {
+      "exterior_image_1_left": [10.03, 10.59, 9.95],
+      "exterior_image_2_left": [35.8, 35.86, 35.3],
+      "wrist_image_left": [8.9, 11.55, 10.1]
+     },
+     "matches": "exterior_image_2_left"
+    },
+    "exterior_image_2_left": {
+     "psnr_db": {
+      "exterior_image_1_left": [37.04, 36.77, 36.28],
+      "exterior_image_2_left": [10.04, 10.66, 9.98],
+      "wrist_image_left": [10.26, 10.61, 11.43]
+     },
+     "matches": "exterior_image_1_left"
+    },
+    "wrist_image_left": {
+     "psnr_db": {
+      "exterior_image_1_left": [10.26, 10.43, 11.29],
+      "exterior_image_2_left": [8.92, 11.4, 10.03],
+      "wrist_image_left": [37.52, 38.31, 37.14]
+     },
+     "matches": "wrist_image_left"
+    }
+   }
+  },
+  {
+   "episode": 92232,
+   "rlds": {
+    "shard": 2047,
+    "record": 33,
+    "offset": 575002309,
+    "object": {
+     "generation": "1710518478989940",
+     "size": "584076072",
+     "md5Hash": "hPTS5gZHEZ7sjJ7cn4gQxA==",
+     "crc32c": "jmgBkw=="
+    }
+   },
+   "rlds_file_path": "gs://xembodiment_data/r2d2/r2d2-data-full/TRI/success/2024-02-14/Wed_Feb_14_10:31:07_2024/trajectory.h5",
+   "length": [125, 125],
+   "relations": {
+    "observation.state[:6] = observation/cartesian_position": {
+     "equal": true,
+     "max_abs_difference": 0.0
+    },
+    "observation.state[6] = 0": {
+     "equal": true,
+     "max_abs_difference": 0.0
+    },
+    "observation.state[7] = observation/gripper_position": {
+     "equal": true,
+     "max_abs_difference": 0.0
+    },
+    "action[:6] = action_dict/cartesian_velocity": {
+     "equal": true,
+     "max_abs_difference": 0.0
+    },
+    "action[6] = 1 - action_dict/gripper_position": {
+     "equal": true,
+     "max_abs_difference": 0.0
+    },
+    "action[6] = action_dict/gripper_position": {
+     "equal": false,
+     "max_abs_difference": 1.0
+    },
+    "rlds action = action_dict/cartesian_position + gripper_position": {
+     "equal": true
+    }
+   },
+   "language": {
+    "cadene_tasks": [""],
+    "rlds": {
+     "language_instruction": [""],
+     "language_instruction_2": [""],
+     "language_instruction_3": [""]
+    }
+   },
+   "cameras": {
+    "steps": [0, 62, 124],
+    "exterior_image_1_left": {
+     "psnr_db": {
+      "exterior_image_1_left": [9.08, 8.62, 8.83],
+      "exterior_image_2_left": [35.89, 35.32, 35.08],
+      "wrist_image_left": [8.59, 8.82, 9.11]
+     },
+     "matches": "exterior_image_2_left"
+    },
+    "exterior_image_2_left": {
+     "psnr_db": {
+      "exterior_image_1_left": [36.0, 35.97, 35.86],
+      "exterior_image_2_left": [9.04, 8.6, 8.8],
+      "wrist_image_left": [8.74, 9.52, 9.48]
+     },
+     "matches": "exterior_image_1_left"
+    },
+    "wrist_image_left": {
+     "psnr_db": {
+      "exterior_image_1_left": [8.8, 9.47, 9.45],
+      "exterior_image_2_left": [8.62, 8.76, 9.04],
+      "wrist_image_left": [36.55, 36.95, 35.51]
+     },
+     "matches": "wrist_image_left"
+    }
+   }
+  }
+ ],
+ "bytes": {
+  "cadene_download": 81982567,
+  "rlds_read": 98935227
+ }
+}

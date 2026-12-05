@@ -1,0 +1,619 @@
+{
+  "script": "scripts/checks/robochallenge.py",
+  "scope": "episode_000000 of nine UR5 repositories; not certification",
+  "encoding": "copy",
+  "results": [
+    {
+      "address": "robochallenge/table30/ur5/arrange_fruits_in_basket",
+      "source": {
+        "repo": "RoboChallenge/task_table30_arrange_fruits_in_basket",
+        "revision": "30692f92ffcfff76765759740db6b9bb73cabe98",
+        "path": ""
+      },
+      "episode_id": "RoboChallenge/task_table30_arrange_fruits_in_basket/arrange_fruits_in_basket/episode_000000",
+      "frames": 3167,
+      "numeric_streams_equal": [
+        "joint_positions",
+        "ee_position",
+        "ee_quaternion",
+        "gripper",
+        "timestamp"
+      ],
+      "metadata_equal": true,
+      "annotation_records_equal": true,
+      "subtasks": 9,
+      "episode_boundaries_checked": true,
+      "videos": {
+        "global": {
+          "file": "global_realsense_rgb.mp4",
+          "frames": 3167,
+          "shape": [
+            720,
+            1280,
+            3
+          ],
+          "rate": "30",
+          "sha256": "054134cb244a2fa80abeb8e3a8bf21fbcd7c2b0c44233a1dd98be347894d3ab0",
+          "copied_bytes_equal": true,
+          "pts_equal": true,
+          "first_frame_equal_pyav": true,
+          "checked_frames": [
+            0,
+            1583,
+            3166
+          ]
+        },
+        "wrist": {
+          "file": "handeye_realsense_rgb.mp4",
+          "frames": 3167,
+          "shape": [
+            720,
+            1280,
+            3
+          ],
+          "rate": "30",
+          "sha256": "b60f4c27cfd99e782f7bd9ad5af6e9dc27656fb98fd761f3abfe8e4a6ff65163",
+          "copied_bytes_equal": true,
+          "pts_equal": true,
+          "first_frame_equal_pyav": true,
+          "checked_frames": [
+            0,
+            1583,
+            3166
+          ]
+        }
+      },
+      "verification": {
+        "episodes": 1,
+        "samples_compared": 21,
+        "result": "equal",
+        "records_compared": 10
+      },
+      "skipped": []
+    },
+    {
+      "address": "robochallenge/table30/ur5/hang_toothbrush_cup",
+      "source": {
+        "repo": "RoboChallenge/task_table30_hang_toothbrush_cup",
+        "revision": "5afac59b5a833e9b9c20594bd5c4fb9e40608b09",
+        "path": ""
+      },
+      "episode_id": "RoboChallenge/task_table30_hang_toothbrush_cup/hang_toothbrush_cup/episode_000000",
+      "frames": 1221,
+      "numeric_streams_equal": [
+        "joint_positions",
+        "ee_position",
+        "ee_quaternion",
+        "gripper",
+        "timestamp"
+      ],
+      "metadata_equal": true,
+      "annotation_records_equal": true,
+      "subtasks": 3,
+      "episode_boundaries_checked": true,
+      "videos": {
+        "global": {
+          "file": "global_realsense_rgb.mp4",
+          "frames": 1221,
+          "shape": [
+            720,
+            1280,
+            3
+          ],
+          "rate": "30",
+          "sha256": "3e328217daf36163d2c783c4f5892e07a6ed7ea26c62695a474fdde7e8ec7473",
+          "copied_bytes_equal": true,
+          "pts_equal": true,
+          "first_frame_equal_pyav": true,
+          "checked_frames": [
+            0,
+            610,
+            1220
+          ]
+        },
+        "wrist": {
+          "file": "handeye_realsense_rgb.mp4",
+          "frames": 1221,
+          "shape": [
+            720,
+            1280,
+            3
+          ],
+          "rate": "30",
+          "sha256": "0f45ede056b5c0792c78ebb54a9a0dd024c5add60586536913bb41897818367b",
+          "copied_bytes_equal": true,
+          "pts_equal": true,
+          "first_frame_equal_pyav": true,
+          "checked_frames": [
+            0,
+            610,
+            1220
+          ]
+        }
+      },
+      "verification": {
+        "episodes": 1,
+        "samples_compared": 21,
+        "result": "equal",
+        "records_compared": 4
+      },
+      "skipped": []
+    },
+    {
+      "address": "robochallenge/table30/ur5/set_the_plates",
+      "source": {
+        "repo": "RoboChallenge/task_table30_set_the_plates",
+        "revision": "748b167db85a0ee32cec8a8e014aaf9d48c2b73a",
+        "path": ""
+      },
+      "episode_id": "RoboChallenge/task_table30_set_the_plates/set_the_plates/episode_000000",
+      "frames": 5353,
+      "numeric_streams_equal": [
+        "joint_positions",
+        "ee_position",
+        "ee_quaternion",
+        "gripper",
+        "timestamp"
+      ],
+      "metadata_equal": true,
+      "annotation_records_equal": true,
+      "subtasks": 0,
+      "episode_boundaries_checked": true,
+      "videos": {
+        "global": {
+          "file": "global_realsense_rgb.mp4",
+          "frames": 5353,
+          "shape": [
+            720,
+            1280,
+            3
+          ],
+          "rate": "30",
+          "sha256": "0efb4e8cbec3fca2964a9597d9566b648f2f8444b8785dd63f32e49da3045354",
+          "copied_bytes_equal": true,
+          "pts_equal": true,
+          "first_frame_equal_pyav": true,
+          "checked_frames": [
+            0,
+            2676,
+            5352
+          ]
+        },
+        "wrist": {
+          "file": "handeye_realsense_rgb.mp4",
+          "frames": 5353,
+          "shape": [
+            720,
+            1280,
+            3
+          ],
+          "rate": "30",
+          "sha256": "5516e3bada9045cb276e5f39203101c29ed98d02780f6ea83b775b363af563c1",
+          "copied_bytes_equal": true,
+          "pts_equal": true,
+          "first_frame_equal_pyav": true,
+          "checked_frames": [
+            0,
+            2676,
+            5352
+          ]
+        }
+      },
+      "verification": {
+        "episodes": 1,
+        "samples_compared": 21,
+        "result": "equal",
+        "records_compared": 1
+      },
+      "skipped": []
+    },
+    {
+      "address": "robochallenge/table30/ur5/shred_scrap_paper",
+      "source": {
+        "repo": "RoboChallenge/task_table30_shred_scrap_paper",
+        "revision": "80f15b55f8510f5732e3214dd7b8753d514b471e",
+        "path": ""
+      },
+      "episode_id": "RoboChallenge/task_table30_shred_scrap_paper/shred_scrap_paper/episode_000000",
+      "frames": 1197,
+      "numeric_streams_equal": [
+        "joint_positions",
+        "ee_position",
+        "ee_quaternion",
+        "gripper",
+        "timestamp"
+      ],
+      "metadata_equal": true,
+      "annotation_records_equal": true,
+      "subtasks": 3,
+      "episode_boundaries_checked": true,
+      "videos": {
+        "global": {
+          "file": "global_realsense_rgb.mp4",
+          "frames": 1197,
+          "shape": [
+            720,
+            1280,
+            3
+          ],
+          "rate": "30",
+          "sha256": "2a632ff015ac69edc9be4c082cc5d52ab932d10abba98908c78351357a19ce82",
+          "copied_bytes_equal": true,
+          "pts_equal": true,
+          "first_frame_equal_pyav": true,
+          "checked_frames": [
+            0,
+            598,
+            1196
+          ]
+        },
+        "wrist": {
+          "file": "handeye_realsense_rgb.mp4",
+          "frames": 1197,
+          "shape": [
+            720,
+            1280,
+            3
+          ],
+          "rate": "30",
+          "sha256": "fa94c4ddcb9f7a1d6ef0a2e8b2571b52c1d287ff16244630468dc0992569ea39",
+          "copied_bytes_equal": true,
+          "pts_equal": true,
+          "first_frame_equal_pyav": true,
+          "checked_frames": [
+            0,
+            598,
+            1196
+          ]
+        }
+      },
+      "verification": {
+        "episodes": 1,
+        "samples_compared": 21,
+        "result": "equal",
+        "records_compared": 4
+      },
+      "skipped": []
+    },
+    {
+      "address": "robochallenge/table30/ur5/sort_books",
+      "source": {
+        "repo": "RoboChallenge/task_table30_sort_books",
+        "revision": "3c6e0b2d1c00f80c933c02cf8fa61edde2c87afe",
+        "path": ""
+      },
+      "episode_id": "RoboChallenge/task_table30_sort_books/sort_books/episode_000000",
+      "frames": 2503,
+      "numeric_streams_equal": [
+        "joint_positions",
+        "ee_position",
+        "ee_quaternion",
+        "gripper",
+        "timestamp"
+      ],
+      "metadata_equal": true,
+      "annotation_records_equal": true,
+      "subtasks": 7,
+      "episode_boundaries_checked": true,
+      "videos": {
+        "global": {
+          "file": "global_realsense_rgb.mp4",
+          "frames": 2503,
+          "shape": [
+            720,
+            1280,
+            3
+          ],
+          "rate": "30",
+          "sha256": "81d205842a70f122a394932ccc166a4108291120f7eee97a439d890d344dec13",
+          "copied_bytes_equal": true,
+          "pts_equal": true,
+          "first_frame_equal_pyav": true,
+          "checked_frames": [
+            0,
+            1251,
+            2502
+          ]
+        },
+        "wrist": {
+          "file": "handeye_realsense_rgb.mp4",
+          "frames": 2503,
+          "shape": [
+            720,
+            1280,
+            3
+          ],
+          "rate": "30",
+          "sha256": "d6cc7cee85134ca173eab609171aaeec2a0a33553dcef80d937f2fd8755dd574",
+          "copied_bytes_equal": true,
+          "pts_equal": true,
+          "first_frame_equal_pyav": true,
+          "checked_frames": [
+            0,
+            1251,
+            2502
+          ]
+        }
+      },
+      "verification": {
+        "episodes": 1,
+        "samples_compared": 21,
+        "result": "equal",
+        "records_compared": 8
+      },
+      "skipped": []
+    },
+    {
+      "address": "robochallenge/table30/ur5/stack_color_blocks",
+      "source": {
+        "repo": "RoboChallenge/task_table30_stack_color_blocks",
+        "revision": "d64d2864e7788d29303d28b2659d4ea0e7232fa0",
+        "path": ""
+      },
+      "episode_id": "RoboChallenge/task_table30_stack_color_blocks/stack_color_blocks/episode_000000",
+      "frames": 603,
+      "numeric_streams_equal": [
+        "joint_positions",
+        "ee_position",
+        "ee_quaternion",
+        "gripper",
+        "timestamp"
+      ],
+      "metadata_equal": true,
+      "annotation_records_equal": true,
+      "subtasks": 3,
+      "episode_boundaries_checked": true,
+      "videos": {
+        "global": {
+          "file": "global_realsense_rgb.mp4",
+          "frames": 603,
+          "shape": [
+            720,
+            1280,
+            3
+          ],
+          "rate": "30",
+          "sha256": "1897d924cbe23debcba61ba988bbe762ed4ed723be94b8cad1197ce5a54e9fc7",
+          "copied_bytes_equal": true,
+          "pts_equal": true,
+          "first_frame_equal_pyav": true,
+          "checked_frames": [
+            0,
+            301,
+            602
+          ]
+        },
+        "wrist": {
+          "file": "handeye_realsense_rgb.mp4",
+          "frames": 603,
+          "shape": [
+            720,
+            1280,
+            3
+          ],
+          "rate": "30",
+          "sha256": "3d69b3023efa06a2b8a92c0fe1004918317644ddec3691878cf6d34e2d86169f",
+          "copied_bytes_equal": true,
+          "pts_equal": true,
+          "first_frame_equal_pyav": true,
+          "checked_frames": [
+            0,
+            301,
+            602
+          ]
+        }
+      },
+      "verification": {
+        "episodes": 1,
+        "samples_compared": 21,
+        "result": "equal",
+        "records_compared": 4
+      },
+      "skipped": []
+    },
+    {
+      "address": "robochallenge/table30v2/ur5/arrange_fruits",
+      "source": {
+        "repo": "RoboChallenge/task_table30v2_arrange_fruits",
+        "revision": "4a51e1b8441b0da20c46caf30917c309db8dff77",
+        "path": ""
+      },
+      "episode_id": "RoboChallenge/task_table30v2_arrange_fruits/arrange_fruits/episode_000000",
+      "frames": 3580,
+      "numeric_streams_equal": [
+        "joint_positions",
+        "ee_position",
+        "ee_quaternion",
+        "gripper_width",
+        "timestamp"
+      ],
+      "metadata_equal": true,
+      "annotation_records_equal": true,
+      "subtasks": 0,
+      "episode_boundaries_checked": true,
+      "videos": {
+        "global": {
+          "file": "cam_global_rgb.mp4",
+          "frames": 3580,
+          "shape": [
+            480,
+            640,
+            3
+          ],
+          "rate": "30",
+          "sha256": "e30fc50aa0109a2f32025e34f09e698f0c2f821701f3efa1b4e45d265f33881d",
+          "copied_bytes_equal": true,
+          "pts_equal": true,
+          "first_frame_equal_pyav": true,
+          "checked_frames": [
+            0,
+            1790,
+            3579
+          ]
+        },
+        "wrist": {
+          "file": "cam_arm_rgb.mp4",
+          "frames": 3580,
+          "shape": [
+            480,
+            640,
+            3
+          ],
+          "rate": "30",
+          "sha256": "e29d0e19710822da82ee626344743a80baaf4e4397f13b742636594f002a1c8b",
+          "copied_bytes_equal": true,
+          "pts_equal": true,
+          "first_frame_equal_pyav": true,
+          "checked_frames": [
+            0,
+            1790,
+            3579
+          ]
+        }
+      },
+      "verification": {
+        "episodes": 1,
+        "samples_compared": 21,
+        "result": "equal",
+        "records_compared": 1
+      },
+      "skipped": []
+    },
+    {
+      "address": "robochallenge/table30v2/ur5/item_classification",
+      "source": {
+        "repo": "RoboChallenge/task_table30v2_item_classification",
+        "revision": "4e86cd9e9d0737b9708b11a92e6077debde029f5",
+        "path": ""
+      },
+      "episode_id": "RoboChallenge/task_table30v2_item_classification/item_classification/episode_000000",
+      "frames": 2184,
+      "numeric_streams_equal": [
+        "joint_positions",
+        "ee_position",
+        "ee_quaternion",
+        "gripper_width",
+        "timestamp"
+      ],
+      "metadata_equal": true,
+      "annotation_records_equal": true,
+      "subtasks": 0,
+      "episode_boundaries_checked": true,
+      "videos": {
+        "global": {
+          "file": "cam_global_rgb.mp4",
+          "frames": 2184,
+          "shape": [
+            480,
+            640,
+            3
+          ],
+          "rate": "30",
+          "sha256": "e948c52d6c8b2f78f6d1c84e25bfed9781e7baac9b10f8b982f2b16cc80f7fa1",
+          "copied_bytes_equal": true,
+          "pts_equal": true,
+          "first_frame_equal_pyav": true,
+          "checked_frames": [
+            0,
+            1092,
+            2183
+          ]
+        },
+        "wrist": {
+          "file": "cam_arm_rgb.mp4",
+          "frames": 2184,
+          "shape": [
+            480,
+            640,
+            3
+          ],
+          "rate": "30",
+          "sha256": "c7c11e0ce023ae3f0f4a4f3f2a58c912bec34624f03a8903d5014aad5455f10a",
+          "copied_bytes_equal": true,
+          "pts_equal": true,
+          "first_frame_equal_pyav": true,
+          "checked_frames": [
+            0,
+            1092,
+            2183
+          ]
+        }
+      },
+      "verification": {
+        "episodes": 1,
+        "samples_compared": 21,
+        "result": "equal",
+        "records_compared": 1
+      },
+      "skipped": []
+    },
+    {
+      "address": "robochallenge/table30v2/ur5/shred_paper",
+      "source": {
+        "repo": "RoboChallenge/task_table30v2_shred_paper",
+        "revision": "ad2685ab74d459d039faf2e2083eadfcb38e5164",
+        "path": ""
+      },
+      "episode_id": "RoboChallenge/task_table30v2_shred_paper/shred_paper/episode_000000",
+      "frames": 959,
+      "numeric_streams_equal": [
+        "joint_positions",
+        "ee_position",
+        "ee_quaternion",
+        "gripper_width",
+        "timestamp"
+      ],
+      "metadata_equal": true,
+      "annotation_records_equal": true,
+      "subtasks": 0,
+      "episode_boundaries_checked": true,
+      "videos": {
+        "global": {
+          "file": "cam_global_rgb.mp4",
+          "frames": 959,
+          "shape": [
+            480,
+            640,
+            3
+          ],
+          "rate": "30",
+          "sha256": "2f545a7ae2fdc091a4b95274590e310381e58f887d9fd937ffb448137075f325",
+          "copied_bytes_equal": true,
+          "pts_equal": true,
+          "first_frame_equal_pyav": true,
+          "checked_frames": [
+            0,
+            479,
+            958
+          ]
+        },
+        "wrist": {
+          "file": "cam_arm_rgb.mp4",
+          "frames": 959,
+          "shape": [
+            480,
+            640,
+            3
+          ],
+          "rate": "30",
+          "sha256": "7869a97fc72d356386a2e223549be42d161c5faf0c212c7df7ff107f29fac0c6",
+          "copied_bytes_equal": true,
+          "pts_equal": true,
+          "first_frame_equal_pyav": true,
+          "checked_frames": [
+            0,
+            479,
+            958
+          ]
+        }
+      },
+      "verification": {
+        "episodes": 1,
+        "samples_compared": 21,
+        "result": "equal",
+        "records_compared": 1
+      },
+      "skipped": []
+    }
+  ]
+}

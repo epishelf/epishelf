@@ -1,0 +1,154 @@
+{
+  "check": "every packet of the selected suites' videos decoded with libdav1d, keyframe group by group",
+  "software": {
+    "epishelf": "0.1.0",
+    "av": "18.1.0",
+    "tensorcodec": "0.4.1",
+    "mediaref": "2.1.0",
+    "pyarrow": "25.0.1",
+    "numpy": "2.4.6"
+  },
+  "python": "3.11.14",
+  "files": [
+    {
+      "suite": "spatial",
+      "file": "libero_spatial/videos/observation.images.image/chunk-000/file-000.mp4",
+      "episodes": 432,
+      "episode_frames": 52970,
+      "codec": "libdav1d",
+      "packets": 52970,
+      "frames": 52970
+    },
+    {
+      "suite": "spatial",
+      "file": "libero_spatial/videos/observation.images.wrist_image/chunk-000/file-000.mp4",
+      "episodes": 432,
+      "episode_frames": 52970,
+      "codec": "libdav1d",
+      "packets": 52970,
+      "frames": 52970
+    },
+    {
+      "suite": "object",
+      "file": "libero_object/videos/observation.images.image/chunk-000/file-000.mp4",
+      "episodes": 333,
+      "episode_frames": 49199,
+      "codec": "libdav1d",
+      "packets": 49199,
+      "frames": 49199
+    },
+    {
+      "suite": "object",
+      "file": "libero_object/videos/observation.images.image/chunk-000/file-001.mp4",
+      "episodes": 121,
+      "episode_frames": 17785,
+      "codec": "libdav1d",
+      "packets": 17785,
+      "frames": 17785
+    },
+    {
+      "suite": "object",
+      "file": "libero_object/videos/observation.images.wrist_image/chunk-000/file-000.mp4",
+      "episodes": 383,
+      "episode_frames": 56645,
+      "codec": "libdav1d",
+      "packets": 56645,
+      "frames": 56645
+    },
+    {
+      "suite": "object",
+      "file": "libero_object/videos/observation.images.wrist_image/chunk-000/file-001.mp4",
+      "episodes": 71,
+      "episode_frames": 10339,
+      "codec": "libdav1d",
+      "packets": 10339,
+      "frames": 10339
+    },
+    {
+      "suite": "goal",
+      "file": "libero_goal/videos/observation.images.image/chunk-000/file-000.mp4",
+      "episodes": 428,
+      "episode_frames": 52042,
+      "codec": "libdav1d",
+      "packets": 52042,
+      "frames": 52042
+    },
+    {
+      "suite": "goal",
+      "file": "libero_goal/videos/observation.images.wrist_image/chunk-000/file-000.mp4",
+      "episodes": 428,
+      "episode_frames": 52042,
+      "codec": "libdav1d",
+      "packets": 52042,
+      "frames": 52041
+    },
+    {
+      "suite": "10",
+      "file": "libero_10/videos/observation.images.image/chunk-000/file-000.mp4",
+      "episodes": 208,
+      "episode_frames": 56452,
+      "codec": "libdav1d",
+      "packets": 56452,
+      "frames": 56452
+    },
+    {
+      "suite": "10",
+      "file": "libero_10/videos/observation.images.image/chunk-000/file-001.mp4",
+      "episodes": 171,
+      "episode_frames": 45017,
+      "codec": "libdav1d",
+      "packets": 45017,
+      "frames": 45017
+    },
+    {
+      "suite": "10",
+      "file": "libero_10/videos/observation.images.wrist_image/chunk-000/file-000.mp4",
+      "episodes": 318,
+      "episode_frames": 85429,
+      "codec": "libdav1d",
+      "packets": 85429,
+      "frames": 85429
+    },
+    {
+      "suite": "10",
+      "file": "libero_10/videos/observation.images.wrist_image/chunk-000/file-001.mp4",
+      "episodes": 61,
+      "episode_frames": 16040,
+      "codec": "libdav1d",
+      "packets": 16040,
+      "frames": 16040
+    }
+  ],
+  "undecodable": [
+    {
+      "suite": "goal",
+      "camera": "wrist_image",
+      "file": "libero_goal/videos/observation.images.wrist_image/chunk-000/file-000.mp4",
+      "pts_s": 502.65,
+      "packet_bytes": 120,
+      "error": "[Errno 1094995529] Invalid data found when processing input: 'avcodec_send_packet()'",
+      "episode": 82,
+      "step": 105,
+      "length": 129,
+      "declared_exclusion": true,
+      "epishelf_read": {
+        "steps": 129,
+        "failed": [
+          {
+            "step": 104,
+            "error": "<DESTINATION>/libero_goal/videos/observation.images.wrist_image/chunk-000/file-000.mp4: decoding failed (send packet: Invalid data found when processing input); check timestamps and media"
+          },
+          {
+            "step": 105,
+            "error": "<DESTINATION>/libero_goal/videos/observation.images.wrist_image/chunk-000/file-000.mp4: decoding failed (send packet: Invalid data found when processing input); check timestamps and media"
+          }
+        ]
+      }
+    }
+  ],
+  "source": {
+    "repo": "nvidia/LIBERO_LeRobot_v3",
+    "revision": "e5907374380b8f96511957e6ba5582be52a1e179"
+  },
+  "seconds": 305.2
+}
