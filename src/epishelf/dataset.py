@@ -43,7 +43,7 @@ def _prepared(path: Path) -> tuple[Path, dict[str, JSON]] | None:
             if path in (parent, safe_target(parent, candidate["entrypoint"])):
                 return parent, candidate
         if (parent / PENDING).is_file():
-            raise DataError(f"Incomplete preparation at {parent}; retry prepare with the same selection")
+            raise DataError(f"Incomplete preparation at {parent}; retry the download with the same selection")
     return None
 
 

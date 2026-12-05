@@ -22,7 +22,7 @@ if TYPE_CHECKING:
 class Agibot2026Reader(LeRobotReader):
     def __init__(self, root: PathLike, **options: Option) -> None:
         if Path(root).is_file():
-            raise DataError("Prepare selected archive-local episodes before opening an AgiBot tar")
+            raise DataError("Download selected archive-local episodes (local_dir=) before opening an AgiBot tar")
         super().__init__(root, **options)
         if self.v3:
             raise DataError("The AgiBot World 2026 profile requires a v2 dataset")
