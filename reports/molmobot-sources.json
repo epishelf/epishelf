@@ -6,7 +6,7 @@
     "--report",
     "reports/molmobot-sources.json"
   ],
-  "commit": "50a84e786626afcd30bd465037895e92561921b6",
+  "commit": "5752f4013263184c02afbf605a3eb13cdf063d67",
   "environment": {
     "epishelf": "0.2.0",
     "pyav": "18.1.1",
@@ -114,9 +114,9 @@
       "frames": 108,
       "linked_by_name": 0,
       "seconds": {
-        "range_reads": 4.7,
+        "range_reads": 4.4,
         "open": 0.01,
-        "read_and_compare": 6.5
+        "read_and_compare": 6.4
       },
       "mismatches": []
     },
@@ -219,7 +219,7 @@
       "seconds": {
         "range_reads": 3.9,
         "open": 0.01,
-        "read_and_compare": 8.2
+        "read_and_compare": 9.0
       },
       "mismatches": []
     },
@@ -283,7 +283,7 @@
       "seconds": {
         "range_reads": 2.4,
         "open": 0.02,
-        "read_and_compare": 4.7
+        "read_and_compare": 4.8
       },
       "mismatches": []
     },
@@ -358,9 +358,9 @@
       "frames": 45,
       "linked_by_name": 15,
       "seconds": {
-        "range_reads": 2.9,
+        "range_reads": 3.0,
         "open": 0.03,
-        "read_and_compare": 7.1
+        "read_and_compare": 7.3
       },
       "mismatches": []
     },
@@ -424,9 +424,9 @@
       "frames": 30,
       "linked_by_name": 10,
       "seconds": {
-        "range_reads": 2.3,
+        "range_reads": 4.0,
         "open": 0.03,
-        "read_and_compare": 9.2
+        "read_and_compare": 9.5
       },
       "mismatches": []
     },
@@ -502,9 +502,9 @@
       "frames": 30,
       "linked_by_name": 0,
       "seconds": {
-        "range_reads": 2.6,
+        "range_reads": 2.5,
         "open": 0.01,
-        "read_and_compare": 8.0
+        "read_and_compare": 7.8
       },
       "mismatches": []
     }
