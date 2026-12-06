@@ -165,3 +165,162 @@ class Counting:
 
     def __getattr__(self, name):
         return getattr(self.reader, name)
+
+
+MOLMOBOT_CONFIG = "FrankaPickOmniCamConfig"
+MOLMOBOT_HOUSES = {  # part -> house -> {batch: [(length, valid)]}: two batches, one invalid trajectory
+    0: {"house_7": {1: [(4, True), (3, False)], 2: [(5, True)]}, "house_12": {1: [(3, True)]}},
+    1: {"house_7": {1: [(2, True)]}},  # unprocessed, without an index
+}
+
+
+def _molmobot_video(path, frames, *, depth=False):
+    """An H.264 video of `frames` (QP 0); depth as libx264rgb, which decodes as gbrp like the source's."""
+    from fractions import Fraction
+
+    import av
+
+    with av.open(str(path), "w", format="mp4") as container:
+        stream = container.add_stream("libx264rgb" if depth else "libx264", rate=Fraction(303, 20))
+        stream.width, stream.height = frames.shape[2], frames.shape[1]
+        stream.pix_fmt = "rgb24" if depth else "yuv444p"
+        stream.options = {"qp": "0"}
+        for i, pixels in enumerate(frames):
+            frame = av.VideoFrame.from_ndarray(pixels, format="rgb24")
+            frame.pts, frame.time_base = i, Fraction(20, 303)
+            for packet in stream.encode(frame):
+                container.mux(packet)
+        for packet in stream.encode():
+            container.mux(packet)
+
+
+def _molmobot_rows(rows, width=96):
+    """NUL-padded JSON objects, one uint8 row per step, as the publisher stores them."""
+    out = np.zeros((len(rows), width), np.uint8)
+    for i, row in enumerate(rows):
+        data = json.dumps(row).encode()
+        out[i, : len(data)] = np.frombuffer(data, np.uint8)
+    return out
+
+
+def _molmobot_house(directory, house, trajectories, *, seed, processed):
+    """`house_<N>/`: one HDF5 file per batch ({batch: [(length, valid)]}) with a `.h5.bak` copy, an RGB and a depth
+    video per trajectory; unprocessed files, as some published parts are, lack valid_traj_mask, stats/ and the
+    obs/sensor_data video names. Returns the house's valid trajectory index entry."""
+    import h5py
+
+    rng = np.random.default_rng(seed)
+    batches = len(trajectories)
+    root = directory / house
+    root.mkdir(parents=True)
+    for batch, trajs in trajectories.items():
+        suffix = f"batch_{batch}_of_{batches}"
+        with h5py.File(root / f"trajectories_{suffix}.h5", "w") as f:
+            if processed:
+                f["valid_traj_mask"] = np.array([valid for _, valid in trajs])
+            for i, (n, _) in enumerate(trajs):
+                g = f.create_group(f"traj_{i}")
+                arm = rng.normal(size=(n, 2)).round(6).tolist()
+                g["actions/commanded_action"] = _molmobot_rows(
+                    [{}] + [{"arm": a, "gripper": [255.0]} for a in arm[1:]]
+                )
+                g["actions/joint_pos"] = _molmobot_rows([{"arm": a} for a in arm[:-1]] + [{}])
+                g["obs/agent/qpos"] = _molmobot_rows([{"arm": a, "base": []} for a in arm])
+                g["obs/extra/grasp_state_obj"] = _molmobot_rows(
+                    [{"gripper": {"held": bool(t % 2), "touching": False}} for t in range(n)]
+                )
+                g["obs/extra/task_info"] = _molmobot_rows([{"step": t, "note": "x" * (t % 2)} for t in range(n)])
+                g["obs/extra/tcp_pose"] = rng.normal(size=(n, 7)).astype(np.float32)
+                g["success"] = np.arange(n) == n - 1
+                scene = {
+                    "task_type": "pick",
+                    "task_description": f"pick up the {house} object {batch}/{i}",
+                    "policy_dt_ms": 66.0,
+                    "frozen_config": "gASVAAAAAAAAAAA=",
+                    "referral_expressions": {"obj": [["object", 1.0]]},
+                }
+                g["obs_scene"] = json.dumps(scene)
+                g["obs/sensor_param/cam/intrinsic_cv"] = np.tile(np.eye(3), (n, 1, 1))
+                g.create_group("obs/sensor_data")
+                for camera, depth in (("cam", False), ("cam_depth", True)):
+                    name = f"episode_{i:08d}_{camera}_{suffix}.mp4"
+                    padded = np.zeros(64, np.uint8)
+                    padded[: len(name)] = np.frombuffer(name.encode(), np.uint8)
+                    if processed:
+                        g[f"obs/sensor_data/{camera}"] = padded
+                    _molmobot_video(root / name, rng.integers(0, 256, (n, 8, 12, 3), dtype=np.uint8), depth=depth)
+            if processed:
+                f["stats/traj_0/actions/joint_pos"] = json.dumps({"arm": {"mean": [0.0, 0.0]}})
+        (root / f"trajectories_{suffix}.h5.bak").write_bytes((root / f"trajectories_{suffix}.h5").read_bytes())
+    return {
+        f"{house}/trajectories_batch_{batch}_of_{batches}.h5": {
+            f"traj_{i}": n for i, (n, valid) in enumerate(trajs) if valid
+        }
+        for batch, trajs in trajectories.items()
+    }
+
+
+def _tar(members):
+    """An uncompressed tar of {name: bytes}, in the given order."""
+    import io
+    import tarfile
+
+    out = io.BytesIO()
+    with tarfile.open(fileobj=out, mode="w") as archive:
+        for name, data in members.items():
+            info = tarfile.TarInfo(name)
+            info.size = len(data)
+            archive.addfile(info, io.BytesIO(data))
+    return out.getvalue()
+
+
+def _zstd(data):
+    sink = pa.BufferOutputStream()
+    with pa.CompressedOutputStream(sink, "zstd") as compressed:
+        compressed.write(data)
+    return sink.getvalue().to_pybytes()
+
+
+def molmobot_split(root, *, split="val", index=True):
+    """A tiny MolmoBot split in both layouts: `root/extracted/<config>/part<N>/<split>/house_<N>/` (as the publisher's
+    bulk_download.py writes it) and `root/hub/<config>/<split>_shards/NNNNN.tar` (zstd packages, one shard per part)
+    with `<split>_pkgs-00000-of-00001.parquet`; `index` adds part 0's valid_trajectory_index.json to both. Returns
+    {repository path: bytes} of the hub layout."""
+    import io
+    import tarfile
+
+    rows, files = [], {}
+    for part, houses in MOLMOBOT_HOUSES.items():
+        extracted = root / "extracted" / MOLMOBOT_CONFIG / f"part{part}" / split
+        extracted.mkdir(parents=True)
+        packages, trajectory_index = {}, {}
+        for seed, (house, trajectories) in enumerate(houses.items()):
+            trajectory_index[house] = _molmobot_house(
+                extracted, house, trajectories, seed=part * 10 + seed, processed=part == 0
+            )
+            members = {
+                f"{house}/{p.name}": p.read_bytes() for p in sorted((extracted / house).iterdir(), reverse=True)
+            }
+            packages[f"{MOLMOBOT_CONFIG}_{house}.tar.zst"] = _tar(members)
+        if index and part == 0:
+            data = json.dumps(trajectory_index).encode()
+            (extracted / "valid_trajectory_index.json").write_bytes(data)
+            packages[f"{MOLMOBOT_CONFIG}_valid_trajectory_index.json.tar.zst"] = _tar(
+                {"valid_trajectory_index.json": data}
+            )
+        compressed = {name: _zstd(raw) for name, raw in packages.items()}
+        shard = _tar(compressed)
+        with tarfile.open(fileobj=io.BytesIO(shard)) as archive:
+            for info in archive:
+                rows.append(
+                    {"path": info.name, "shard_id": part, "offset": info.offset_data, "size": info.size,
+                     "inflated_size": len(packages[info.name]), "part": part}
+                )  # fmt: skip
+        files[f"{MOLMOBOT_CONFIG}/{split}_shards/{part:05d}.tar"] = shard
+    table = io.BytesIO()
+    pq.write_table(pa.Table.from_pylist(rows), table)
+    files[f"{MOLMOBOT_CONFIG}/{split}_pkgs-00000-of-00001.parquet"] = table.getvalue()
+    for name, data in files.items():
+        (root / "hub" / name).parent.mkdir(parents=True, exist_ok=True)
+        (root / "hub" / name).write_bytes(data)
+    return files

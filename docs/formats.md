@@ -15,11 +15,13 @@ annotation layers; and how media is decoded.
 | AgiBot World 2026 archives | `agibot2026` | AgiBot World |
 | Cortex annotation JSONL | `cortex` | Cortex |
 | RoboChallenge UR5: extracted JSONL states, metadata and two MP4s per episode | `robochallenge` | [RoboChallenge Table30 and Table30v2](families/robochallenge.md) |
+| MolmoBot-Data: shard tars of zstd per-house packages (or extracted `house_<N>/` directories) of HDF5 trajectories and MP4s | `molmobot` | [MolmoBot-Data](families/molmobot.md) |
 | BRCD (below) | `brcd` | converted or your own data |
 
 Every reader gives the same episodes of named streams, keeping the source's values, names and clocks; nothing is
-converted to read. `RobotDataset.open(path)` detects LeRobot, BRCD, CALVIN and HDF5 and takes `backend=` for the
-others. The catalog also lists releases in layouts with no reader yet (RLDS, MCAP, WebDataset, InternData-A1's tar
+converted to read. `RobotDataset.open(path)` detects LeRobot, BRCD, CALVIN, HDF5 and MolmoBot (a `<split>_shards`
+directory beside its `<split>_pkgs` index, or a directory of `house_<N>/` trajectory files) and takes `backend=`
+for the others. The catalog also lists releases in layouts with no reader yet (RLDS, MCAP, WebDataset, InternData-A1's tar
 archives), as reference only.
 
 Reader options are keyword arguments of `RobotDataset.open` beside `episodes` and `layers`; an option a reader does
@@ -35,6 +37,7 @@ not take is an error that lists those it does.
 | `calvin` | `profile` (`calvin/official@1`); `trust_pickle`: load the pickled language annotations |
 | `robochallenge` | `release`: the camera layout; `repo`: the repository named in episode IDs |
 | `cortex` | `media_root`, `video_keys`, `robotwin_root`, `limit` |
+| `molmobot` | `include_invalid`: also the trajectories the valid mask marks invalid; `depth`: the `*_depth` videos as packed_image streams of their stored RGB planes; `repair_video_paths`: link cameras that `obs/sensor_data` does not name by the publisher's `repair_video_paths.py` rule (otherwise reading them is an error); `max_package_bytes`: the largest package decompressed in memory to read an episode from shards (1 GiB) |
 
 ## Prepared selections
 
@@ -315,7 +318,8 @@ population is the joined episodes); write its records with `write_layer` to pers
 ## Media decoding
 
 Media handling lives in `epishelf.media`; `media.reader.VideoReader` owns the per-process decoders and the selection
-rules. Decoding is [TensorCodec](https://github.com/epishelf/tensorcodec)'s, through
+rules. Media is a path, a Blob Pack member or bytes in memory (`MemoryMedia`, such as a video inside a decompressed
+MolmoBot package). Decoding is [TensorCodec](https://github.com/epishelf/tensorcodec)'s, through
 [MediaRef](https://github.com/open-world-agents/MediaRef) (`mediaref`): FFmpeg bundled, no PyTorch, seeking by
 timestamp, one FFmpeg thread per decoder (DataLoader workers supply the parallelism; `VideoReader(threads=0)` lets
 FFmpeg choose). Readers ask for frames by one of two rules:

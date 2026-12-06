@@ -60,6 +60,7 @@ BACKENDS = {  # backend -> (module, Reader class), imported when opened
     "cortex": ("cortex", "CortexReader"),
     "hdf5": ("hdf5", "HDF5Reader"),
     "lerobot": ("lerobot", "LeRobotReader"),
+    "molmobot": ("molmobot", "MolmoBotReader"),
     "robochallenge": ("robochallenge", "RoboChallengeReader"),
     "robotwin": ("robotwin", "RoboTwinReader"),
 }
@@ -73,6 +74,11 @@ DETECT = (  # backend="auto": the first backend whose rule matches the path
     ("brcd", lambda path: (path / "mapping.json").is_file()),
     ("hdf5", lambda path: path.suffix in {".h5", ".hdf5"}),
     ("calvin", lambda path: (path / "ep_start_end_ids.npy").is_file()),
+    (
+        "molmobot",
+        lambda path: path.name.endswith("_shards") and any(path.parent.glob(f"{path.name[:-7]}_pkgs-*.parquet")),
+    ),
+    ("molmobot", lambda path: any(path.glob("house_*/trajectories_batch_*_of_*.h5"))),
 )
 
 

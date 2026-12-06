@@ -46,6 +46,8 @@ def prepare(
     A destination belongs to one source and episode selection. Use another destination for a different selection;
     this keeps existing reader handles valid. `root` is the data root holding local mirrors that preparation may read
     instead of downloading (RoboTwin ZIPs, AgiBot archives, Cortex media). `max_bytes` None sets no budget."""
+    if source.backend in UNPREPARED:
+        raise ValueError(f"{address}: no episode selection; {UNPREPARED[source.backend]}")
     max_bytes = sys.maxsize if max_bytes is None else max_bytes
     episodes = sorted(set(operator.index(i) for i in episodes))
     if not episodes or any(i < 0 for i in episodes) or max_bytes <= 0:
@@ -184,6 +186,10 @@ PREPARERS = {  # backend -> (module, function) preparing selected episodes of a 
     "hdf5": ("preparation", "prepare_file"),
     "lerobot": ("preparation", "prepare_lerobot"),
     "robotwin": ("preparers", "prepare_robotwin"),
+}
+UNPREPARED = {  # backend -> why selected episodes are not prepared: download whole sources (narrowed by include)
+    "molmobot": "MolmoBot packages hold several trajectories and the release numbers no episodes globally; download "
+    "a val split (one or two shards) or selected shards with include=['00000.tar', ...]",
 }
 
 
