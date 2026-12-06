@@ -17,6 +17,29 @@ _MOLMOACT2_EXPORT = Check(
 )
 
 CHECKS = {
+    "molmobot/allenai": (
+        Check(
+            "The 2-4 smallest house packages of six val splits (19 episodes, 2,315 steps; 67 MB range-read into a "
+            "partial shard mirror) read through the reader against the zstd tool, tarfile, h5py and PyAV: the episode "
+            "set (valid mask, or every trajectory of files without one) and the trajectory index's lengths, every "
+            "HDF5 value and JSON key with its absence, the task record, frame counts and first/middle/last frames of "
+            "every RGB and depth video (cameras of unprocessed files linked by the publisher's naming rule); the "
+            "extracted layout gives the same episodes; six episodes converted to BRCD. Train splits and the other "
+            "val packages are unchecked.",
+            "reports/molmobot-sources.json",
+            tuple(
+                f"{c}/val"
+                for c in (
+                    "FrankaPickOmniCamConfig",
+                    "FrankaPickAndPlaceOmniCamConfig",
+                    "FrankaPickAndPlaceNextToOmniCamConfig",
+                    "RBY1PickDataGenConfig",
+                    "RBY1OpenDataGenConfig",
+                    "DoorOpeningDataGenConfig",
+                )
+            ),
+        ),
+    ),
     "robochallenge/table30": (
         Check(
             "Episode 0 from each of six UR5 repositories converted to BRCD with copy encoding; every numeric "

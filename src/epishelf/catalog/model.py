@@ -45,6 +45,7 @@ FORMATS = (
     "robotwin-native",
     "hdf5",
     "calvin-npz",
+    "molmobot-tar-zst",  # shard tars of zstd per-house packages of HDF5 and MP4 files
     "jsonl",
     "rlds",
     "mcap",

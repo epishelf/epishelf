@@ -7,7 +7,7 @@ import os
 import pickle
 from collections import OrderedDict
 from collections.abc import Hashable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import PurePosixPath
 from typing import TYPE_CHECKING, Any, NoReturn
 
@@ -32,6 +32,18 @@ class BlobMedia:
 
     def __str__(self) -> str:
         return f"{self.ref} ({self.pack_dir})"
+
+
+@dataclass(frozen=True, eq=False)
+class MemoryMedia:
+    """An encoded file held in memory, such as a member of a compressed archive: `key` names its content uniquely
+    (decoders are reused by it), `data` holds its bytes."""
+
+    key: str
+    data: bytes = field(repr=False)
+
+    def __str__(self) -> str:
+        return f"{self.key} (in memory)"
 
 
 class _Handle(io.IOBase):

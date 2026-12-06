@@ -16,7 +16,7 @@ from PIL import Image
 
 from .columnar import ParquetCache, ParquetTable, leaf, numpy_dtype
 from .core import DataError, Episode, Reader, Record, RecordStream, Stream, StreamSpec, index_of
-from .media import BlobMedia, VideoReader
+from .media import BlobMedia, MemoryMedia, VideoReader
 from .media.reader import TOLERANCE_S
 from .resources import manager
 
@@ -203,7 +203,7 @@ class LeRobotReader(Reader):
                     path, times = self._path(row, key), self._video_times(row, key, range(int(row["length"])))
                 else:
                     path, times, _ = encoded
-                    assert not isinstance(path, BlobMedia)  # LeRobot videos are files under the root
+                    assert not isinstance(path, (BlobMedia, MemoryMedia))  # LeRobot videos are files under the root
                 digest.update(str(Path(path).relative_to(self.root)).encode())
                 digest.update(np.asarray(times, np.float64).tobytes())
             elif self.info["features"][key]["dtype"] == "image":  # the stored image bytes or paths, not decoded

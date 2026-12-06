@@ -99,12 +99,12 @@ PyPI (trusted publishing). The PyPI page shows `README.md` with its links pointe
 | Dependency | Purpose | Where used |
 | --- | --- | --- |
 | NumPy | Numeric stream values, masks, time alignment and sampling | Core contracts and readers |
-| PyArrow | Typed episode metadata tables and native Parquet access | Collections, releases and LeRobot |
+| PyArrow | Typed episode metadata tables, native Parquet access and zstd decompression | Collections, releases, LeRobot and MolmoBot |
 | MediaRef (`mediaref`) | Frame selection by presentation time over TensorCodec decoders | Media reader |
 | TensorCodec (`tensorcodec`) | Video and image decoding (FFmpeg bundled, dav1d for AV1), decoder-side resizing | Media reader |
-| PyAV (`av`) | Source header frame counts and rates; video encoding in conversion | Preparation, Cortex reader, `convert` |
+| PyAV (`av`) | Source header frame counts and rates; video encoding in conversion | Preparation, Cortex, RoboChallenge and MolmoBot readers, `convert` |
 | blobpack | Blob Pack shards of BRCD datasets | BRCD reader and conversion |
-| h5py | Native HDF5 demonstrations, including archived RoboTwin files | HDF5 and RoboTwin readers |
+| h5py | Native HDF5 demonstrations, including archived RoboTwin files and MolmoBot packages | HDF5, RoboTwin and MolmoBot readers |
 | Pillow | Encoded JPEG/PNG and image-file decoding, distinct from video | LeRobot and RoboTwin readers |
 | huggingface-hub | Pinned repository metadata, authenticated URLs and verified downloads | Acquisition and preparation |
 | Hatchling | Wheel and source-distribution building | Isolated build backend, not runtime |
