@@ -153,12 +153,12 @@ def _episode_differences(episode, group, house_dir):
                 if stream is None:
                     problems.append(f"{leaf}: missing")
                     continue
-                read = stream.read_many(range(n))
                 if isinstance(stream, RecordStream):
                     expect = [(t, s[leaf]) for t, s in enumerate(steps) if leaf in s]
                     if [(r.start, r.payload["value"]) for r in stream.records] != expect:
                         problems.append(f"{leaf}: records differ")
                     continue
+                read = stream.read_many(range(n))
                 present = np.array([leaf in s for s in steps])
                 if not np.array_equal(episode[leaf + ".present"].read_many(range(n)), present):
                     problems.append(f"{leaf}: presence differs")
@@ -356,7 +356,7 @@ def main():
     parser.add_argument("--report", type=Path, default=Path("reports/molmobot-sources.json"))
     args = parser.parse_args()
     if args.destination.exists():
-        shutil.rmtree(args.destination)
+        raise SystemExit(f"{args.destination} exists; give a new destination (it is deleted when the check ends)")
     results = [check(c, n, args.destination) for c, n in SAMPLES.items()]
     report = {
         **header(__file__),
@@ -372,6 +372,7 @@ def main():
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps({k: report[k] for k in ("totals", "mismatches")}))
+    shutil.rmtree(args.destination)
 
 
 if __name__ == "__main__":

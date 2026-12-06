@@ -126,14 +126,21 @@ def test_the_task_is_a_record_and_the_pickle_stays_text(split):
     assert "*.h5.bak" in episode.metadata["omitted"]
 
 
-def test_lengths_and_ids_come_without_opening_episodes(split):
+def test_lengths_and_ids_come_from_the_index_and_the_first_episode(split):
     root, _ = split
     dataset = _shards(root)
     counting = Counting(dataset.reader)
     wrapped = RobotDataset(counting, spec=dataset.spec)
     assert wrapped.stream_lengths("actions/joint_pos/arm").tolist() == [4, 5, 3, 2]
     view = wrapped.view(anchor="success", offsets={"success": [0, 1]})
-    assert len(view) == 3 + 4 + 2 + 1 and counting.opened == 0
+    assert len(view) == 3 + 4 + 2 + 1 and counting.opened == 0  # the reader opens its first episode itself, once
+    index = dataset.reader.stream_index(["obs/extra/task_info/note", "annotation.tasks", "success"])
+    assert index["obs/extra/task_info/note"]["record"] and index["annotation.tasks"]["lengths"] is None
+    assert dataset.reader.stream_index(["no/such/stream"]) is None
+    assert dataset.reader.stream_lengths("obs/extra/task_info/note") is None
+    assert dataset.reader.stream_lengths("no/such/stream") is None
+    ids = iter(["part0/house_12/batch_1_of_1/traj_0"])
+    assert len(_shards(root, episodes=ids)) == 1  # a generator of IDs is read once
     assert dataset.spec["lengths_from"] == {
         "part0": "valid_trajectory_index.json",
         "part1": "HDF5 files (every package read)",

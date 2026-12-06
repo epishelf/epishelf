@@ -89,8 +89,9 @@ package's shard is present: no house package is opened. A part without one (Fran
 and 1 and val part 0, the RB-Y1 val splits) is listed by reading the HDF5 files of every local package, which
 decompresses the package up to its last trajectory file: about the package's size in reads per package.
 `dataset.spec["lengths_from"]` says which way each part went. Reading an episode from shards decompresses its whole
-package into memory (one per process, reused for the house's other episodes); views and `stream_lengths` need no
-episode. For training, convert once:
+package into memory (one per process, reused for the house's other episodes). Views and `stream_lengths` open only
+the first episode, to learn which names are step streams; every other length comes from the listing. For training,
+convert once:
 
 ```sh
 epishelf convert molmobot/allenai/FrankaPickOmniCamConfig/train franka-pick \

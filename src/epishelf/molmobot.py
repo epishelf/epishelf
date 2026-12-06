@@ -99,12 +99,14 @@ class MolmoBotReader(Reader):
         self.lengths_from: dict[str, str] = {}
         self.entries = [e for i, p in enumerate(self.packages) for e in self._enumerate(i, p, indexes)]
         if episodes is not None:
+            episodes = list(episodes)
             by_id = {e["id"]: e for e in self.entries}
             missing = [e for e in episodes if e not in by_id]
             if missing:
                 raise DataError(f"Unknown MolmoBot episode IDs: {missing[:3]}")
             self.entries = [by_id[e] for e in episodes]
         self.video = VideoReader()
+        self.first_kinds: dict[str, bool] | None = None
         self._reset()
 
     # --- layout -----------------------------------------------------------------------------------------------
@@ -173,7 +175,7 @@ class MolmoBotReader(Reader):
             data = handle.read(int(row["size"]))
         if len(data) != int(row["size"]):
             raise DataError(f"{name}: truncated in {shard}")
-        raw = pa.CompressedInputStream(pa.BufferReader(data), "zstd").read()
+        raw = pa.CompressedInputStream(pa.BufferReader(data), "zstd").read(int(row["inflated_size"]) + 1)
         if len(raw) != int(row["inflated_size"]):
             raise DataError(f"{name}: decompressed to {len(raw)} bytes, the index says {row['inflated_size']}")
         return raw
@@ -308,17 +310,30 @@ class MolmoBotReader(Reader):
         keys = ("id", "part", "house", "h5", "batch", "batches", "trajectory", "length", "valid")
         return [{k: e[k] for k in keys} for e in self.entries]
 
-    def stream_lengths(self, stream: str) -> list[int] | None:
-        """Every step dataset of a trajectory has its `success` rows; checked when an episode is opened."""
-        return None if stream == TASKS else [e["length"] for e in self.entries]
+    def _kinds(self) -> dict[str, bool]:
+        """{stream: is a record stream} of the first episode, opened once: which names are step streams."""
+        if self.first_kinds is None:
+            first = self[0]
+            self.first_kinds = {n: isinstance(s, RecordStream) for n, s in first.streams.items()}
+        return self.first_kinds
 
-    def stream_index(self, names: Sequence[str]) -> StreamIndex:
-        """Lengths from the trajectory index or the HDF5 headers read at opening; streams an episode lacks raise when
-        it is read, as views check each episode when they first read it."""
+    def stream_lengths(self, stream: str) -> list[int] | None:
+        """A step stream of the first episode: every episode's length (each per-step dataset has the trajectory's
+        `success` rows; checked when an episode is opened). Anything else: None."""
+        if not self.entries or self._kinds().get(stream, True):
+            return None
+        return [e["length"] for e in self.entries]
+
+    def stream_index(self, names: Sequence[str]) -> StreamIndex | None:
+        """Lengths from the trajectory index or the HDF5 files read at opening, for streams the first episode has
+        (whether each is a record, from it); views check each episode when they first read it. None for any other
+        name."""
+        kinds = self._kinds() if self.entries else {}
+        if any(n not in kinds for n in names):
+            return None
         lengths = [e["length"] for e in self.entries]
         return {
-            n: {"record": n == TASKS, "clock": "episode/frame", "lengths": None if n == TASKS else lengths}
-            for n in names
+            n: {"record": kinds[n], "clock": "episode/frame", "lengths": None if kinds[n] else lengths} for n in names
         }
 
     def describe(self) -> dict[str, JSON]:
@@ -413,14 +428,14 @@ class MolmoBotReader(Reader):
             video = f"{entry['house']}/{file}"
             if not _VIDEO.fullmatch(video):
                 raise DataError(f"{eid}: {name} names an unexpected video {file!r}")
+            if camera.endswith("_depth") and not self.depth:  # not opened
+                inventory[name] = {"video": video, "to": [], "omitted": "depth video; depth=True reads it"}
+                continue
             media = self._media(position, video)
             probe = _probe(media, length, eid, name)
             depth = probe["pix_fmt"] == "gbrp"
             if depth != camera.endswith("_depth"):
                 raise DataError(f"{eid}: {name} is {probe['pix_fmt']}, not what its name says")
-            if depth and not self.depth:
-                inventory[name] = {"video": video, "to": [], "omitted": "depth video; depth=True reads it"}
-                continue
             spec = StreamSpec(
                 name,
                 "packed_image" if depth else "image",
