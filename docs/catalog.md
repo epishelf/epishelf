@@ -242,7 +242,7 @@ family page lists its checks in full; [reports](../reports/README.md) says what 
 | [droid/molmoact2](families/droid.md#checks) | sampled | 1 | [molmoact2-sources](../reports/molmoact2-sources.json) | yes |
 | [molmoact/allenai](families/molmoact.md#checks) | sampled | 1 | [vlact-sources](../reports/vlact-sources.json) | — |
 | [molmoact/molmoact2](families/molmoact.md#checks) | sampled | 1 | [molmoact2-sources](../reports/molmoact2-sources.json) | yes |
-| [molmobot/allenai](families/molmobot.md#checks) | reader | 0 | — | — |
+| [molmobot/allenai](families/molmobot.md#checks) | sampled | 1 | [molmobot-sources](../reports/molmobot-sources.json) | — |
 | [bimanual-yam/molmoact2](families/bimanual-yam.md#checks) | sampled | 1 | [molmoact2-sources](../reports/molmoact2-sources.json) | yes |
 | [so100/molmoact2](families/so100.md#checks) | sampled | 1 | [molmoact2-sources](../reports/molmoact2-sources.json) | yes |
 | [oxe/molmoact2](families/oxe.md#checks) | sampled | 1 | [molmoact2-sources](../reports/molmoact2-sources.json) | yes |

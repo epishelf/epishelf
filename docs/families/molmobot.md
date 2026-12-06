@@ -137,7 +137,7 @@ differ in `policy_dt_ms`; each episode's time index is kept.
 <!-- generated:releases -->
 | Release | Format | Collections | Source | Evidence | Maintained |
 | --- | --- | --- | --- | --- | --- |
-| `allenai` | molmobot-tar-zst | 17: `DoorOpeningDataGenConfig/train`, `DoorOpeningDataGenConfig/val`, `FrankaPickAndPlaceColorOmniCamConfig/train`, `FrankaPickAndPlaceColorOmniCamConfig/val`, `FrankaPickAndPlaceNextToOmniCamConfig/train`, … | [allenai/molmobot-data](https://huggingface.co/datasets/allenai/molmobot-data/tree/159a5aecaf2ba73855940ad325b477b27d85da73) | reader | — |
+| `allenai` | molmobot-tar-zst | 17: `DoorOpeningDataGenConfig/train`, `DoorOpeningDataGenConfig/val`, `FrankaPickAndPlaceColorOmniCamConfig/train`, `FrankaPickAndPlaceColorOmniCamConfig/val`, `FrankaPickAndPlaceNextToOmniCamConfig/train`, … | [allenai/molmobot-data](https://huggingface.co/datasets/allenai/molmobot-data/tree/159a5aecaf2ba73855940ad325b477b27d85da73) | [sampled](#checks) | — |
 
 - `allenai`: Ai2's MolmoBot-Data: per configuration and split, shard tars of zstd-compressed per-house packages, each holding HDF5 trajectory files (JSON-per-step actions and joint states, numeric observations, camera parameters, outcomes) and one H.264 video per trajectory and camera, Franka cameras 624x352 and RB-Y1 1024x576. The reader opens a split's shards (or an extracted split); JSON fields become one stream per move group or key; controller semantics stay native.
 <!-- /generated:releases -->
@@ -155,5 +155,5 @@ score reproduction. The [MolmoBot recipe](../recipes/molmobot.md) maps the paper
 ## Checks
 
 <!-- generated:checks -->
-- Reader scope only, nothing sampled: `allenai`.
+- `allenai` (`FrankaPickOmniCamConfig/val`, `FrankaPickAndPlaceOmniCamConfig/val`, `FrankaPickAndPlaceNextToOmniCamConfig/val`, `RBY1PickDataGenConfig/val`, `RBY1OpenDataGenConfig/val`, `DoorOpeningDataGenConfig/val`): The 2-4 smallest house packages of six val splits (19 episodes, 2,315 steps; 67 MB range-read into a partial shard mirror) read through the reader against the zstd tool, tarfile, h5py and PyAV: the episode set (valid mask, or every trajectory of files without one) and the trajectory index's lengths, every HDF5 value and JSON key with its absence, the task record, frame counts and first/middle/last frames of every RGB and depth video (cameras of unprocessed files linked by the publisher's naming rule); the extracted layout gives the same episodes; six episodes converted to BRCD. Train splits and the other val packages are unchecked. [Report](../../reports/molmobot-sources.json).
 <!-- /generated:checks -->

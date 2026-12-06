@@ -1,0 +1,541 @@
+{
+  "script": "scripts/checks/molmobot.py",
+  "argv": [
+    "--destination",
+    "artifacts/molmobot",
+    "--report",
+    "reports/molmobot-sources.json"
+  ],
+  "commit": "50a84e786626afcd30bd465037895e92561921b6",
+  "environment": {
+    "epishelf": "0.2.0",
+    "pyav": "18.1.1",
+    "pyarrow": "26.0.1"
+  },
+  "source": {
+    "repo": "allenai/molmobot-data",
+    "revision": "159a5aecaf2ba73855940ad325b477b27d85da73"
+  },
+  "independent_read": "zstd CLI, tarfile, h5py, json, PyAV (rgb24)",
+  "results": [
+    {
+      "collection": "FrankaPickOmniCamConfig/val",
+      "packages": [
+        {
+          "path": "FrankaPickOmniCamConfig_house_2566.tar.zst",
+          "part": 0,
+          "shard_id": 0,
+          "offset": 101966848,
+          "size": 1550688,
+          "inflated_size": 2314240
+        },
+        {
+          "path": "FrankaPickOmniCamConfig_house_7438.tar.zst",
+          "part": 0,
+          "shard_id": 0,
+          "offset": 558579712,
+          "size": 2129900,
+          "inflated_size": 2703360
+        },
+        {
+          "path": "FrankaPickOmniCamConfig_house_3935.tar.zst",
+          "part": 0,
+          "shard_id": 0,
+          "offset": 257160704,
+          "size": 2380009,
+          "inflated_size": 3584000
+        },
+        {
+          "path": "FrankaPickOmniCamConfig_house_8010.tar.zst",
+          "part": 0,
+          "shard_id": 0,
+          "offset": 612660224,
+          "size": 2383527,
+          "inflated_size": 3758080
+        },
+        {
+          "path": "FrankaPickOmniCamConfig_valid_trajectory_index.json.tar.zst",
+          "part": 0,
+          "shard_id": 0,
+          "offset": 798853120,
+          "size": 2146,
+          "inflated_size": 30720
+        }
+      ],
+      "range_read_bytes": 8446270,
+      "files_without_valid_traj_mask": [],
+      "commercial_list_rows": [
+        {
+          "path": "FrankaPickOmniCamConfig_house_3935.tar.zst",
+          "part": 0,
+          "valid_episodes_string": "*",
+          "episodes_total": -1,
+          "trajectories": 2,
+          "valid": 2
+        },
+        {
+          "path": "FrankaPickOmniCamConfig_house_7438.tar.zst",
+          "part": 0,
+          "valid_episodes_string": "*",
+          "episodes_total": -1,
+          "trajectories": 1,
+          "valid": 1
+        },
+        {
+          "path": "FrankaPickOmniCamConfig_house_8010.tar.zst",
+          "part": 0,
+          "valid_episodes_string": "*",
+          "episodes_total": -1,
+          "trajectories": 2,
+          "valid": 2
+        }
+      ],
+      "trajectory_index": {
+        "parts": [
+          0
+        ],
+        "episodes_listed": 6,
+        "same_episodes_as_valid_traj_mask": true,
+        "same_lengths": true
+      },
+      "lengths_from": {
+        "part0": "valid_trajectory_index.json"
+      },
+      "coverage": "unverified",
+      "policy_dt_ms": [
+        66.0
+      ],
+      "episodes": 6,
+      "steps": 383,
+      "datasets": 288,
+      "cut_json_datasets": 0,
+      "json_leaves": 142,
+      "videos": 36,
+      "frames": 108,
+      "linked_by_name": 0,
+      "seconds": {
+        "range_reads": 4.7,
+        "open": 0.01,
+        "read_and_compare": 6.5
+      },
+      "mismatches": []
+    },
+    {
+      "collection": "FrankaPickAndPlaceOmniCamConfig/val",
+      "packages": [
+        {
+          "path": "FrankaPickAndPlaceOmniCamConfig_house_2131.tar.zst",
+          "part": 1,
+          "shard_id": 1,
+          "offset": 147768320,
+          "size": 4428028,
+          "inflated_size": 4874240
+        },
+        {
+          "path": "FrankaPickAndPlaceOmniCamConfig_house_6000.tar.zst",
+          "part": 1,
+          "shard_id": 1,
+          "offset": 870327808,
+          "size": 4591654,
+          "inflated_size": 5038080
+        },
+        {
+          "path": "FrankaPickAndPlaceOmniCamConfig_house_2607.tar.zst",
+          "part": 1,
+          "shard_id": 1,
+          "offset": 263115776,
+          "size": 4651383,
+          "inflated_size": 5109760
+        },
+        {
+          "path": "FrankaPickAndPlaceOmniCamConfig_valid_trajectory_index.json.tar.zst",
+          "part": 0,
+          "shard_id": 0,
+          "offset": 1008433152,
+          "size": 1065,
+          "inflated_size": 20480
+        },
+        {
+          "path": "FrankaPickAndPlaceOmniCamConfig_valid_trajectory_index.json.tar.zst",
+          "part": 1,
+          "shard_id": 1,
+          "offset": 1664126464,
+          "size": 1685,
+          "inflated_size": 20480
+        }
+      ],
+      "range_read_bytes": 13673815,
+      "files_without_valid_traj_mask": [],
+      "commercial_list_rows": [
+        {
+          "path": "FrankaPickAndPlaceOmniCamConfig_house_2131.tar.zst",
+          "part": 1,
+          "valid_episodes_string": "0",
+          "episodes_total": 1,
+          "trajectories": 1,
+          "valid": 1
+        },
+        {
+          "path": "FrankaPickAndPlaceOmniCamConfig_house_2607.tar.zst",
+          "part": 1,
+          "valid_episodes_string": "0",
+          "episodes_total": 1,
+          "trajectories": 1,
+          "valid": 1
+        },
+        {
+          "path": "FrankaPickAndPlaceOmniCamConfig_house_6000.tar.zst",
+          "part": 1,
+          "valid_episodes_string": "0",
+          "episodes_total": 1,
+          "trajectories": 1,
+          "valid": 1
+        }
+      ],
+      "trajectory_index": {
+        "parts": [
+          0,
+          1
+        ],
+        "episodes_listed": 3,
+        "same_episodes_as_valid_traj_mask": true,
+        "same_lengths": true
+      },
+      "lengths_from": {
+        "part1": "valid_trajectory_index.json"
+      },
+      "coverage": "unverified",
+      "policy_dt_ms": [
+        66.0
+      ],
+      "episodes": 3,
+      "steps": 742,
+      "datasets": 174,
+      "cut_json_datasets": 0,
+      "json_leaves": 83,
+      "videos": 18,
+      "frames": 54,
+      "linked_by_name": 0,
+      "seconds": {
+        "range_reads": 3.9,
+        "open": 0.01,
+        "read_and_compare": 8.2
+      },
+      "mismatches": []
+    },
+    {
+      "collection": "FrankaPickAndPlaceNextToOmniCamConfig/val",
+      "packages": [
+        {
+          "path": "FrankaPickAndPlaceNextToOmniCamConfig_house_4079.tar.zst",
+          "part": 0,
+          "shard_id": 0,
+          "offset": 200141824,
+          "size": 2090760,
+          "inflated_size": 2488320
+        },
+        {
+          "path": "FrankaPickAndPlaceNextToOmniCamConfig_house_9465.tar.zst",
+          "part": 1,
+          "shard_id": 1,
+          "offset": 343935488,
+          "size": 4644553,
+          "inflated_size": 5898240
+        },
+        {
+          "path": "FrankaPickAndPlaceNextToOmniCamConfig_valid_trajectory_index.json.tar.zst",
+          "part": 1,
+          "shard_id": 1,
+          "offset": 374635008,
+          "size": 614,
+          "inflated_size": 10240
+        }
+      ],
+      "range_read_bytes": 6735927,
+      "files_without_valid_traj_mask": [
+        "house_4079/trajectories_batch_1_of_1.h5"
+      ],
+      "commercial_list_rows": [],
+      "trajectory_index": {
+        "parts": [
+          1
+        ],
+        "episodes_listed": 1,
+        "same_episodes_as_valid_traj_mask": true,
+        "same_lengths": true
+      },
+      "lengths_from": {
+        "part0": "HDF5 files (every package read)",
+        "part1": "valid_trajectory_index.json"
+      },
+      "coverage": "unverified",
+      "policy_dt_ms": [
+        66.0
+      ],
+      "episodes": 3,
+      "steps": 335,
+      "datasets": 114,
+      "cut_json_datasets": 1,
+      "json_leaves": 111,
+      "videos": 18,
+      "frames": 54,
+      "linked_by_name": 12,
+      "seconds": {
+        "range_reads": 2.4,
+        "open": 0.02,
+        "read_and_compare": 4.7
+      },
+      "mismatches": []
+    },
+    {
+      "collection": "RBY1PickDataGenConfig/val",
+      "packages": [
+        {
+          "path": "RBY1PickDataGenConfig_house_8471.tar.zst",
+          "part": 1,
+          "shard_id": 1,
+          "offset": 152189440,
+          "size": 3213206,
+          "inflated_size": 3461120
+        },
+        {
+          "path": "RBY1PickDataGenConfig_house_8390.tar.zst",
+          "part": 1,
+          "shard_id": 1,
+          "offset": 148845568,
+          "size": 3343071,
+          "inflated_size": 3594240
+        },
+        {
+          "path": "RBY1PickDataGenConfig_house_2470.tar.zst",
+          "part": 0,
+          "shard_id": 0,
+          "offset": 33249280,
+          "size": 3478638,
+          "inflated_size": 3737600
+        }
+      ],
+      "range_read_bytes": 10034915,
+      "files_without_valid_traj_mask": [
+        "house_8471/trajectories_batch_1_of_1.h5",
+        "house_8390/trajectories_batch_1_of_1.h5",
+        "house_2470/trajectories_batch_1_of_1.h5"
+      ],
+      "commercial_list_rows": [
+        {
+          "path": "RBY1PickDataGenConfig_house_8390.tar.zst",
+          "part": 1,
+          "valid_episodes_string": "*",
+          "episodes_total": -1,
+          "trajectories": 1,
+          "valid": 1
+        },
+        {
+          "path": "RBY1PickDataGenConfig_house_8471.tar.zst",
+          "part": 1,
+          "valid_episodes_string": "*",
+          "episodes_total": -1,
+          "trajectories": 1,
+          "valid": 1
+        }
+      ],
+      "trajectory_index": null,
+      "lengths_from": {
+        "part0": "HDF5 files (every package read)",
+        "part1": "HDF5 files (every package read)"
+      },
+      "coverage": "unverified",
+      "policy_dt_ms": [
+        66.0,
+        100.0
+      ],
+      "episodes": 3,
+      "steps": 253,
+      "datasets": 120,
+      "cut_json_datasets": 0,
+      "json_leaves": 156,
+      "videos": 15,
+      "frames": 45,
+      "linked_by_name": 15,
+      "seconds": {
+        "range_reads": 2.9,
+        "open": 0.03,
+        "read_and_compare": 7.1
+      },
+      "mismatches": []
+    },
+    {
+      "collection": "RBY1OpenDataGenConfig/val",
+      "packages": [
+        {
+          "path": "RBY1OpenDataGenConfig_house_318.tar.zst",
+          "part": 0,
+          "shard_id": 0,
+          "offset": 503441408,
+          "size": 4412327,
+          "inflated_size": 4689920
+        },
+        {
+          "path": "RBY1OpenDataGenConfig_house_424.tar.zst",
+          "part": 0,
+          "shard_id": 0,
+          "offset": 647844352,
+          "size": 10772896,
+          "inflated_size": 11100160
+        }
+      ],
+      "range_read_bytes": 15185223,
+      "files_without_valid_traj_mask": [
+        "house_318/trajectories_batch_2_of_2.h5",
+        "house_424/trajectories_batch_1_of_2.h5"
+      ],
+      "commercial_list_rows": [
+        {
+          "path": "RBY1OpenDataGenConfig_house_318.tar.zst",
+          "part": 0,
+          "valid_episodes_string": "*",
+          "episodes_total": -1,
+          "trajectories": 1,
+          "valid": 1
+        },
+        {
+          "path": "RBY1OpenDataGenConfig_house_424.tar.zst",
+          "part": 0,
+          "valid_episodes_string": "*",
+          "episodes_total": -1,
+          "trajectories": 1,
+          "valid": 1
+        }
+      ],
+      "trajectory_index": null,
+      "lengths_from": {
+        "part0": "HDF5 files (every package read)"
+      },
+      "coverage": "unverified",
+      "policy_dt_ms": [
+        100.0
+      ],
+      "episodes": 2,
+      "steps": 325,
+      "datasets": 80,
+      "cut_json_datasets": 0,
+      "json_leaves": 104,
+      "videos": 10,
+      "frames": 30,
+      "linked_by_name": 10,
+      "seconds": {
+        "range_reads": 2.3,
+        "open": 0.03,
+        "read_and_compare": 9.2
+      },
+      "mismatches": []
+    },
+    {
+      "collection": "DoorOpeningDataGenConfig/val",
+      "packages": [
+        {
+          "path": "DoorOpeningDataGenConfig_house_2855.tar.zst",
+          "part": 0,
+          "shard_id": 0,
+          "offset": 277250048,
+          "size": 6426547,
+          "inflated_size": 6737920
+        },
+        {
+          "path": "DoorOpeningDataGenConfig_house_839.tar.zst",
+          "part": 0,
+          "shard_id": 0,
+          "offset": 1293434880,
+          "size": 6449236,
+          "inflated_size": 6737920
+        },
+        {
+          "path": "DoorOpeningDataGenConfig_valid_trajectory_index.json.tar.zst",
+          "part": 0,
+          "shard_id": 0,
+          "offset": 1629935104,
+          "size": 1246,
+          "inflated_size": 20480
+        }
+      ],
+      "range_read_bytes": 12877029,
+      "files_without_valid_traj_mask": [],
+      "commercial_list_rows": [
+        {
+          "path": "DoorOpeningDataGenConfig_house_2855.tar.zst",
+          "part": 0,
+          "valid_episodes_string": "*",
+          "episodes_total": -1,
+          "trajectories": 1,
+          "valid": 1
+        },
+        {
+          "path": "DoorOpeningDataGenConfig_house_839.tar.zst",
+          "part": 0,
+          "valid_episodes_string": "*",
+          "episodes_total": -1,
+          "trajectories": 1,
+          "valid": 1
+        }
+      ],
+      "trajectory_index": {
+        "parts": [
+          0
+        ],
+        "episodes_listed": 2,
+        "same_episodes_as_valid_traj_mask": true,
+        "same_lengths": true
+      },
+      "lengths_from": {
+        "part0": "valid_trajectory_index.json"
+      },
+      "coverage": "unverified",
+      "policy_dt_ms": [
+        100.0
+      ],
+      "episodes": 2,
+      "steps": 277,
+      "datasets": 74,
+      "cut_json_datasets": 0,
+      "json_leaves": 103,
+      "videos": 10,
+      "frames": 30,
+      "linked_by_name": 0,
+      "seconds": {
+        "range_reads": 2.6,
+        "open": 0.01,
+        "read_and_compare": 8.0
+      },
+      "mismatches": []
+    }
+  ],
+  "conversion": {
+    "collection": "FrankaPickOmniCamConfig/val",
+    "episodes": 6,
+    "steps": 383,
+    "streams": [
+      "obs/sensor_data/randomized_zed2_analogue_1",
+      "obs/sensor_data/wrist_camera_zed_mini",
+      "actions/joint_pos/arm",
+      "actions/joint_pos/arm.present",
+      "actions/joint_pos/gripper",
+      "actions/joint_pos/gripper.present",
+      "obs/agent/qpos/arm",
+      "obs/agent/qpos/arm.present",
+      "obs/agent/qpos/gripper",
+      "obs/agent/qpos/gripper.present",
+      "success",
+      "annotation.tasks"
+    ],
+    "encoding": "mkv/ffv1:gop=1",
+    "joint_pos_arm_equal_after_read_back": true
+  },
+  "totals": {
+    "episodes": 19,
+    "steps": 2315,
+    "videos": 107,
+    "frames": 321,
+    "range_read_bytes": 66953179
+  },
+  "mismatches": 0
+}
