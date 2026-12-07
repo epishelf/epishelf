@@ -98,13 +98,14 @@ A reader reads a format, never the packaging it travels in:
    through packaging would decompress a whole package to read one episode and put archive handling into the read
    path, where every worker repeats it.
 3. **Formats not made for training reads** (recording and logging formats such as MCAP and rosbag, time-ordered
-   message logs) get no reader. If such a source is supported, `convert` supports it.
+   message logs) get no reader. They are converted once to BRCD by the user's own code; `examples/convert/` shows
+   how, and a conversion there is an example, not a supported source.
 
 Where sources stand: MolmoBot-Data (shard tars of zstd packages) and the RoboTwin 2.0 and DOMINO archives (a ZIP per
 task and configuration) are unpacked by whole downloads. CALVIN (ZIP), AgiBot World 2026 (tar.gz), RoboInter's
 LeRobot files (tars) and Cortex's AgiBot Beta and Galaxea media (task tars) are unpacked when selected episodes are
 downloaded. RoboChallenge is read from extracted files; acquiring its split tars is not implemented. The MCAP releases (ABC-130K, EgoSuite, RealOmin, HIW-500) are case 3 and catalogued as reference; EgoSuite's has a
-conversion script. The RLDS releases are catalogued as reference only, as there is no RLDS reader; so are the Lance
+conversion example. The RLDS releases are catalogued as reference only, as there is no RLDS reader; so are the Lance
 (Hy-Embodied), WebDataset (Egocentric-100K) and InternData-A1 LeRobot archive releases.
 
 ## Why this boundary

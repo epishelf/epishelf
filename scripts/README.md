@@ -17,14 +17,13 @@ write reports under `reports/`, headed by the script, its arguments, the commit 
 | `checks/robodojo.py` | `robodojo-prepared` | RoboDojo exports against the native HDF5 trajectory, camera alignment |
 | `checks/real_sources.py --root DATA_ROOT` | `real-and-plus-sources` | ABC-130K, DROID, LIBERO-Plus and AgiBot 2026: reads, source values, batch equality, declared workloads |
 | `checks/droid_rlds.py` | `droid-rlds` | DROID cadene-1.0.0 episodes against the RLDS 1.0.0 records: lengths, state/action relations, instructions, which RLDS camera each camera matches (about 200 MB) |
-| `checks/egosuite.py --root DATA_ROOT` | `egosuite-sources` | `convert/egosuite.py` on real episodes against the same files read with the mcap library and PyAV alone: the ticks and the frame each takes, every pose, calibration and flag at those frames, the frames (PSNR). Run with `uv run scripts/checks/egosuite.py`: it states the MCAP packages for itself |
+| `checks/egosuite.py --root DATA_ROOT` | `egosuite-sources` | `examples/convert/egosuite.py` on real episodes against the same files read with the mcap library and PyAV alone: the ticks and the frame each takes, every pose, calibration and flag at those frames, the frames (PSNR). Run with `uv run scripts/checks/egosuite.py`: it states the MCAP packages for itself |
 | `checks/humanoid_umi_ego.py` | `humanoid-umi-ego-sources` | UnifoLM-WBT, HIW-500 and HiFi-UMI-2K: preparations, values against the source Parquet, state/action relations, published totals; HIW-500's MCAP release and Egocentric-100K by range reads (MCAP summaries, per-task counts, tar headers), two Hy-Embodied Lance files. Run with `uv run scripts/checks/humanoid_umi_ego.py`: it states the MCAP and Lance packages for itself (about 36 GB) |
 | `checks/rlds.py` | | Helper: single RLDS records range-read from GCS and parsed without TensorFlow |
 | `checks/libero_video.py` | `libero-nvidia-video-scan` | Every video packet of nvidia's LIBERO suites decoded; undecodable packets located and re-read |
 | `bench/performance.py` | | Helper: declared-workload read benchmarks and budgets (`Budgets`, `benchmark`), imported by `checks/real_sources.py` |
 | `bench/stream_sizes.py` | `stream-sizes` | A camera at native size and as a 128x128 derived history stream, on a synthetic BRCD store |
 | `bench/encodings.py` | `encodings` | Size, quality, encode CPU and random-read time of the lossy encodings (needs scipy) |
-| `convert/egosuite.py MCAP_DIR OUT` | | [EgoSuite](../docs/families/egosuite.md) MCAP episodes to a BRCD dataset at a stated rate and size. A uv script: `uv run scripts/convert/egosuite.py` provides the MCAP packages it states and this checkout as `epishelf` |
 | `maintenance/pin_hub_manifests.py` | `src/epishelf/catalog/manifests/*.json` | Re-pin the InternData-A1, RoboCOIN, SO-100/101, UnifoLM-WBT and HiFi-UMI-2K listings |
 
 `maintenance/render_docs.py` writes the documentation blocks generated from the catalog (`make docs`).

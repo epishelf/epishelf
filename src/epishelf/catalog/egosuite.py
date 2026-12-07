@@ -14,7 +14,7 @@ FAMILY = Family(
             "messages, the two head cameras as H.264 packets, camera and hand poses, body poses in the body sub-SKU, "
             "bad-frame flags and semantic segments.",
             "https://huggingface.co/datasets/LightwheelAI/EgoStandard",
-            coverage="No MCAP reader here; scripts/convert/egosuite.py converts a local copy to BRCD.",
+            coverage="No MCAP reader here; examples/convert/egosuite.py shows a conversion of a local copy to BRCD.",
         ),
     ),
     capture="ego",

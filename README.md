@@ -200,6 +200,7 @@ The [catalog](docs/catalog.md) also records 48 more releases (34 families in all
   match strength; every family page (releases, caveats, published results, checks), every release's checks and
   reports, and every recipe page.
 - [Usage](docs/usage.md): choosing, downloading and loading; episodes and collections; views, mixtures, custom streams.
+- [Examples](examples/README.md): converting a format Epishelf does not read (MCAP and other logs) to BRCD.
 - [Formats](docs/formats.md): the layouts read as published; prepared selections, BRCD datasets and conversion,
   annotation layers, media decoding.
 - [Design](docs/design.md): the data contract and the convenience, standardization and performance goals.

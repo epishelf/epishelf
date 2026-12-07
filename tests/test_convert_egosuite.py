@@ -1,4 +1,4 @@
-"""scripts/convert/egosuite.py: the tick rule imported from the script, and the script run with `uv run` on synthetic
+"""examples/convert/egosuite.py: the tick rule imported from the script, and the script run with `uv run` on synthetic
 MCAP episodes (tests/egosuite_fixture.py). Both scripts state their own dependencies, so the runs are skipped where uv
 cannot provide them; the suite itself imports no MCAP package."""
 
@@ -15,7 +15,7 @@ import pytest
 from epishelf import DataError, RobotDataset
 
 ROOT = Path(__file__).parents[1]
-SCRIPT, FIXTURE = ROOT / "scripts/convert/egosuite.py", ROOT / "tests/egosuite_fixture.py"
+SCRIPT, FIXTURE = ROOT / "examples/convert/egosuite.py", ROOT / "tests/egosuite_fixture.py"
 UUIDS = [f"{i}{i}{i}{i}{i}{i}{i}{i}-0000-4000-8000-000000000000" for i in (1, 2, 3)]
 LEFT, HAND = "sensor.camera.head_left.video", "pose.left_hand"
 
@@ -127,7 +127,7 @@ def test_the_script_writes_the_resampled_episodes_and_their_provenance(recorded,
     assert json.loads(rows[0]["session_json"])["task_info"]["episode_uuid"] == UUIDS[0]
     assert set(json.loads(rows[1]["messages_off_the_frames_json"]).values()) == {0}
     converter = json.loads((tmp_path / "out" / "epishelf-conversion.json").read_text())["source"]["converter"]
-    assert converter["script"] == "scripts/convert/egosuite.py" and converter["version"] == script.VERSION
+    assert converter["script"] == "examples/convert/egosuite.py" and converter["version"] == script.VERSION
     assert converter["arguments"]["rate"] == 20.0 and converter["resampling"]["profile"] == script.PROFILE
     assert "commit" in converter
 
@@ -181,3 +181,18 @@ def test_a_copy_of_an_episode_is_skipped_only_when_it_is_the_same_bytes(recorded
     Path(copy).write_bytes(content)
     other = _convert(tmp_path / "mirror", tmp_path / "b", "--encoding", "mkv/ffv1")
     assert other.returncode != 0 and "different content" in other.stderr
+
+
+def test_the_minimal_conversion_example_runs(tmp_path):
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("minimal", ROOT / "examples/convert/minimal.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    converted = module.main(tmp_path / "out")
+    assert [len(converted[i]["camera"]) for i in range(len(converted))] == [20, 21, 22]
+    source = module.read_recording(1)
+    latest = np.searchsorted(source["joint_ns"], source["camera_ns"], side="right") - 1
+    np.testing.assert_array_equal(converted[1]["joints"][5], source["joints"][latest[5]])
+    np.testing.assert_array_equal(converted[1]["camera"][5], source["images"][5])
+    assert converted[1]["annotation.tasks"].records[0].payload["tasks"] == ["wipe the table"]

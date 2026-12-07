@@ -7,7 +7,7 @@
 # ///
 """Convert EgoSuite MCAP episodes to a BRCD dataset at a stated rate and size.
 
-    uv run scripts/convert/egosuite.py MCAP_DIR OUT --rate 20 --size 364 480 --workers 8
+    uv run examples/convert/egosuite.py MCAP_DIR OUT --rate 20 --size 364 480 --workers 8
 
 MCAP_DIR holds one sub-SKU's `<uuid>.mcap` files in any directories (a copy made with `hf buckets cp` or
 `hf buckets sync`); OUT is a new directory, read afterwards with `RobotDataset.open(OUT)`. One file is one episode:
@@ -526,7 +526,7 @@ def main(argv=None):
     )
     spec = {
         "converter": {
-            "script": "scripts/convert/egosuite.py",
+            "script": "examples/convert/egosuite.py",
             "version": VERSION,
             "commit": _commit(),
             "arguments": {
