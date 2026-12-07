@@ -10,8 +10,8 @@ aloha-agilex demonstrations. [DOMINO](domino.md) publishes its data in the same 
 ## Start here
 
 Start with `starvla-clean`: the benchmark's fixed training set, the 50 clean aloha-agilex demonstrations of each
-task, as LeRobot v2.1 (4.0 GB). It holds the same 2,500 episodes as the authors' clean archives, joint value for
-joint value ([comparison](#releases)), with `action[t]` the next step's joint vector. Take the native data
+task, as LeRobot v2.1 (4.0 GB). It holds the same 2,500 episodes as the authors' clean archives: their joint vectors
+rounded to float32 ([comparison](#releases)), with `action[t]` the next step's joint vector. Take the native data
 (`official`) for the other embodiments, the domain-randomized demonstrations, every instruction of an episode or the
 original camera JPEGs; `download` unpacks its ZIP archives into `<task>/<configuration>/` directories. Choose
 `lerobot-unified` only when matching a recipe that names it.
@@ -112,7 +112,8 @@ by `clean/<task>` and `randomized/<task>` (`release.select(["clean"])` selects e
 mostly shares files with `starvla-clean` (10,251 of 10,404 identical). Each holds three 480×640 cameras
 (`observation.images.cam_high`, `cam_left_wrist`, `cam_right_wrist`) and a 14-D joint state and action. Against the
 pinned native clean archives, **every task of `starvla-clean` is a permutation of its 50 native episodes** (2,500 of
-2,500 paired by joint vectors; `adjust_bottle`'s episode 0 is native episode 37), one step shorter:
+2,500 paired by joint vectors, the native float64 values rounded to float32; `adjust_bottle`'s episode 0 is native
+episode 37), one step shorter:
 `observation.state[t]` is the native `joint_action/vector[t]` and `action[t]` is `joint_action/vector[t + 1]`, so the
 native last vector appears only as the last action (549,787 steps against 552,287). Each episode carries one
 instruction, one of the several the native episode holds. Its frames are 480×640 where the archives' JPEGs are
@@ -125,8 +126,10 @@ scenes, and where the larger frames come from is not established
 
 - Native and `starvla-clean` episode numbers differ: pair episodes by their joint vectors, as
   `scripts/checks/robotwin_starvla.py` does. `starvla-all` is not compared with the native data.
-- A policy trained on `starvla-clean` and one trained on the native archives see the same joint targets shifted by
-  one step in name only: `action[t]` here is `joint_action/vector[t + 1]` there.
+- The export fixes an alignment the native data leaves open: its sample at step `t` pairs the observation at `t`
+  with `joint_action/vector[t + 1]`. To train on the native data with the same supervision, read the vector one step
+  ahead of the observation and drop each episode's last observation; pairing the observation with the vector of its
+  own step is a different target.
 - The archives are not read in place: a path to a ZIP is refused, and `download` unpacks them
   ([why](../design.md#formats-packaging-and-readers)).
 - [Cortex](cortex.md)'s referenced collect_100 conversion is not interchangeable with the native archives.
@@ -147,7 +150,7 @@ score reproduction.
 - `official`: `adjust_bottle` and `dump_bin_bigbin` sampled, the latter on five embodiments. [Report](../../reports/robotwin-task-selectors.json).
 - `official`: All 510 archive paths of the pinned revision (50 tasks) parse into task, config, embodiment and split.
 - `starvla-clean` (`adjust_bottle`): All 50 `adjust_bottle` episodes mapped onto the 50 native episodes of the pinned archive: a permutation, one native step fewer each; `action[t]` is the native vector at `t + 1`. [Report](../../reports/vlact-sources.json).
-- `starvla-clean`: Every task against the authors' clean aloha-agilex archive: all 2,500 episodes pair one to one with the 2,500 native ones by joint vectors; `observation.state[t]` is the native vector at `t` and `action[t]` at `t + 1`, one native step fewer per episode (549,787 of 552,287 steps); each instruction is one of the native episode's. Frames are 480x640 against the archives' 240x320: reduced to that size, 900 sampled frames differ by at most 3.0 of 255 on average. [Report](../../reports/robotwin-starvla-clean.json).
+- `starvla-clean`: Every task against the authors' clean aloha-agilex archive: all 2,500 episodes pair one to one with the 2,500 native ones by joint vectors (native float64 rounded to float32); `observation.state[t]` is the native vector at `t` and `action[t]` at `t + 1`, one native step fewer per episode (549,787 of 552,287 steps); each instruction is one of the native episode's. Frames are 480x640 against the archives' 240x320: reduced to that size, 900 sampled frames differ by at most 3.0 of 255 on average. [Report](../../reports/robotwin-starvla-clean.json).
 - `starvla-all` (`randomized/turn_switch`): `randomized/turn_switch` episodes 0 and 499 read. [Report](../../reports/vlact-sources.json).
 - Reader scope only, nothing sampled: `lerobot-unified`.
 <!-- /generated:checks -->

@@ -6,13 +6,14 @@
     "--report",
     "reports/robotwin-starvla-clean.json"
   ],
-  "commit": "9d4a8b76ed1046e6e1a24a865afc48ae52aa9fcf",
+  "commit": "73e46a7458bc5a8d2b8ae6cd93d3fda3fd923da6",
   "environment": {
     "epishelf": "0.2.0",
     "pyav": "18.1.1",
     "pyarrow": "26.0.1"
   },
   "purpose": "Whether robotwin2/starvla-clean holds the benchmark's fixed training set: every clean aloha-agilex demonstration of robotwin2/official, by joint vectors",
+  "precision": "native joint vectors are float64 and are rounded to float32, the export's type, to compare",
   "native": {
     "release": "robotwin2/official",
     "revision": "c15cc97be71e35244b6605d2d84c187f8565cc4d"

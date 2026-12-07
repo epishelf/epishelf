@@ -5,7 +5,8 @@
     uv run python scripts/checks/robotwin_starvla.py --root artifacts/robotwin-eq --report reports/robotwin-starvla-clean.json
 
 Per task: each export episode is paired with the native episode whose joint vectors its state is a prefix of; then
-state[t] == vector[t] and action[t] == vector[t + 1] over the export's steps, the native steps the export lacks, and
+state[t] == vector[t] and action[t] == vector[t + 1] over the export's steps (the native float64 vectors rounded to
+float32, the export's type), the native steps the export lacks, and
 whether the export's instruction is one of the native episode's. For `--frames` episodes per task, the export's
 re-encoded frames against the native JPEGs at the first, middle and last step of each camera (mean absolute
 difference, 0-255, after reducing the export's frame to the native size where they differ). About 28 GB of downloads (the native archives unpacked, the export as published).
@@ -96,6 +97,7 @@ def main():
         **header(__file__),
         "purpose": "Whether robotwin2/starvla-clean holds the benchmark's fixed training set: every clean "
         "aloha-agilex demonstration of robotwin2/official, by joint vectors",
+        "precision": "native joint vectors are float64 and are rounded to float32, the export's type, to compare",
         "native": {
             "release": "robotwin2/official",
             "revision": epishelf.release("robotwin2/official").source("all").revision,
@@ -122,6 +124,8 @@ def main():
             for r in results
             if not (r["paired"] == r["export_episodes"] == r["native_episodes"] == r["native_episodes_paired"])
             or r["action_equals_native_vector_t_plus_1"] != r["paired"]
+            or r["native_steps_missing_per_episode"] != [1]
+            or r["export_instruction_among_native_instructions"] != r["paired"]
         ],
         "results": results,
     }
