@@ -81,7 +81,9 @@ batch, trajectory, length, `valid`, the trajectory's `stats/` and `frozen_config
 "the `i`-th state corresponds to the `i+1`-th action. This means that the first action is dummy and should not be
 used. Furthermore, a special `done` sentinel action is used during datagen, which is also included as the last
 action." Rows are read as stored; the first `commanded_action` row is `{}` and the last rows of the other action
-datasets are `{}` (their `.present` is False there). Dropping the dummy and the sentinel is the trainer's choice.
+datasets are `{}` (their `.present` is False there). Dropping the dummy and the sentinel is the trainer's choice: an
+action window that reaches the episode's end holds the sentinel's NaN row, and `boundary="clamp"` repeats it, so
+mask with `.present` or end windows one step early.
 
 ## Opening costs
 
@@ -104,7 +106,10 @@ epishelf convert molmobot/allenai/FrankaPickOmniCamConfig/train franka-pick \
 
 Name the streams: trajectories of one configuration do not all have the same JSON keys (`actions/joint_pos_rel/base`
 appears in some only), and conversion refuses a stream that some episodes lack. Leave `--rate` out where parts
-differ in `policy_dt_ms`; each episode's time index is kept.
+differ in `policy_dt_ms`; each episode's time index is kept. Videos are re-encoded: `--encoding copy` needs video
+files, and these are read from compressed packages. Measured on `FrankaPickOmniCamConfig/val` (379 episodes, 27,989
+steps, two cameras, `mp4/h264:crf=18`, 8 workers): 100 s to convert, 521 MB against the split's 762 MB of shards,
+and 124 random training windows per second from one process against 10 from the shards.
 
 ## Caveats
 
