@@ -87,7 +87,7 @@ Data to fine-tune a policy on, commonly for a benchmark.
 | --- | --- | --- | --- |
 | [LIBERO](families/libero.md) | `ipec-no-noops` | lerobot-v2.1 | sim |
 | [CALVIN](families/calvin.md) | `official` | calvin-npz | sim |
-| [RoboTwin 2.0](families/robotwin2.md) | `official` | robotwin-native | sim |
+| [RoboTwin 2.0](families/robotwin2.md) | `starvla-clean` | lerobot-v2.1 | sim |
 | [RoboCasa](families/robocasa.md) | `davian-h50` | lerobot-v3.0 | sim |
 | [RoboCasa365](families/robocasa365.md) | `ember` | lerobot-v3.0 | sim |
 | [RoboCasa-GR1 tabletop](families/robocasa-gr1.md) | `nvidia` | lerobot-v2.0 | sim |
@@ -118,7 +118,7 @@ Data for training policies evaluated on a closed-loop benchmark.
 | [LIBERO](families/libero.md) | sim | `nvidia`, **`ipec-no-noops`**, `lerobot-video`, `huggingfacevla-images`, `molmoact2`, `official` | Four-suite demonstrations in several conversions |
 | [LIBERO-Plus](families/libero-plus.md) | sim | `official`, `lerobot` | Additional LIBERO-Plus training corpus |
 | [CALVIN](families/calvin.md) | sim | **`official`** | D→D, ABC→D and ABCD→D recordings with language |
-| [RoboTwin 2.0](families/robotwin2.md) | sim | **`official`**, `lerobot-unified`, `starvla-clean`, `starvla-all` | Task/config demonstrations across robot embodiments; StarVLA's clean/randomized LeRobot exports |
+| [RoboTwin 2.0](families/robotwin2.md) | sim | `official`, `lerobot-unified`, **`starvla-clean`**, `starvla-all` | Task/config demonstrations across robot embodiments; StarVLA's clean/randomized LeRobot exports |
 | [DOMINO](families/domino.md) | sim | `official` | Dynamic-object task/config demonstrations in RoboTwin's native layout |
 | [RoboDojo](families/robodojo.md) | sim | `official-joint-v30`, **`official-joint-v21`**, `official-ee`, `official-hdf5`, `official-depth`, `official-real` | Dual-arm joint and end-effector LeRobot exports, 35 task directories |
 | [RoboCasa](families/robocasa.md) | sim | **`davian-h50`**, `davian-mg3000` | H50 and MG_3000 exports |
@@ -207,9 +207,9 @@ family page lists its checks in full; [reports](../reports/README.md) says what 
 | [libero-plus/official](families/libero-plus.md#checks) | sampled | 1 | [real-and-plus-sources](../reports/real-and-plus-sources.json) | — |
 | [libero-plus/lerobot](families/libero-plus.md#checks) | sampled | 1 | [real-and-plus-sources](../reports/real-and-plus-sources.json) | — |
 | [calvin/official](families/calvin.md#checks) | sampled | 1 | [calvin-complete-recording](../reports/calvin-complete-recording.json) | yes |
-| [robotwin2/official](families/robotwin2.md#checks) | sampled | 2 | [robotwin-task-selectors](../reports/robotwin-task-selectors.json) | yes |
+| [robotwin2/official](families/robotwin2.md#checks) | sampled | 2 | [robotwin-task-selectors](../reports/robotwin-task-selectors.json) | — |
 | [robotwin2/lerobot-unified](families/robotwin2.md#checks) | reader | 0 | — | — |
-| [robotwin2/starvla-clean](families/robotwin2.md#checks) | sampled | 1 | [vlact-sources](../reports/vlact-sources.json) | — |
+| [robotwin2/starvla-clean](families/robotwin2.md#checks) | sampled | 2 | [robotwin-starvla-clean](../reports/robotwin-starvla-clean.json), [vlact-sources](../reports/vlact-sources.json) | yes |
 | [robotwin2/starvla-all](families/robotwin2.md#checks) | sampled | 1 | [vlact-sources](../reports/vlact-sources.json) | — |
 | [domino/official](families/domino.md#checks) | sampled | 1 | [vlact-sources](../reports/vlact-sources.json) | — |
 | [robodojo/official-joint-v30](families/robodojo.md#checks) | sampled | 1 | [robodojo-prepared](../reports/robodojo-prepared.json) | — |
