@@ -55,11 +55,13 @@ FAMILY = Family(
             "starvla-clean",
             "lerobot-v2.1",
             "StarVLA's LeRobot v2.1 conversion of the 50 aloha-agilex clean demonstrations of each task: 15 fps, "
-            "three 640x480 cameras, 14-D joint state; its converter takes action[t] from the next step's joint vector.",
+            "three 640x480 cameras, 14-D joint state; its converter takes action[t] from the next step's joint vector. "
+            "The same 2,500 episodes as the authors' clean archives, one step shorter each.",
             hub(*_STARVLA_CLEAN),
             {task: Source("lerobot", *_STARVLA_CLEAN, task) for task in TASKS},
             transforms=(_STARVLA_CONVERTER,),
-            coverage="50 tasks x 50 aloha-agilex clean demonstrations, one dataset per task.",
+            coverage="50 tasks x 50 aloha-agilex clean demonstrations, one dataset per task: the benchmark's fixed "
+            "training set. One instruction per episode, where the authors' archives hold several.",
         ),
         Release(
             "starvla-all",

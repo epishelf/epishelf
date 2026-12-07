@@ -23,7 +23,7 @@ if TYPE_CHECKING:
 FINE_TUNING = (
     "libero/ipec-no-noops",
     "calvin/official",
-    "robotwin2/official",
+    "robotwin2/starvla-clean",
     "robocasa/davian-h50",
     "robocasa365/ember",
     "robocasa-gr1/nvidia",

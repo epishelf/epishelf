@@ -120,13 +120,16 @@ mine = RobotDataset.open("path/to/dataset")  # LeRobot v2/v3, BRCD, CALVIN or HD
 Releases of any families mix by explicit weights; the manifest records what was trained on:
 
 ```python
+import functools
+import operator
+
 from epishelf import Mixture
 
-clean = ["*/aloha-agilex_clean_50"]  # the clean demonstrations: the standard training set
-robotwin = epishelf.select(["robotwin2/official/all"], include=clean)["robotwin2/official/all"]
+tasks = epishelf.release("robotwin2/starvla-clean").select()  # the clean demonstrations: the standard training set
+robotwin = functools.reduce(operator.or_, tasks.values())  # all 50 tasks
 views = {  # each component keeps its own streams and chunk length
     "libero": train.dataset().view(anchor="action", offsets={"action": range(16)}),
-    "robotwin": robotwin.dataset().view(anchor="joint_action/vector", offsets={"joint_action/vector": range(50)}),
+    "robotwin": robotwin.dataset().view(anchor="action", offsets={"action": range(50)}),
 }
 mixture = Mixture(views, weights={"libero": 1, "robotwin": 1})
 mixture.manifest()  # weights, sizes, sources and revisions of each component
@@ -172,7 +175,7 @@ Data to fine-tune a policy on, commonly for a benchmark.
 | --- | --- | --- | --- |
 | [LIBERO](docs/families/libero.md) | `ipec-no-noops` | lerobot-v2.1 | sim |
 | [CALVIN](docs/families/calvin.md) | `official` | calvin-npz | sim |
-| [RoboTwin 2.0](docs/families/robotwin2.md) | `official` | robotwin-native | sim |
+| [RoboTwin 2.0](docs/families/robotwin2.md) | `starvla-clean` | lerobot-v2.1 | sim |
 | [RoboCasa](docs/families/robocasa.md) | `davian-h50` | lerobot-v3.0 | sim |
 | [RoboCasa365](docs/families/robocasa365.md) | `ember` | lerobot-v3.0 | sim |
 | [RoboCasa-GR1 tabletop](docs/families/robocasa-gr1.md) | `nvidia` | lerobot-v2.0 | sim |

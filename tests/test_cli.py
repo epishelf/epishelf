@@ -34,6 +34,7 @@ def test_list_and_show_are_offline(monkeypatch, capsys):
     assert {row["release"] for row in json.loads(out)} == {
         "libero/ipec-no-noops",
         "robodojo/official-joint-v21",
+        "robotwin2/starvla-clean",
     }
     code, _, err = _run(capsys, "list", "droid/molmoact2", "--maintained")
     assert code == 2 and "not collections" in err

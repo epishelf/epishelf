@@ -323,18 +323,19 @@ consumed position beside `manifest()`. Streaming and without-replacement mixture
 it does not checkpoint the trainer or optimizer.
 
 ```python
+import functools
+import operator
+
 import epishelf
 from epishelf import Mixture
 
 suites = epishelf.release("libero/ipec-no-noops").select(["spatial", "object"])  # local mirrors
 libero = suites["spatial"] | suites["object"]
-clean = ["*/aloha-agilex_clean_50"]  # the clean demonstrations: the standard training set
-robotwin = epishelf.select(["robotwin2/official/all"], include=clean)["robotwin2/official/all"]
+tasks = epishelf.release("robotwin2/starvla-clean").select()  # the clean demonstrations: the standard training set
+robotwin = functools.reduce(operator.or_, tasks.values())  # all 50 tasks
 views = {  # each component keeps its own streams and chunk length
     "libero": libero.dataset().view(anchor="action", offsets={"action": range(16)}, boundary="clamp"),
-    "robotwin": robotwin.dataset().view(
-        anchor="joint_action/vector", offsets={"joint_action/vector": range(50)}, boundary="clamp"
-    ),
+    "robotwin": robotwin.dataset().view(anchor="action", offsets={"action": range(50)}, boundary="clamp"),
 }
 mixture = Mixture(views, weights={"libero": 1, "robotwin": 1})
 mixture.manifest()  # weights, sizes, sources, revisions: a record of what was trained on

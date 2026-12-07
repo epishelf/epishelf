@@ -104,6 +104,14 @@ CHECKS = {
             _VLACT,
             ("adjust_bottle",),
         ),
+        Check(
+            "Every task against the authors' clean aloha-agilex archive: all 2,500 episodes pair one to one with the "
+            "2,500 native ones by joint vectors; `observation.state[t]` is the native vector at `t` and `action[t]` at "
+            "`t + 1`, one native step fewer per episode (549,787 of 552,287 steps); each instruction is one of the "
+            "native episode's. Frames are 480x640 against the archives' 240x320: reduced to that size, 900 sampled "
+            "frames differ by at most 3.0 of 255 on average.",
+            "reports/robotwin-starvla-clean.json",
+        ),
     ),
     "robotwin2/starvla-all": (
         Check("`randomized/turn_switch` episodes 0 and 499 read.", _VLACT, ("randomized/turn_switch",)),
