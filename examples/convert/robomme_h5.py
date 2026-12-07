@@ -84,6 +84,12 @@ class RoboMME:
             self._files[path] = h5py.File(path)
         return _env(path), name, self._files[path][name]
 
+    def depth_fields(self):
+        """The depth images' paths, from the first step of each file's first episode."""
+        firsts = {path: name for path, name in reversed(self.episodes)}
+        groups = [self._group(self.episodes.index(item))[2] for item in firsts.items()]
+        return sorted({key for group in groups for key in _fields(group["timestep_0"]) if key.endswith("_depth")})
+
     def _row(self, index):
         env, name, group = self._group(index)
         setup = {key: _plain(value[()]) for key, value in _fields(group["setup"]).items()}
@@ -120,8 +126,8 @@ class RoboMME:
             # A field's dtype may change between steps (VideoUnmask's waypoint_action is float32 on some steps,
             # float64 on others): the stream takes the one that holds every value exactly.
             dtype = np.result_type(*dtypes[key])
-            if dtype.kind == "O" and len(dtypes[key]) > 1:
-                raise DataError(f"{env}/{name}: {key} is text on some steps only")
+            if len(dtypes[key]) > 1 and {d.kind for d in dtypes[key]} != {"f"}:  # only float widths widen exactly
+                raise DataError(f"{env}/{name}: {key} is {sorted(d.name for d in dtypes[key])} on different steps")
             if dtype.kind == "O":
                 values = [group[f"timestep_{i}/{key}"][()].decode() for i in range(steps)]
                 starts = [i for i in range(steps) if i == 0 or values[i] != values[i - 1]]
@@ -171,7 +177,7 @@ def main(argv=None):
         "converter": "examples/convert/robomme_h5.py",
         "format": "RoboMME HDF5 (https://huggingface.co/datasets/Yinpei/robomme_data_h5)",
         "files": sorted({path.name for path, _ in reader.episodes}),
-        "not_converted": [] if args.depth else ["obs/front_depth", "obs/wrist_depth"],
+        "not_converted": [] if args.depth else reader.depth_fields(),
     }
     receipt = RobotDataset(reader, spec=spec).convert(args.destination, encoding=args.encoding, workers=args.workers)
     print(json.dumps({k: receipt.get(k) for k in ("episodes", "seconds", "verification")}, indent=1))

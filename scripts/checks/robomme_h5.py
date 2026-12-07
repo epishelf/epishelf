@@ -1,7 +1,7 @@
 """examples/convert/robomme_h5.py against RoboMME's own LeRobot export, on episodes of two tasks.
 
     hf download Yinpei/robomme_data_h5 --repo-type dataset --revision a5e4e25ffe8af34f64944f9533d06455ce5f8337 \
-        --local-dir H5 --include "*StopCube*" "*VideoUnmask*"
+        --local-dir H5 --include "*StopCube*" "*VideoUnmask*" tarxz_h5.py
     python H5/tarxz_h5.py decompress --input_dir H5
     hf download Yinpei/robomme_data_lerobot --repo-type dataset --revision 1510653cccb4d9e5165fb3141c06d88053decc20 \
         --local-dir LEROBOT --include "meta/*" "data/chunk-000/episode_00060[01].parquet" \
@@ -12,13 +12,12 @@ The listed HDF5 episodes are converted (lossless video) and read back as BRCD; t
 PyArrow. Per pair: the export's `state` against `obs/joint_state` and the first of `obs/gripper_state`, `actions`
 against `action/joint_action` rounded to float32, `is_demo` against `info/is_video_demo`, every frame of both
 cameras, each subgoal text at every step, and the export's task among `setup/task_goal`. The pairs were found by task
-text and length. About 45 GB unpacked.
+text and length. About 45 GB unpacked; WORK must not hold a `brcd` directory.
 """
 
 import argparse
 import io
 import json
-import shutil
 import sys
 from pathlib import Path
 
@@ -82,8 +81,7 @@ def main():
     sys.path.insert(0, str(PROJECT / "examples/convert"))
     import robomme_h5
 
-    out = args.work / "brcd"
-    shutil.rmtree(out, ignore_errors=True)
+    out = args.work / "brcd"  # a new directory: the conversion refuses an existing one
     receipt = robomme_h5.main([str(args.h5), str(out), "--encoding", "mkv/ffv1:gop=1", "--episodes", *PAIRS])
     converted = RobotDataset.open(out)
     tasks = [json.loads(line) for line in (args.lerobot / "meta/episodes.jsonl").read_text().splitlines()]

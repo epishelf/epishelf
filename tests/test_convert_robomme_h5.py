@@ -75,7 +75,7 @@ def test_every_field_is_converted_under_its_path(tmp_path):
     assert episode["annotation.tasks"].records[0].payload["tasks"] == ["press the button", "push the button"]
     assert "obs/front_depth" not in episode.streams
     receipt = json.loads((Path(converted.spec["path"]) / "epishelf-conversion.json").read_text())
-    assert receipt["source"]["not_converted"] == ["obs/front_depth", "obs/wrist_depth"]
+    assert receipt["source"]["not_converted"] == ["obs/front_depth"]
     row = pa.ipc.open_stream(Path(converted.spec["path"]) / "episodes.arrow").read_all().to_pylist()[1]
     assert (row["seed"], row["difficulty"], row["env_id"]) == (2001, "easy", "PressButton")
 
@@ -97,3 +97,8 @@ def test_a_step_with_other_fields_is_an_error(tmp_path):
         f["episode_0/timestep_3/obs/extra"] = 1.0
     with pytest.raises(DataError, match="timestep_3 does not hold the fields of timestep_0"):
         script.RoboMME(source)[0]
+    with h5py.File(source / "record_dataset_PressButton.h5", "a") as f:
+        del f["episode_1/timestep_1/obs/joint_state"]
+        f["episode_1/timestep_1/obs/joint_state"] = np.arange(7)  # integers among floats: no dtype holds both
+    with pytest.raises(DataError, match=r"obs/joint_state is \['float32', 'int64'\] on different steps"):
+        script.RoboMME(source)[1]
