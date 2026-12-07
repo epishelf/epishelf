@@ -1,6 +1,7 @@
 # Contributor instructions
 
 - Read `docs/design.md` before changing contracts or adding datasets.
+- Readers read formats, never packaging: see `docs/design.md#formats-packaging-and-readers` before adding one.
 - Preserve source meaning; never infer action semantics or alignment from shapes,
   silently drop fields, or substitute failed samples.
 - Update source-backed tests and the release's checks (`catalog/evidence.py`, rendered into

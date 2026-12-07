@@ -107,7 +107,7 @@ Data to pre-train on: a corpus, or a published checkpoint's mixture.
 ## Families
 
 <!-- generated:catalog -->
-33 families, 61 releases (46 with a reader), 3,889 pinned sources. Maintained releases are in bold.
+34 families, 62 releases (47 with a reader), 3,903 pinned sources. Maintained releases are in bold.
 
 ### Benchmark training data
 
@@ -178,6 +178,7 @@ Recorded in simulation, by people or by planners and policies.
 
 | Family | Domain | Releases | Data |
 | --- | --- | --- | --- |
+| [MolmoBot-Data](families/molmobot.md) | sim | `allenai` | Simulated Franka FR3 and Rainbow RB-Y1 manipulation by scripted experts in MolmoSpaces scenes |
 | [InternData-A1](families/interndata-a1.md) | sim | `griffinlabs`, `official-v21-archives`, `official-v30-archives` | 1,488 task datasets over four robots (extracted LeRobot v3.0) |
 
 ### Annotations
@@ -241,6 +242,7 @@ family page lists its checks in full; [reports](../reports/README.md) says what 
 | [droid/molmoact2](families/droid.md#checks) | sampled | 1 | [molmoact2-sources](../reports/molmoact2-sources.json) | yes |
 | [molmoact/allenai](families/molmoact.md#checks) | sampled | 1 | [vlact-sources](../reports/vlact-sources.json) | — |
 | [molmoact/molmoact2](families/molmoact.md#checks) | sampled | 1 | [molmoact2-sources](../reports/molmoact2-sources.json) | yes |
+| [molmobot/allenai](families/molmobot.md#checks) | sampled | 1 | [molmobot-sources](../reports/molmobot-sources.json) | — |
 | [bimanual-yam/molmoact2](families/bimanual-yam.md#checks) | sampled | 1 | [molmoact2-sources](../reports/molmoact2-sources.json) | yes |
 | [so100/molmoact2](families/so100.md#checks) | sampled | 1 | [molmoact2-sources](../reports/molmoact2-sources.json) | yes |
 | [oxe/molmoact2](families/oxe.md#checks) | sampled | 1 | [molmoact2-sources](../reports/molmoact2-sources.json) | yes |
@@ -270,4 +272,5 @@ data came from; each page ends with the mixture rebuilt from those releases.
 | --- | --- | --- | --- | --- |
 | [VLAct (Qwen3-VL-4B continued pre-training)](recipes/vlact.md) | 9 | 14 | 15 | — |
 | [MolmoAct2 (Molmo2-ER backbone, flow-matching action expert)](recipes/molmoact2.md) | 4 | 8 | 6 | Pre- and post-training |
+| [MolmoBot (Molmo2-4B, flow-matching action head, zero-shot sim-to-real)](recipes/molmobot.md) | 2 | 9 | 8 | — |
 <!-- /generated:recipes -->

@@ -45,6 +45,7 @@ FORMATS = (
     "robotwin-native",
     "hdf5",
     "calvin-npz",
+    "molmobot-tar-zst",  # shard tars of zstd per-house packages of HDF5 and MP4 files
     "jsonl",
     "rlds",
     "mcap",
@@ -91,6 +92,16 @@ class MediaPreparation:
 
 
 @dataclass(frozen=True)
+class Unpack:
+    """How a whole download unpacks a source whose files are shipped inside packaging: `kind` names an unpacker
+    (`UNPACKERS` in acquire.py), and the unpacked files land at `path` in the repository's mirror, in the publisher's
+    own layout, where the reader opens them."""
+
+    kind: str
+    path: str
+
+
+@dataclass(frozen=True)
 class Source:
     """One pinned location: a Hub dataset repository at a commit (or an HTTP archive) and a path inside it, with
     what reading and preparing it needs.
@@ -98,7 +109,8 @@ class Source:
     options: reader options. companions: files fetched with `path` when preparing. media: (reader option, address)
     of the collection whose local mirror holds this source's media, passed when that mirror exists. media_preparation:
     the bounded media preparation for `include_media` (a MediaPreparation). exclusions: (episode ID, reason with pinned evidence) of
-    episodes unusable as published, dropped on load.
+    episodes unusable as published, dropped on load. unpack: for files shipped inside packaging, how a whole download
+    unpacks them and where (an Unpack); `path` is then where the packed files are published.
     """
 
     backend: str
@@ -111,6 +123,7 @@ class Source:
     media: tuple[str, str] | None = None
     media_preparation: MediaPreparation | None = None
     exclusions: tuple[tuple[int, str], ...] = ()
+    unpack: Unpack | None = None
 
     def __post_init__(self) -> None:
         if self.http != (self.revision is None):
@@ -142,8 +155,11 @@ class Source:
 
     @property
     def location(self) -> str:
-        """The local mirror path under the data root: `hf/<org>/<repo>/<path>`, or for an HTTP archive
-        `http/<host>/<archive directory>/<path>` (the archive extracted where it lies)."""
+        """The local mirror path under the data root: `hf/<org>/<repo>/<path>` (an unpacked source's
+        `hf/<org>/<repo>/<unpack.path>`), or for an HTTP archive `http/<host>/<archive directory>/<path>` (the archive
+        extracted where it lies)."""
+        if self.unpack is not None:
+            return str(PurePosixPath("hf", self.repo, self.unpack.path))
         if self.http:
             url = urlsplit(self.repo)
             return str(PurePosixPath("http", url.netloc, *PurePosixPath(url.path).parent.parts[1:], self.path))
@@ -486,7 +502,8 @@ class Release:
 
         Without `episodes`, every file of each pinned Hub source (narrowed by `include` / `exclude`, globs relative to
         the source's path; companions always kept) goes to its local mirror under `root`, where `load` and `select`
-        read it; `max_workers` files download at once, and `dry_run` only plans. With `episodes` and `local_dir`, those
+        read it; `max_workers` files download at once, and `dry_run` only plans. A source with `unpack` is unpacked
+        there instead, its packages selected by `include` / `exclude` (see its unpacker). With `episodes` and `local_dir`, those
         episodes of one collection are prepared there, verified and marked, to load with `path=local_dir`; a file set
         takes the one archive path in `include`."""
         self._require_sources()
@@ -494,11 +511,14 @@ class Release:
             raise TypeError("collections is a list of names")
         selected = self.collection_names(collections)
         if episodes is None and local_dir is None:
-            from ..acquire import mirror
+            from ..acquire import mirror, unpack
 
             if include_media:
                 raise ValueError("include_media prepares the media of selected episodes; give episodes and local_dir")
-            plan = mirror(
+            kinds = {(u.kind if (u := self.sources[label].unpack) else None) for label in selected}
+            if len(kinds) > 1:
+                raise ValueError(f"{self.address}: download unpacked and mirrored collections separately")
+            plan = (mirror if kinds == {None} else unpack)(
                 {label: self.sources[label] for label in selected},
                 Path(root) if root is not None else default_root(),
                 max_bytes=max_bytes,

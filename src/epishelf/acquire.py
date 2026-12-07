@@ -10,6 +10,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import replace
 from fnmatch import fnmatchcase
 from functools import lru_cache
+from importlib import import_module
 from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING, TypeGuard
 
@@ -23,6 +24,9 @@ if TYPE_CHECKING:
     from .catalog.model import Source
 
 ACQUISITION = "epishelf-acquisition.json"  # the files fetched by download_files, with their hashes
+UNPACKERS = {  # Unpack.kind -> (module, function) unpacking whole downloads of such sources, imported when used
+    "molmobot-shards": ("unpackers", "unpack_molmobot"),
+}
 MIRROR = ".epishelf-mirror.json"  # at a mirrored repository's root: {path: content hash} of the files mirror wrote
 
 
@@ -237,6 +241,40 @@ def mirror(
         for repo_root in written:
             atomic_json(repo_root / MIRROR, dict(sorted(receipts[repo_root].items())))
     return plan
+
+
+def unpack(
+    sources: Mapping[str, Source],
+    root: Path,
+    *,
+    max_bytes: int | None = None,
+    include: Sequence[str] | None = None,
+    exclude: Sequence[str] | None = None,
+    dry_run: bool = False,
+    max_workers: int = 8,
+) -> dict[str, JSON]:
+    """Plan, then unpack, sources shipped inside packaging ({collection: Source}, one `Unpack.kind`) into their local
+    mirrors, as `mirror` does for plain files: the unpacker of their kind (`UNPACKERS`) selects, fetches, verifies and
+    records what it unpacks."""
+    kinds = {s.unpack.kind for s in sources.values() if s.unpack is not None}
+    if len(kinds) != 1 or any(s.unpack is None for s in sources.values()):
+        raise ValueError("unpack takes sources of one unpacker kind")
+    if max_bytes is not None and max_bytes <= 0:
+        raise ValueError("max_bytes must be positive")
+    for name, globs in (("include", include), ("exclude", exclude)):
+        if isinstance(globs, str):
+            raise TypeError(f"{name} is a list of glob patterns")
+    module, function = UNPACKERS[kinds.pop()]
+    unpacker = getattr(import_module(f".{module}", __package__), function)
+    return unpacker(
+        sources,
+        root,
+        max_bytes=max_bytes,
+        include=include,
+        exclude=exclude,
+        dry_run=dry_run,
+        max_workers=max_workers,
+    )
 
 
 def glob_match(path: str, pattern: str) -> bool:

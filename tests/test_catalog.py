@@ -270,13 +270,14 @@ def test_every_source_follows_the_location_rules():
         assert epishelf.release(f"{family.key}/{release}").source(collection) is source
         if not source.http:  # one mirror per repository: every source of it pins the same commit
             assert revisions.setdefault(source.repo, source.revision) == source.revision, source.repo
-            assert source.location == "/".join(p for p in ("hf", source.repo, source.path) if p)
+            local = source.unpack.path if source.unpack else source.path  # an unpacked source's own layout
+            assert source.location == "/".join(p for p in ("hf", source.repo, local) if p)
         if source.media is not None:
             option, media = source.media
             family, release, collection = resolve(media)
             assert collection in family.release(release).sources, address
-    locations = [source.location for _, source in sources()]
-    assert len(set(locations)) == len(locations)
+    locations = [(source.location, sorted(source.options.items())) for _, source in sources()]
+    assert len({(location, str(options)) for location, options in locations}) == len(locations)
 
 
 def test_releases_name_publishers_and_state_their_format():
