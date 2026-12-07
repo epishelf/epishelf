@@ -28,6 +28,13 @@ PAPER_COUNTS = {  # config -> the paper's Table 3 row (task, robot, episodes, ho
 }
 
 
+UNPROCESSED = (  # parts without a trajectory index package; every file sampled from them lacks the post-processing
+    "FrankaPickAndPlaceNextToOmniCamConfig train parts 0 and 1 and val part 0, RBY1PickDataGenConfig val, "
+    "RBY1PickAndPlaceDataGenConfig val and RBY1OpenDataGenConfig val (NextTo train part 1 and RBY1PickAndPlace val "
+    "part 1 were not sampled)"
+)
+
+
 def _source(config: str, split: str) -> Source:
     return Source(
         "molmobot",
@@ -65,8 +72,8 @@ FAMILY = Family(
                     "molmospaces_post_processing",
                     "lossless",
                     rule="adds valid_traj_mask and stats/ to each HDF5 file and writes valid_trajectory_index.json "
-                    "and aggregated_stats.json per part, without modifying existing data; the sampled RB-Y1 val "
-                    "files carry neither",
+                    "and aggregated_stats.json per part, without modifying existing data; also video names in "
+                    "obs/sensor_data (repair_video_paths.py). Not applied to the parts listed as unprocessed",
                     evidence=f"{MOLMOSPACES}/docs/data_processing.md",
                 ),
                 Transformation(
@@ -84,17 +91,18 @@ FAMILY = Family(
             + "; ".join(f"{c} {t:,}/{v:,}" for c, (t, _, v, _) in CONFIGS.items())
             + ". The paper's Table 3 counts 1.7M episodes and 5,704 h over eight tasks; it names no configuration "
             "and no dataset revision. A collection opens the shards present locally (a partial mirror is marked "
-            "partial). Episode lengths come from each part's valid_trajectory_index.json package when its shard is "
-            "present; otherwise opening reads every local package's HDF5 files (decompressing it): "
-            "FrankaPickAndPlaceNextToOmniCamConfig train parts 0 and 1 and val part 0, and the RB-Y1 val splits, "
-            "publish no index. Converting to BRCD is the fast path for training.",
+            "partial). Episode lengths come from each part's valid_trajectory_index.json package, which is in the "
+            "part's last shard; when that shard is not local (a download narrowed by include usually lacks it) or "
+            "the part has none, opening reads every local package's HDF5 files. Unprocessed parts, without that "
+            "index, valid_traj_mask, stats or video names, so their cameras cannot be read: "
+            + UNPROCESSED
+            + ". Converting to BRCD is the fast path for training.",
             omissions=(
-                "Trajectories that valid_traj_mask marks invalid are left out unless include_invalid=True; files "
-                "without valid_traj_mask (sampled RB-Y1 val files) are read whole, their episodes' valid is null, as "
-                "the publisher's stream_access_example.py treats them.",
-                "Depth videos (*_depth, H.264 gbrp) are read only with depth=True, as packed_image streams of the "
-                "stored RGB planes: the data does not state the depth encoding (MolmoSpaces' generator code packs "
-                "16-bit depth into R and G, lossily).",
+                "Trajectories that valid_traj_mask marks invalid are not episodes; files without valid_traj_mask "
+                "(the unprocessed parts) are read whole, their episodes' valid is null, as the publisher's "
+                "stream_access_example.py treats them.",
+                "Depth videos (H.264 gbrp) are not read; the publisher does not state their encoding.",
+                "Cameras of the unprocessed parts are streams that raise when read: their files name no videos.",
                 "obs_scene.frozen_config (a base64 pickle) is never unpickled; its text stays in episode metadata.",
                 "The *.h5.bak copies inside house packages are not read.",
                 "Non-episode packages are not read: <config>_aggregated_stats.json (per part), <config>_cache "
@@ -106,8 +114,8 @@ FAMILY = Family(
                 "commercial_episodes.parquet (packages whose objects all have commercial-use licences) is reference "
                 "only: its episode ordinals are not defined against trajectories, and packages without a row are "
                 "not described.",
-                "A package larger than max_package_bytes (1 GiB; some RBY1Open train part 0 houses are 16 GB "
-                "decompressed) cannot be read from shards; extract it and open the extracted split.",
+                "A package larger than 1 GiB decompressed (some RBY1Open train part 0 houses are 16 GB) cannot be "
+                "read from shards; extract it and open the extracted split.",
             ),
         ),
     ),

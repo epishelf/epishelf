@@ -13,7 +13,9 @@ commercial use in `commercial_episodes.parquet` (reference only here, see [cavea
 
 Start with a val split: one or two shards, under 3 GB. A train split is hundreds of shards of about 2.1 GB each;
 `include` mirrors a few of them, and the collection then reads the packages of the shards present (coverage
-`partial`).
+`partial`). The publisher did not post-process some parts, and their cameras cannot be read (see
+[unprocessed parts](#unprocessed-parts)): the RB-Y1 val splits and FrankaPickAndPlaceNextTo val part 0 among the
+small ones. DoorOpening val and the Franka Pick, PickAndPlace and Color val splits read whole.
 
 ```sh
 epishelf download molmobot/allenai/FrankaPickOmniCamConfig/val
@@ -68,7 +70,6 @@ Stream names are the HDF5 paths inside `traj_<i>`. Every per-step dataset has th
 | `obs/extra/task_info/<key>`, `obs/extra/grasp_state_<object>/<gripper>/<key>` | source | JSON leaves; booleans as bool, numbers as float64, anything else (strings) as a record per step |
 | `obs/extra/*`, `obs/sensor_param/<camera>/*`, `env_states/articulations/<robot>`, `rewards`, `success`, `terminated`, `truncated`, `fail` | source | numeric arrays as stored |
 | `obs/sensor_data/<camera>` | image | the camera's H.264 video decoded to RGB, frame *i* at step *i* (Franka 624x352, RB-Y1 1024x576) |
-| `obs/sensor_data/<camera>_depth` | packed_image | with `depth=True` only: the stored RGB planes of the depth video |
 | `annotation.tasks` | record | one record over the episode: `tasks` = [`task_description`] and the other `obs_scene` fields |
 
 Every step stream has a time index *i* x `policy_dt_ms` from the episode's own `obs_scene`: 66 ms for the Franka
@@ -84,10 +85,11 @@ datasets are `{}` (their `.present` is False there). Dropping the dummy and the 
 
 ## Opening costs
 
-Opening a split lists its episodes and lengths from each part's `valid_trajectory_index.json` package when that
-package's shard is present: no house package is opened. A part without one (FrankaPickAndPlaceNextTo train parts 0
-and 1 and val part 0, the RB-Y1 val splits) is listed by reading the HDF5 files of every local package, which
-decompresses the package up to its last trajectory file: about the package's size in reads per package.
+Opening a split lists its episodes and lengths from each part's `valid_trajectory_index.json` package, which the
+publisher puts in the part's last shard: with that shard local, no house package is opened. Otherwise the part is
+listed by reading the HDF5 files of every local package, which decompresses each package up to its last trajectory
+file (about the package's size in reads). That fallback is what lets a partial download open: shards mirrored with
+`include` usually leave out the part's last shard. Unprocessed parts have no index and always take it.
 `dataset.spec["lengths_from"]` says which way each part went. Reading an episode from shards decompresses its whole
 package into memory (one per process, reused for the house's other episodes). Views and `stream_lengths` open only
 the first episode, to learn which names are step streams; every other length comes from the listing. For training,
@@ -106,19 +108,7 @@ differ in `policy_dt_ms`; each episode's time index is kept.
 
 ## Caveats
 
-- **Unprocessed parts.** The publisher's post-processing ([data_processing.md](https://github.com/allenai/molmospaces/blob/735138876887eb64650742631b8dda841dd264bf/docs/data_processing.md))
-  adds `valid_traj_mask` and `stats/` to every file, video names to `obs/sensor_data` and a trajectory index per part.
-  The parts without an index did not get it: their files have no mask (every trajectory is read, `valid` is null), no
-  stats, and an empty `obs/sensor_data`, so their cameras raise an error when read. `repair_video_paths=True` links
-  them by the publisher's
-  [repair_video_paths.py](https://huggingface.co/datasets/allenai/molmobot-data/blob/159a5aecaf2ba73855940ad325b477b27d85da73/repair_video_paths.py)
-  rule (`episode_<traj:08d>_<camera>_batch_<b>_of_<n>.mp4`), recorded in each stream's `linked_by`. In those files
-  `obs/extra/object_image_points` is JSON per step with some rows cut at the dataset's 4,000-byte width; it is kept
-  as the stored bytes.
-- **Depth.** The depth videos are H.264 `gbrp`. The data does not say how depth is encoded; the generator's code
-  ([depth_utils.py](https://github.com/allenai/molmospaces/blob/735138876887eb64650742631b8dda841dd264bf/molmo_spaces/utils/depth_utils.py))
-  packs a 16-bit value into R (high byte) and G (low byte) over 0.05–0.55 m and encodes it lossily, which breaks the
-  low byte. `depth=True` returns the stored planes (decoded exactly), never metric depth.
+- **Depth.** Depth videos (H.264 `gbrp`) are not read; the publisher does not state their encoding.
 - **Pickle.** `obs_scene.frozen_config` is a base64 pickle of the generator's configuration; it is never unpickled.
 - **Not read.** `.h5.bak` copies, the per-part `aggregated_stats.json` packages, DoorOpening val's `_cache` package
   (a pickled training-code index), an `Untitled` package in FrankaPickAndPlace train part 1 (one 11-byte file), and
@@ -127,11 +117,25 @@ differ in `policy_dt_ms`; each episode's time index is kept.
 - **Commercial-use list.** `commercial_episodes.parquet` has one row per package (config, split, part, path):
   `valid_episodes_string` is `*` (every episode), empty (none) or a list of episode ordinals. The card does not define
   an ordinal's order across a package's batch files, and many packages have no row, so it is not mapped to episodes.
-- **Large packages.** Some RBY1Open train part 0 houses are about 16 GB decompressed, above `max_package_bytes`
-  (1 GiB): extract them (the publisher's `bulk_download.py` writes `<config>/part<N>/<split>/house_<N>/`) and open
+- **Large packages.** Some RBY1Open train part 0 houses are about 16 GB decompressed, more than the 1 GiB a
+  package may take in memory: extract them (the publisher's `bulk_download.py` writes `<config>/part<N>/<split>/house_<N>/`) and open
   the extracted split, which reads the same episodes.
 - ObjectBackfill: the card says it was "not used to train any of our shared models"; the MolmoSpaces code has no
   generator config of that name.
+
+## Unprocessed parts
+
+The publisher's post-processing ([data_processing.md](https://github.com/allenai/molmospaces/blob/735138876887eb64650742631b8dda841dd264bf/docs/data_processing.md))
+adds `valid_traj_mask` and `stats/` to every file, video names to `obs/sensor_data` and a trajectory index package
+per part. These parts publish no index, and every file sampled from them lacks the rest:
+
+- FrankaPickAndPlaceNextToOmniCamConfig: train parts 0 and 1, val part 0
+- RBY1PickDataGenConfig, RBY1PickAndPlaceDataGenConfig and RBY1OpenDataGenConfig: val (all parts)
+
+NextTo train part 1 and RBY1PickAndPlace val part 1 were not sampled. In these parts every trajectory is an episode
+(`valid` is null), and each camera is a stream that raises a `DataError` naming the episode when read. Their numeric
+streams and task records read as elsewhere. In their files `obs/extra/object_image_points` is JSON per step with some
+rows cut at the dataset's 4,000-byte width; it is kept as the stored bytes. For RB-Y1 frames, use train splits.
 
 ## Releases
 

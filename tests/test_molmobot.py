@@ -1,8 +1,6 @@
 """MolmoBot-Data: one episode model over shard tars of zstd packages and extracted house directories, the valid
 mask, JSON-per-step decoding with presence, the task record, partial mirrors, whole downloads and conversion."""
 
-import json
-
 import numpy as np
 import pytest
 from builders import MOLMOBOT_CONFIG, Counting, fake_hub, molmobot_split
@@ -20,26 +18,16 @@ def split(tmp_path_factory):
     return root, molmobot_split(root)
 
 
-def _shards(root, **options):
-    return RobotDataset.open(root / "hub" / MOLMOBOT_CONFIG / "val_shards", **options)
-
-
-def _extracted(root, **options):
-    parts = [root / "extracted" / MOLMOBOT_CONFIG / f"part{p}" / "val" for p in (0, 1)]
-    return RobotDataset.concat([RobotDataset.open(p, **options) for p in parts])
-
-
-def _values(episode):
-    return {n: s for n, s in episode.streams.items() if not isinstance(s, RecordStream)}
+def _shards(root):
+    return RobotDataset.open(root / "hub" / MOLMOBOT_CONFIG / "val_shards")
 
 
 def test_both_layouts_give_the_same_episodes(split):
     root, _ = split
-    shards, extracted = _shards(root, repair_video_paths=True), _extracted(root, repair_video_paths=True)
-    assert (
-        shards.spec["backend"] == "molmobot"
-        and RobotDataset.open(root / "extracted" / MOLMOBOT_CONFIG / "part0/val").spec["backend"] == "molmobot"
-    )
+    shards = _shards(root)
+    parts = [RobotDataset.open(root / "extracted" / MOLMOBOT_CONFIG / f"part{p}" / "val") for p in (0, 1)]
+    extracted = RobotDataset.concat(parts)
+    assert shards.spec["backend"] == parts[0].spec["backend"] == "molmobot"
     assert shards.reader.ids == [
         "part0/house_7/batch_1_of_2/traj_0",
         "part0/house_7/batch_2_of_2/traj_0",
@@ -50,46 +38,31 @@ def test_both_layouts_give_the_same_episodes(split):
     for i in range(len(shards)):
         a, b = shards[i], extracted[i]
         assert a.streams.keys() == b.streams.keys()
-        for name, stream in _values(a).items():
-            n = len(stream)
-            assert n == len(b[name]) == a.metadata["length"]
-            np.testing.assert_array_equal(stream.read_many(range(n)), b[name].read_many(range(n)))
-        assert a["annotation.tasks"].records == b["annotation.tasks"].records
-        assert {k: a.metadata[k] for k in ("part", "house", "batch", "trajectory", "valid")} == {
-            k: b.metadata[k] for k in ("part", "house", "batch", "trajectory", "valid")
-        }
+        for name, stream in a.streams.items():
+            if isinstance(stream, RecordStream):
+                assert stream.records == b[name].records
+            elif "error" not in stream.spec.semantics:  # part 1's unnamed cameras
+                n = a.metadata["length"]
+                np.testing.assert_array_equal(stream.read_many(range(n)), b[name].read_many(range(n)))
+        keys = ("part", "house", "batch", "trajectory", "valid")
+        assert {k: a.metadata[k] for k in keys} == {k: b.metadata[k] for k in keys}
 
 
-def test_frames_are_the_videos_frames_and_depth_is_opt_in(split):
-    import av
-
+def test_frames_and_omitted_depth(split):
     root, _ = split
-    episode = _shards(root, depth=True)[1]
+    episode = _shards(root)[1]
     assert episode["obs/sensor_data/cam"].spec.kind == "image"
-    depth = episode["obs/sensor_data/cam_depth"]
-    assert depth.spec.kind == "packed_image" and depth.spec.shape == (8, 12, 3)
-    video = root / "extracted" / MOLMOBOT_CONFIG / "part0/val/house_7/episode_00000000_cam_depth_batch_2_of_2.mp4"
-    with av.open(str(video)) as container:
-        stored = [f.to_ndarray(format="rgb24") for f in container.decode(video=0)]
-    np.testing.assert_array_equal(np.stack(depth.read_many(range(len(depth)))), np.stack(stored))
-    default = _shards(root)[1]
-    assert "obs/sensor_data/cam_depth" not in default.streams
-    assert default.metadata["field_inventory"]["obs/sensor_data/cam_depth"]["to"] == []
     assert episode["obs/sensor_data/cam"].read_many([0], size=(4, 6))[0].shape == (4, 6, 3)
+    # the depth video is named but absent from the package: it is never opened
+    assert "obs/sensor_data/cam_depth" not in episode.streams
+    assert "not read" in episode.metadata["field_inventory"]["obs/sensor_data/cam_depth"]["omitted"]
 
 
-def test_the_valid_mask_selects_episodes_unless_invalid_ones_are_asked_for(split):
+def test_invalid_trajectories_are_not_episodes_and_files_without_a_mask_are_read_whole(split):
     root, _ = split
     rows = _shards(root).reader.episode_metadata()
-    assert [r["valid"] for r in rows] == [True, True, True, None]  # part 1's files have no mask
-    everything = _shards(root, include_invalid=True)
-    flagged = {r["id"]: r["valid"] for r in everything.reader.episode_metadata()}
-    assert flagged["part0/house_7/batch_1_of_2/traj_1"] is False and sum(v is False for v in flagged.values()) == 1
-    assert everything.spec["lengths_from"] == {
-        "part0": "HDF5 files (every package read)",
-        "part1": "HDF5 files (every package read)",
-    }
-    assert everything[1].metadata["valid"] is False
+    assert "part0/house_7/batch_1_of_2/traj_1" not in [r["id"] for r in rows]  # marked invalid
+    assert [r["valid"] for r in rows] == [True, True, True, None]  # part 1's file has no mask
 
 
 def test_json_rows_become_leaf_streams_with_presence(split):
@@ -140,7 +113,7 @@ def test_lengths_and_ids_come_from_the_index_and_the_first_episode(split):
     assert dataset.reader.stream_lengths("obs/extra/task_info/note") is None
     assert dataset.reader.stream_lengths("no/such/stream") is None
     ids = iter(["part0/house_12/batch_1_of_1/traj_0"])
-    assert len(_shards(root, episodes=ids)) == 1  # a generator of IDs is read once
+    assert len(RobotDataset.open(root / "hub" / MOLMOBOT_CONFIG / "val_shards", episodes=ids)) == 1
     assert dataset.spec["lengths_from"] == {
         "part0": "valid_trajectory_index.json",
         "part1": "HDF5 files (every package read)",
@@ -158,34 +131,21 @@ def test_a_partial_mirror_reads_the_packages_of_its_shards(split, tmp_path):
     assert len(dataset) == 3 and dataset.coverage == "partial"
     assert dataset.spec["shards"]["absent_shards"] == [1]
     assert dataset.collection(source="x", revision="r").coverage == "partial"
-    (shards / "00000.tar").write_bytes(files[f"{MOLMOBOT_CONFIG}/val_shards/00000.tar"][:20000])
-    with pytest.raises(DataError, match="shorter than its indexed package"):
-        RobotDataset.open(shards)
+    (shards / "00000.tar").write_bytes(files[f"{MOLMOBOT_CONFIG}/val_shards/00000.tar"][:2000])
+    with pytest.raises(DataError, match="truncated"):
+        RobotDataset.open(shards)[0]
 
 
-def test_large_packages_and_missing_video_names_fail_loudly(split, tmp_path):
-    import shutil
-
-    import h5py
+def test_large_packages_and_unprocessed_cameras_fail_loudly(split, monkeypatch):
+    from epishelf import molmobot
 
     root, _ = split
-    with pytest.raises(DataError, match="max_package_bytes"):
-        _shards(root, max_package_bytes=1024)[0]
-    copy = tmp_path / "part0" / "val"
-    shutil.copytree(root / "extracted" / MOLMOBOT_CONFIG / "part0" / "val", copy)
-    with h5py.File(copy / "house_12/trajectories_batch_1_of_1.h5", "a") as f:
-        f["traj_0/obs/sensor_data/cam"][...] = 0
-    episode = RobotDataset.open(copy)[2]
-    with pytest.raises(DataError, match="names no video for cam"):
-        episode["obs/sensor_data/cam"].read_many([0])
     unprocessed = _shards(root)[3]  # part 1: obs/sensor_data is empty
-    with pytest.raises(DataError, match="repair_video_paths=True"):
+    with pytest.raises(DataError, match="part1/house_7/.*not post-processed by the publisher"):
         unprocessed["obs/sensor_data/cam"].read_many([0])
-    assert "obs/sensor_data/cam_depth" not in _shards(root, depth=True)[3].streams
-    repaired = _shards(root, repair_video_paths=True, depth=True)[3]
-    cam = repaired["obs/sensor_data/cam"]
-    assert cam.spec.semantics["linked_by"] == "repair_video_paths.py rule" and len(cam.read_many([0, 1])) == 2
-    assert repaired["obs/sensor_data/cam_depth"].spec.kind == "packed_image"
+    monkeypatch.setattr(molmobot, "MAX_PACKAGE_BYTES", 1024)
+    with pytest.raises(DataError, match="open the extracted split"):
+        _shards(root)[0]
 
 
 def test_a_whole_download_with_include_loads(tmp_path, monkeypatch, split):
@@ -210,22 +170,14 @@ def test_selected_episodes_are_refused_with_the_reason(tmp_path):
 
 def test_conversion_to_brcd_keeps_values_frames_and_records(split, tmp_path):
     root, _ = split
-    dataset = _shards(root, repair_video_paths=True)
+    dataset = _shards(root).slice(0, 3)  # part 0: its cameras are named
     receipt = dataset.convert(tmp_path / "brcd", encoding="frames/png")
     converted = RobotDataset.open(tmp_path / "brcd")
-    assert receipt["episodes"] == len(converted) == len(dataset)
-    for i in range(len(dataset)):
+    assert receipt["episodes"] == len(converted) == 3
+    for i in range(3):
         a, b = dataset[i], converted[i]
         assert a.id == b.id
-        for name in ("actions/commanded_action/arm", "actions/commanded_action/arm.present", "obs/extra/tcp_pose"):
+        for name in ("actions/commanded_action/arm", "actions/commanded_action/arm.present", "obs/sensor_data/cam"):
             n = len(a[name])
             np.testing.assert_array_equal(np.stack(a[name].read_many(range(n))), np.stack(b[name].read_many(range(n))))
-        np.testing.assert_array_equal(
-            np.stack(a["obs/sensor_data/cam"].read_many(range(2))),
-            np.stack(b["obs/sensor_data/cam"].read_many(range(2))),
-        )
         assert b["annotation.tasks"].records[0].payload["tasks"] == a["annotation.tasks"].records[0].payload["tasks"]
-    assert (
-        json.loads((tmp_path / "brcd" / "mapping.json").read_text())["streams"]["obs/sensor_data/cam"]["kind"]
-        == "image"
-    )

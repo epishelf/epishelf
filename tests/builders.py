@@ -174,16 +174,16 @@ MOLMOBOT_HOUSES = {  # part -> house -> {batch: [(length, valid)]}: two batches,
 }
 
 
-def _molmobot_video(path, frames, *, depth=False):
-    """An H.264 video of `frames` (QP 0); depth as libx264rgb, which decodes as gbrp like the source's."""
+def _molmobot_video(path, frames):
+    """An H.264 video of `frames` (QP 0), stamped at 20/303 s per frame as the source's are."""
     from fractions import Fraction
 
     import av
 
     with av.open(str(path), "w", format="mp4") as container:
-        stream = container.add_stream("libx264rgb" if depth else "libx264", rate=Fraction(303, 20))
+        stream = container.add_stream("libx264", rate=Fraction(303, 20))
         stream.width, stream.height = frames.shape[2], frames.shape[1]
-        stream.pix_fmt = "rgb24" if depth else "yuv444p"
+        stream.pix_fmt = "yuv444p"
         stream.options = {"qp": "0"}
         for i, pixels in enumerate(frames):
             frame = av.VideoFrame.from_ndarray(pixels, format="rgb24")
@@ -204,9 +204,10 @@ def _molmobot_rows(rows, width=96):
 
 
 def _molmobot_house(directory, house, trajectories, *, seed, processed):
-    """`house_<N>/`: one HDF5 file per batch ({batch: [(length, valid)]}) with a `.h5.bak` copy, an RGB and a depth
-    video per trajectory; unprocessed files, as some published parts are, lack valid_traj_mask, stats/ and the
-    obs/sensor_data video names. Returns the house's valid trajectory index entry."""
+    """`house_<N>/`: one HDF5 file per batch ({batch: [(length, valid)]}) with a `.h5.bak` copy and an RGB video per
+    trajectory, whose depth video is named but not written (readers never open it); unprocessed files, as some
+    published parts are, lack valid_traj_mask, stats/ and the obs/sensor_data video names. Returns the house's valid
+    trajectory index entry."""
     import h5py
 
     rng = np.random.default_rng(seed)
@@ -242,13 +243,13 @@ def _molmobot_house(directory, house, trajectories, *, seed, processed):
                 g["obs_scene"] = json.dumps(scene)
                 g["obs/sensor_param/cam/intrinsic_cv"] = np.tile(np.eye(3), (n, 1, 1))
                 g.create_group("obs/sensor_data")
-                for camera, depth in (("cam", False), ("cam_depth", True)):
+                for camera in ("cam", "cam_depth"):
                     name = f"episode_{i:08d}_{camera}_{suffix}.mp4"
-                    padded = np.zeros(64, np.uint8)
-                    padded[: len(name)] = np.frombuffer(name.encode(), np.uint8)
                     if processed:
-                        g[f"obs/sensor_data/{camera}"] = padded
-                    _molmobot_video(root / name, rng.integers(0, 256, (n, 8, 12, 3), dtype=np.uint8), depth=depth)
+                        g[f"obs/sensor_data/{camera}"] = np.frombuffer(name.encode().ljust(64, b"\0"), np.uint8)
+                _molmobot_video(
+                    root / f"episode_{i:08d}_cam_{suffix}.mp4", rng.integers(0, 256, (n, 8, 12, 3), np.uint8)
+                )
             if processed:
                 f["stats/traj_0/actions/joint_pos"] = json.dumps({"arm": {"mean": [0.0, 0.0]}})
         (root / f"trajectories_{suffix}.h5.bak").write_bytes((root / f"trajectories_{suffix}.h5").read_bytes())
@@ -281,10 +282,10 @@ def _zstd(data):
     return sink.getvalue().to_pybytes()
 
 
-def molmobot_split(root, *, split="val", index=True):
+def molmobot_split(root, *, split="val"):
     """A tiny MolmoBot split in both layouts: `root/extracted/<config>/part<N>/<split>/house_<N>/` (as the publisher's
     bulk_download.py writes it) and `root/hub/<config>/<split>_shards/NNNNN.tar` (zstd packages, one shard per part)
-    with `<split>_pkgs-00000-of-00001.parquet`; `index` adds part 0's valid_trajectory_index.json to both. Returns
+    with `<split>_pkgs-00000-of-00001.parquet`; part 0 has a valid_trajectory_index.json in both, part 1 none. Returns
     {repository path: bytes} of the hub layout."""
     import io
     import tarfile
@@ -302,7 +303,7 @@ def molmobot_split(root, *, split="val", index=True):
                 f"{house}/{p.name}": p.read_bytes() for p in sorted((extracted / house).iterdir(), reverse=True)
             }
             packages[f"{MOLMOBOT_CONFIG}_{house}.tar.zst"] = _tar(members)
-        if index and part == 0:
+        if part == 0:
             data = json.dumps(trajectory_index).encode()
             (extracted / "valid_trajectory_index.json").write_bytes(data)
             packages[f"{MOLMOBOT_CONFIG}_valid_trajectory_index.json.tar.zst"] = _tar(

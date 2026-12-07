@@ -37,7 +37,7 @@ not take is an error that lists those it does.
 | `calvin` | `profile` (`calvin/official@1`); `trust_pickle`: load the pickled language annotations |
 | `robochallenge` | `release`: the camera layout; `repo`: the repository named in episode IDs |
 | `cortex` | `media_root`, `video_keys`, `robotwin_root`, `limit` |
-| `molmobot` | `include_invalid`: also the trajectories the valid mask marks invalid; `depth`: the `*_depth` videos as packed_image streams of their stored RGB planes; `repair_video_paths`: link cameras that `obs/sensor_data` does not name by the publisher's `repair_video_paths.py` rule (otherwise reading them is an error); `max_package_bytes`: the largest package decompressed in memory to read an episode from shards (1 GiB) |
+| `molmobot` | none (packages larger than 1 GiB decompressed are read from the extracted layout) |
 
 ## Prepared selections
 
