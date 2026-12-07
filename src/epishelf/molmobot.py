@@ -17,6 +17,7 @@ from typing import TYPE_CHECKING, Any
 
 import h5py
 import numpy as np
+import pyarrow.parquet as pq
 
 from .core import DataError, Episode, Reader, Record, RecordStream, Stream, StreamSpec, index_of
 from .media import VideoReader
@@ -52,7 +53,10 @@ class MolmoBotReader(Reader):
         is one), or one split directory. Every split directory needs the publisher's valid_trajectory_index.json, whose
         trajectories (with houses present) are the episodes. episodes: the episode IDs to open."""
         self.path = Path(path)
+        self.absent_parts: list[int] = []
         if (self.path / TRAJECTORY_INDEX).is_file() or any(self.path.glob("house_*")):
+            if split is not None and _PART.fullmatch(self.path.parent.name) and self.path.name != split:
+                raise DataError(f"{self.path} is split {self.path.name!r}, not {split!r}")
             directories = [self.path]
         else:
             splits = sorted({d.name for d in self.path.glob("part*/*") if d.is_dir()})
@@ -61,6 +65,11 @@ class MolmoBotReader(Reader):
             if split is None:
                 raise DataError(f"{self.path}: name the split (split=), one of {splits}")
             directories = sorted(self.path.glob(f"part*/{split}"))
+            published = sorted(self.path.glob(f"{split}_pkgs-*.parquet"))  # placed by download
+            if published:
+                rows = pq.read_table(published[0], columns=["path", "part"]).to_pylist()
+                processed = {r["part"] for r in rows if r["path"].endswith(f"_{TRAJECTORY_INDEX}.tar.zst")}
+                self.absent_parts = sorted(p for p in processed if not (self.path / f"part{p}" / split).is_dir())
         if not directories:
             raise DataError(f"{self.path}: no MolmoBot split directory for {split!r}")
         self.entries: list[dict[str, Any]] = []
@@ -154,8 +163,11 @@ class MolmoBotReader(Reader):
         }
 
     def describe(self) -> dict[str, JSON]:
-        """Partial coverage when houses the trajectory index lists are absent (a narrowed download)."""
-        return {"coverage": "partial", "absent_houses": self.absent_houses} if self.absent_houses else {}
+        """Partial coverage when houses a trajectory index lists, or parts with an index in the package index beside the
+        split, are absent (a narrowed download)."""
+        if not self.absent_houses and not self.absent_parts:
+            return {}
+        return {"coverage": "partial", "absent_houses": self.absent_houses, "absent_parts": self.absent_parts}
 
     # --- episodes ---------------------------------------------------------------------------------------------
 

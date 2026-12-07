@@ -11,6 +11,7 @@ import os
 import re
 import shutil
 import tarfile
+import tempfile
 import threading
 from collections.abc import Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -24,7 +25,7 @@ import pyarrow.parquet as pq
 
 from .acquire import _download_verified, glob_match, hub_files
 from .core import DataError
-from .fsio import atomic_json, safe_name, safe_target
+from .fsio import safe_name, safe_target
 from .rangeio import range_stream
 
 if TYPE_CHECKING:
@@ -33,7 +34,7 @@ if TYPE_CHECKING:
     from ._typing import JSON
     from .catalog.model import Source
 
-RECEIPTS = ".epishelf-unpack"  # in an unpacked mirror: per source, `<split>.json`, the packages unpacked there
+RECEIPTS = ".epishelf-unpack"  # in an unpacked mirror: per source, `<split>.jsonl`, the packages unpacked there
 _PACKAGE = re.compile(r".+_(house_\d+|valid_trajectory_index\.json|aggregated_stats\.json)\.tar\.zst")
 _UNPROCESSED = (
     "the publisher did not post-process this part (no valid_trajectory_index.json): its files have no valid mask and "
@@ -63,18 +64,25 @@ class _Run:
 
 @dataclass
 class _Receipt:
-    """The packages of one source unpacked into a mirror: {"part<N>/<package>": {shard, offset, size, part, files}},
-    with the source identity; written atomically after each package."""
+    """The packages of one source unpacked into a mirror, as JSON lines: the source identity, then one line per
+    package ({key: "part<N>/<package>", shard, offset, size, part, files}) appended and synced once it is in place. A
+    torn last line (an interrupted append) is ignored."""
 
     path: Path
     identity: dict[str, Any]
     packages: dict[str, Any] = field(default_factory=dict)
     lock: threading.Lock = field(default_factory=threading.Lock)
+    index: tuple[Path, bytes] | None = None  # where the verified package index goes in the mirror, and its bytes
 
     def save(self, key: str, entry: dict[str, Any]) -> None:
         with self.lock:
+            lines = [] if self.path.is_file() else [self.identity]
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            with self.path.open("a") as out:
+                out.write("".join(json.dumps(line) + "\n" for line in [*lines, {"key": key, **entry}]))
+                out.flush()
+                os.fsync(out.fileno())
             self.packages[key] = entry
-            atomic_json(self.path, {**self.identity, "packages": dict(sorted(self.packages.items()))})
 
 
 def unpack_molmobot(
@@ -95,8 +103,10 @@ def unpack_molmobot(
     matched: set[str] = set()
     collections: list[dict[str, JSON]] = []
     work: list[tuple[Source, Path, str, _Receipt, _Run]] = []
+    receipts: list[_Receipt] = []
     for label, source in sources.items():
         row, runs, receipt, local, split = _plan(label, source, root, include, exclude, matched)
+        receipts.append(receipt)
         collections.append(row)
         work += [(source, local, split, receipt, run) for run in runs]
     if include is not None and set(include) - matched:
@@ -120,6 +130,11 @@ def unpack_molmobot(
     if max_bytes is not None and download > max_bytes:
         raise DataError(f"Unpacking needs {download} bytes requested, exceeding max_bytes {max_bytes}; nothing was "
                         "downloaded")  # fmt: skip
+    for path, data in (r.index for r in receipts if r.index):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        staged = path.with_name(path.name + ".partial")
+        staged.write_bytes(data)
+        os.replace(staged, path)
     pool = ThreadPoolExecutor(max_workers)
     try:
         for future in as_completed([pool.submit(_unpack_run, *item) for item in work]):
@@ -140,11 +155,10 @@ def _plan(
     entries = hub_files(source.repo, source.revision, [index_name])
     if index_name not in entries:
         raise DataError(f"{label}: {index_name} absent at {source.revision}")
-    repo_root = replace(source, path="", unpack=None).local_path(root)
-    index = repo_root / index_name
-    if not index.is_file() or index.stat().st_size != entries[index_name].size:
-        _download_verified(source.repo, source.revision, entries[index_name], repo_root)
-    rows = pq.read_table(index).to_pylist()
+    with tempfile.TemporaryDirectory() as temporary:  # fetched and verified for planning; installed when unpacking
+        _download_verified(source.repo, source.revision, entries[index_name], Path(temporary))
+        index = (Path(temporary) / index_name).read_bytes()
+    rows = pq.read_table(pa.BufferReader(index)).to_pylist()
     for r in rows:
         found = _PACKAGE.fullmatch(r["path"])
         r["member"], r["shard"] = (found[1] if found else None), f"{source.path}/{r['shard_id']:05d}.tar"
@@ -178,24 +192,35 @@ def _plan(
         "collection": label,
         **source.identity,
         "local": str(local),
+        "index_bytes": len(index),  # fetched to plan, whatever the budget
         "packages": len(selected),
         "bytes": sum(r["size"] for r in selected),
         "inflated_bytes": sum(r["inflated_size"] for r in selected),  # as indexed
         "present_packages": len(present),
         "skipped": [{"part": p, "packages": n, "reason": _UNPROCESSED} for p, n in sorted(skipped.items())],
     }
+    receipt.index = (replace(source, path="", unpack=None).local_path(root) / index_name, index)
     return row, runs, receipt, local, split
 
 
 def _receipt(local: Path, split: str, source: Source) -> _Receipt:
-    path = local / RECEIPTS / f"{split}.json"
+    path = local / RECEIPTS / f"{split}.jsonl"
     identity = {"schema": "epishelf/unpack@1", **source.identity}
     receipt = _Receipt(path, identity)
-    if path.is_file():
-        saved = json.loads(path.read_text())
-        if {k: saved.get(k) for k in identity} != identity:
-            raise DataError(f"{path}: unpacked from {saved.get('revision')}, not {source.revision}; remove {local}")
-        receipt.packages = saved["packages"]
+    if not path.is_file():
+        return receipt
+    lines = path.read_text().split("\n")
+    saved = json.loads(lines[0])
+    if saved != identity:
+        raise DataError(f"{path}: unpacked from {saved.get('revision')}, not {source.revision}; remove {local}")
+    for i, line in enumerate(lines[1:], 1):
+        try:
+            entry = json.loads(line)
+        except ValueError:
+            if i < len(lines) - 1:
+                raise DataError(f"{path}: line {i + 1} is damaged") from None
+            continue  # an interrupted append
+        receipt.packages[entry.pop("key")] = entry
     return receipt
 
 

@@ -92,14 +92,17 @@ mask with `.present` or end windows one step early.
 
 A whole download fetches the selected packages by HTTP range requests at the pinned revision, one request per run of
 packages adjacent in a shard (a whole shard when all of its packages are selected), and streams each package through
-zstd and tar into its directory, never holding a package in memory or on disk packed. The plan (`--dry-run`) gives
-the packages, the compressed bytes requested (`max_bytes` bounds them), the decompressed bytes as indexed, what is
-already present and the parts skipped. Integrity: a whole-shard request is checked against the shard's SHA-256 on the
-Hub before its packages are published; other requests are checked by the shard's tar header before each package (its
-checksum, name and size) and by decoding (the zstd frames carry no checksum; the inner tar's headers are checked).
-Each package is unpacked into a staging directory and renamed into place, then recorded in
-`<config>/.epishelf-unpack/<split>.json` (revision, shard, offset, size and files of each package); a rerun skips
-recorded packages whose files are present, redoes the rest, and refuses a receipt of another revision.
+zstd and tar into its directory, never holding a package in memory or on disk packed. Planning fetches the split's
+package index (Parquet, about 1 MB, checked against its Hub hash) and installs it beside the split only when
+unpacking. The plan (`--dry-run`, which writes nothing) gives the packages, the compressed bytes requested
+(`max_bytes` bounds them), the decompressed bytes as indexed, what is already present and the parts skipped.
+Integrity: a whole-shard request is checked against the shard's SHA-256 on the Hub before its packages are
+published; other requests are checked by the shard's tar header before each package (its checksum, name and size)
+and by decoding (the zstd frames carry no checksum; the inner tar's headers are checked). Each package is unpacked
+into a staging directory and renamed into place, then appended to `<config>/.epishelf-unpack/<split>.jsonl` (the
+source's revision, then per package its shard, offset, size and files); a rerun skips recorded packages whose files
+are present, redoes the rest, and refuses a receipt of another revision. A collection is marked partial when houses
+or processed parts that the package index lists are absent.
 
 Opening lists the episodes and their lengths from each split directory's `valid_trajectory_index.json`; views and
 `stream_lengths` open only the first episode, to learn which names are step streams. For training, convert once:

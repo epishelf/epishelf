@@ -47,9 +47,9 @@ def test_download_unpacks_the_publishers_layout_and_skips_unprocessed_parts(spli
     assert unpacked == expected and not (local / "part1").exists() and not (local / "part0/val/cache").exists()
     for name in expected:
         assert (local / "part0/val" / name).read_bytes() == (extracted / "part0/val" / name).read_bytes()
-    receipt = json.loads((local / ".epishelf-unpack/val.json").read_text())
-    assert receipt["revision"] == epishelf.release("molmobot/allenai").source(f"{MOLMOBOT_CONFIG}/val").revision
-    entry = receipt["packages"][f"part0/{MOLMOBOT_CONFIG}_house_12.tar.zst"]
+    identity, *lines = map(json.loads, (local / ".epishelf-unpack/val.jsonl").read_text().splitlines())
+    assert identity["revision"] == epishelf.release("molmobot/allenai").source(f"{MOLMOBOT_CONFIG}/val").revision
+    (entry,) = [e for e in lines if e["key"] == f"part0/{MOLMOBOT_CONFIG}_house_12.tar.zst"]
     assert (
         entry["shard"] == f"{SHARDS}/00000.tar" and "part0/val/house_12/trajectories_batch_1_of_1.h5" in entry["files"]
     )
@@ -68,6 +68,8 @@ def test_the_reader_reads_the_unpacked_valid_trajectories(split):
     assert same.reader.ids == dataset.reader.ids
     with pytest.raises(DataError, match="did not post-process"):  # part 1 of the bulk_download.py layout
         RobotDataset.open(root / "extracted" / MOLMOBOT_CONFIG, split="val")
+    with pytest.raises(DataError, match="split 'val', not 'train'"):
+        RobotDataset.open(root / "extracted" / MOLMOBOT_CONFIG / "part0/val", split="train")
     episode = dataset[1]
     assert episode["obs/sensor_data/cam"].read_many([0], size=(4, 6))[0].shape == (4, 6, 3)
     assert episode["obs/sensor_data/cam"].encoded is not None  # a video file: conversion can copy it
@@ -138,7 +140,17 @@ def test_include_narrows_to_houses_with_their_parts_index_in_merged_runs(split, 
     fetched.clear()
     plan = epishelf.download(ADDRESS, root=tmp_path, include=["part0/val/house_*"])  # the rest, house_12
     assert plan["present_packages"] == 3 and plan["download_requests"] == 1 and len(_ranges(fetched)) == 1
-    assert len(epishelf.load(ADDRESS, root=tmp_path)) == 3
+    assert (
+        len(epishelf.load(ADDRESS, root=tmp_path)) == 3 and epishelf.load(ADDRESS, root=tmp_path).coverage != "partial"
+    )
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+
+    index = tmp_path / "hf/allenai/molmobot-data" / MOLMOBOT_CONFIG / "val_pkgs-00000-of-00001.parquet"
+    rows = pq.read_table(index).to_pylist()
+    (indexed,) = [r for r in rows if r["path"].endswith("_valid_trajectory_index.json.tar.zst")]
+    pq.write_table(pa.Table.from_pylist([*rows, {**indexed, "part": 5}]), index)  # a processed part not downloaded
+    assert epishelf.load(ADDRESS, root=tmp_path).spec["absent_parts"] == [5]
     with pytest.raises(ValueError, match="No package matches"):
         epishelf.download(ADDRESS, root=tmp_path, include=["part0/val/house_99"])
     with pytest.raises(DataError, match="only parts \\[1\\]"):
@@ -152,7 +164,7 @@ def test_budget_and_dry_run_fetch_nothing(split, tmp_path, monkeypatch):
     assert plan["download_bytes"] == len(files[f"{SHARDS}/00000.tar"]) and plan["dry_run"]
     with pytest.raises(DataError, match="exceeding max_bytes"):
         epishelf.download(ADDRESS, root=tmp_path, max_bytes=100)
-    assert not _ranges(fetched) and not (tmp_path / "hf/allenai/molmobot-data" / MOLMOBOT_CONFIG / "part0").exists()
+    assert not _ranges(fetched) and not (tmp_path / "hf").exists()  # a dry run leaves no file
 
 
 def _serve(files, change):
@@ -179,14 +191,15 @@ def test_an_interrupted_download_resumes(split, tmp_path, monkeypatch):
         epishelf.download(ADDRESS, root=tmp_path, include=["part0/val/house_12"], max_workers=1)
     local = tmp_path / "hf/allenai/molmobot-data" / MOLMOBOT_CONFIG
     assert not (local / "part0/val/house_12").exists()  # staged, never published
-    receipt = local / ".epishelf-unpack/val.json"
-    assert f"part0/{MOLMOBOT_CONFIG}_house_12.tar.zst" not in json.loads(receipt.read_text())["packages"]
+    receipt = local / ".epishelf-unpack/val.jsonl"
+    assert f"{MOLMOBOT_CONFIG}_house_12" not in receipt.read_text()
     fake_hub(monkeypatch, files)
     plan = epishelf.download(ADDRESS, root=tmp_path, include=["part0/val/house_12"])
     assert plan["present_packages"] + plan["download_packages"] == 3 and plan["download_packages"] >= 1
     assert len(epishelf.load(ADDRESS, root=tmp_path)) == 1
     assert not list((local / ".epishelf-unpack/partial").rglob("*.*"))
-    receipt.write_text(json.dumps({**json.loads(receipt.read_text()), "revision": "b" * 40}))
+    identity, *lines = receipt.read_text().splitlines()
+    receipt.write_text("\n".join([json.dumps({**json.loads(identity), "revision": "b" * 40}), *lines]) + "\n")
     with pytest.raises(DataError, match="unpacked from " + "b" * 40):
         epishelf.download(ADDRESS, root=tmp_path)
 
@@ -204,7 +217,7 @@ def test_damaged_bytes_are_refused_and_nothing_is_published(split, tmp_path, mon
     with pytest.raises(DataError, match="SHA-256"):
         epishelf.download(ADDRESS, root=tmp_path)  # one whole-shard run
     local = tmp_path / "hf/allenai/molmobot-data" / MOLMOBOT_CONFIG
-    assert not (local / "part0").exists() and not (local / ".epishelf-unpack/val.json").exists()
+    assert not (local / "part0").exists() and not (local / ".epishelf-unpack/val.jsonl").exists()
 
     def other_header(name, start, data):  # a partial run whose tar header names another package
         return data.replace(b"house_7", b"house_8", 1)
