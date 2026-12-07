@@ -181,6 +181,7 @@ def _published_tars(
 
 PREPARERS = {  # backend -> (module, function) preparing selected episodes of a source, imported when used
     "agibot2026": ("preparers", "prepare_agibot2026"),
+    "brcd": ("preparers", "prepare_brcd"),
     "calvin": ("preparers", "prepare_calvin"),
     "cortex": ("preparation", "prepare_file"),
     "hdf5": ("preparation", "prepare_file"),

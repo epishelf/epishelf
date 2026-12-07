@@ -1,4 +1,4 @@
-from ._papers import LEROBOT, MOLMOACT2_NOTE, MOLMOACT2_OMISSION, STARVLA
+from ._papers import LEROBOT, MOLMOACT2_NOTE, MOLMOACT2_OMISSION, STARVLA, hub
 from ._papers import molmoact2_export as _molmoact2_export
 from .model import Family, Release, ReportedResult, Source, Transformation
 
@@ -19,6 +19,7 @@ _IPEC = {
     "10": "e1a223d30b896c1613f270a2bfc63d382b3de7e1",
 }
 _MOLMOACT2_DOC = "https://huggingface.co/datasets/allenai/MolmoAct2-LIBERO-Dataset"
+_EPISHELF = ("epishelf/libero-brcd", "bc1f569520d2b5d447b9d460d741124be89245c1")
 
 FAMILY = Family(
     "libero",
@@ -75,6 +76,28 @@ FAMILY = Family(
                     "LIBERO four-suite evaluation; model and recipe in linked report",
                 ),
             ),
+        ),
+        Release(
+            "epishelf",
+            "brcd",
+            "Epishelf's BRCD conversion of ipec-no-noops, one dataset per suite: the same episodes, values and AV1 "
+            "videos (copied byte for byte), eight files per suite in place of about 1,300.",
+            hub(*_EPISHELF),
+            {suite: Source("brcd", *_EPISHELF, suite) for suite in _IPEC},
+            transforms=(
+                Transformation(
+                    "brcd_conversion",
+                    "lossless",
+                    "epishelf convert libero/ipec-no-noops/<suite> --encoding copy: every stream and record, videos "
+                    "copied",
+                    parent="libero/ipec-no-noops",
+                    evidence=hub(*_EPISHELF, "README.md"),
+                ),
+            ),
+            coverage="Four published suites; no LIBERO-90.",
+            published_task_ids={"spatial": 10, "object": 10, "goal": 10, "10": 10},
+            benchmark_task_counts={"spatial": 10, "object": 10, "goal": 10, "10": 10},
+            derived_from="libero/ipec-no-noops",
         ),
         Release(
             "lerobot-video",

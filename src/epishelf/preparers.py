@@ -15,6 +15,7 @@ from typing import IO, TYPE_CHECKING, Protocol
 from urllib.request import Request, urlopen
 
 import numpy as np
+import pyarrow as pa
 
 from .acquire import download_files
 from .archive import copy_tar_video, index_tar_videos, materialize_tar, materialize_zip
@@ -450,6 +451,89 @@ _MEDIA: dict[str, _MediaPreparer] = {
     "agibot-beta-tars": _agibot_beta_tars,
     "task-tars": _task_tars,
 }  # MEDIA_KINDS
+
+
+def prepare_brcd(
+    source: Source,
+    destination: Path,
+    episodes: Sequence[int],
+    max_bytes: int,
+    *,
+    root: PathLike | None = None,
+    max_source_read_bytes: int | None = None,
+) -> Path:
+    """Selected episodes of a pinned BRCD Hub dataset: its tables and annotation layers whole (checked against the
+    Hub's content hashes), and the selected episodes' videos, range-read from the remote packs into local packs of
+    the same names, so every reference in the tables stays valid. `episodes` are positions in the episode table."""
+    from huggingface_hub import hf_hub_url
+
+    from .acquire import hub_folder
+
+    if source.revision is None:
+        raise DataError(f"{source.key}: no pinned Hub episode preparation")
+    prefix, revision = source.prefix, source.revision
+    destination = Path(destination)
+    dataset_root = destination / source.path if source.path else destination
+    download_files(source.repo, revision, [prefix + "mapping.json"], destination, max_bytes=max_bytes)
+    mapping = json.loads((dataset_root / "mapping.json").read_text())
+    streams = mapping["streams"]
+    if any("frames" in s for s in streams.values()):
+        raise DataError(f"{source.key}: per-step frame files are not prepared by episode; download the release")
+    tables = [mapping["episodes"]["table"], *([mapping["steps"]["table"]] if mapping.get("steps") else [])]
+    listed = hub_folder(source.repo, revision, prefix.rstrip("/")) if prefix else hub_folder(source.repo, revision, "")
+    extra = [n for n in listed if n.startswith(prefix + "layers/") or n == prefix + "epishelf-conversion.json"]
+    names = [prefix + t for t in tables] + extra
+    download_files(source.repo, revision, names, destination, max_bytes=max_bytes)
+    table = pa.ipc.open_stream(dataset_root / mapping["episodes"]["table"]).read_all()
+    ids = [str(i) for i in table.column(mapping["episodes"]["id"]).to_pylist()]
+    if any(not 0 <= e < len(ids) for e in episodes):
+        raise DataError(f"{source.key}: episode positions outside 0..{len(ids) - 1}")
+    by_pack: dict[str, list[str]] = {}
+    for column in (s["ref"] for s in streams.values() if "ref" in s):
+        cells = table.column(column).to_pylist()
+        for e in episodes:
+            ref = cells[e]
+            if not isinstance(ref, str) or not ref.startswith("zip://"):
+                raise DataError(f"{source.key}: episode {e}'s {column} is not a pack member")
+            member, pack = ref.removeprefix("zip://").split("::", 1)
+            by_pack.setdefault(pack, []).append(member)
+    budget = max_bytes - sum(listed[n].size or 0 for n in names if n in listed)
+    hashes: dict[str, str] = {}
+    read = 0
+    for pack, members in sorted(by_pack.items()):
+        remote = HTTPRangeFile(
+            hf_hub_url(source.repo, prefix + pack, repo_type="dataset", revision=revision),
+            max_read_bytes=max(budget, 0),
+            read_ahead_bytes=1024**2,
+        )
+        target = safe_target(dataset_root, pack)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        partial = target.with_name(target.name + ".partial")
+        with zipfile.ZipFile(remote) as archive, zipfile.ZipFile(partial, "w", zipfile.ZIP_STORED) as out:
+            infos = sorted((archive.getinfo(m) for m in dict.fromkeys(members)), key=lambda i: i.header_offset)
+            if sum(i.file_size for i in infos) > budget:
+                raise DataError("Selected BRCD episodes exceed the byte budget")
+            for info in infos:
+                data = archive.read(info)  # its CRC is checked
+                out.writestr(zipfile.ZipInfo(info.filename, info.date_time), data, zipfile.ZIP_STORED)
+                hashes[f"{pack}::{info.filename}"] = hashlib.sha256(data).hexdigest()
+        partial.replace(target)
+        read += remote.bytes_read
+        budget -= remote.bytes_read
+    atomic_json(
+        dataset_root / SELECTION,
+        {
+            "source": source.identity,
+            "episodes": [ids[e] for e in episodes],
+            "positions": list(episodes),
+            "files": names,
+            "coverage": "partial",
+            "download_bytes": sum(listed[n].size or 0 for n in names if n in listed) + read,
+            "integrity": "tables: the Hub's content hash; videos: ZIP CRC, range-read from the pinned packs",
+            "member_hashes": hashes,
+        },
+    )
+    return dataset_root
 
 
 def prepare_calvin(

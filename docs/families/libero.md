@@ -43,6 +43,7 @@ tasks it was trained on. The four-suite fine-tuning setup below is
 | --- | --- | --- | --- | --- | --- |
 | `nvidia` | lerobot-v3.0 | `spatial`, `object`, `goal`, `90`, `10` | [nvidia/LIBERO_LeRobot_v3](https://huggingface.co/datasets/nvidia/LIBERO_LeRobot_v3/tree/e5907374380b8f96511957e6ba5582be52a1e179) | [sampled](#checks) | — |
 | `ipec-no-noops` | lerobot-v2.1 | `spatial`, `object`, `goal`, `10` | 4 repositories ([document](https://github.com/starVLA/starVLA/blob/4507931a625c844404c4a76128fb116536d8ca7c/examples/simBenchmarks/LIBERO/README.md)) | [sampled](#checks) | fine-tuning |
+| `epishelf` | brcd | `spatial`, `object`, `goal`, `10` | [epishelf/libero-brcd](https://huggingface.co/datasets/epishelf/libero-brcd/tree/bc1f569520d2b5d447b9d460d741124be89245c1) | reader | — |
 | `lerobot-video` | lerobot-v3.0 | `all` | [lerobot/libero](https://huggingface.co/datasets/lerobot/libero/tree/a1aaacb7f6cd6ee5fb43120f673cebb0cfea7dd4) | reader | — |
 | `huggingfacevla-images` | lerobot-v3.0 | `all` | [HuggingFaceVLA/libero](https://huggingface.co/datasets/HuggingFaceVLA/libero/tree/86958911c0f959db2bbbdb107eb3e17c5f9c798e) | reader | — |
 | `molmoact2` | lerobot-v3.0 | `all` | [allenai/MolmoAct2-LIBERO-Dataset](https://huggingface.co/datasets/allenai/MolmoAct2-LIBERO-Dataset/tree/fe3ead447f44c0ea950396360b304cc2fb6be8f8) | [sampled](#checks) | — |
@@ -50,6 +51,7 @@ tasks it was trained on. The four-suite fine-tuning setup below is
 
 - `nvidia`: NVIDIA's LeRobot v3.0 conversion of the LIBERO demonstrations, one folder per suite.
 - `ipec-no-noops`: IPEC-COMMUNITY's no-op-filtered LeRobot v2.1 release, one repository per suite; the exact no-op predicate and source-frame correspondence are not verified.
+- `epishelf`: Epishelf's BRCD conversion of ipec-no-noops, one dataset per suite: the same episodes, values and AV1 videos (copied byte for byte), eight files per suite in place of about 1,300.
 - `lerobot-video`: LeRobot's four-suite, 40-task video release; video encoding is lossy and not source-equivalent to other exports.
 - `huggingfacevla-images`: HuggingFaceVLA's four-suite LeRobot v3.0 image release; source equivalence is declared by LeRobot, not checked here.
 - `molmoact2`: Spatial, Object, Goal and Long in one repository, images in Parquet. Ai2's MolmoAct2 training export, LeRobot v3.0; language_annotations/ (re-annotated instructions) is not read.
@@ -102,5 +104,5 @@ data releases.
 - `nvidia` (`spatial`, `object`, `goal`, `10`): Every video packet of Spatial, Object, Goal and 10 decodes except Goal episode 82's wrist camera (step 105), which the release excludes; `90` was not scanned. [Report](../../reports/libero-nvidia-video-scan.json).
 - `ipec-no-noops` (`spatial`): Episode 0 prepared under 64 MiB; an action element read and stream keys enumerated. Other suites, media and source-frame equivalence are unchecked.
 - `molmoact2`: One or two episodes prepared and read; numeric values equal the source Parquet. language_annotations/ is not read. [Report](../../reports/molmoact2-sources.json).
-- Reader scope only, nothing sampled: `lerobot-video`, `huggingfacevla-images`.
+- Reader scope only, nothing sampled: `epishelf`, `lerobot-video`, `huggingfacevla-images`.
 <!-- /generated:checks -->

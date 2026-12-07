@@ -64,11 +64,13 @@ step fewer. The reader here opens the `aloha-agilex_clean_50.zip` layout, not `d
 | `official` | robotwin-native | `all` | [TianxingChen/RoboTwin2.0](https://huggingface.co/datasets/TianxingChen/RoboTwin2.0/tree/c15cc97be71e35244b6605d2d84c187f8565cc4d/dataset) | [sampled](#checks) | — |
 | `lerobot-unified` | lerobot-v3.0 | `all` | [lerobot/robotwin_unified](https://huggingface.co/datasets/lerobot/robotwin_unified/tree/1287871839fae2296bc27b88a5457c3e1eba8e1f) | reader | — |
 | `starvla-clean` | lerobot-v2.1 | 50: `adjust_bottle`, `beat_block_hammer`, `blocks_ranking_rgb`, `blocks_ranking_size`, `click_alarmclock`, … | [StarVLA/RoboTwin-Clean](https://huggingface.co/datasets/StarVLA/RoboTwin-Clean/tree/070d3b86d7db06f924702a82725dba0f4d89a433) | [sampled](#checks) | fine-tuning |
+| `epishelf` | brcd | `all` | [epishelf/robotwin2-brcd](https://huggingface.co/datasets/epishelf/robotwin2-brcd/tree/75eae07de7fbd9cd7dadecea94ccb0a387130d78) | reader | — |
 | `starvla-all` | lerobot-v2.1 | 100: `clean/adjust_bottle`, `clean/beat_block_hammer`, `clean/blocks_ranking_rgb`, `clean/blocks_ranking_size`, `clean/click_alarmclock`, … | [StarVLA/RoboTwin-Randomized](https://huggingface.co/datasets/StarVLA/RoboTwin-Randomized/tree/188c8b372b8945621726a70f4a9399047a922009) | [sampled](#checks) | — |
 
 - `official`: The authors' native data: per-episode HDF5 files and instructions, published as one ZIP per task and configuration (`<task>/<embodiment>_<clean|randomized>_<count>.zip`) and unpacked by `download` into `<task>/<configuration>/`. Source JPEGs decode to RGB; controller semantics stay native.
 - `lerobot-unified`: LeRobot's unified v3.0 export; task_index counts language labels, not the 50 benchmark tasks.
 - `starvla-clean`: StarVLA's LeRobot v2.1 conversion of the 50 aloha-agilex clean demonstrations of each task: 15 fps, three 640x480 cameras, 14-D joint state; its converter takes action[t] from the next step's joint vector. The same 2,500 episodes as the authors' clean archives, one step shorter each.
+- `epishelf`: Epishelf's BRCD conversion of starvla-clean: its 2,500 episodes in one dataset, values and videos (copied byte for byte) unchanged, ten files in place of 10,404; an episode's task is in its ID (StarVLA/RoboTwin-Clean::<task>@<revision>/<episode>).
 - `starvla-all`: StarVLA's LeRobot v2.1 conversion of the aloha-agilex clean (50 per task) and domain-randomized (500 per task) demonstrations, 15 fps, three 640x480 cameras, 14-D joint state.
 <!-- /generated:releases -->
 
@@ -152,5 +154,5 @@ score reproduction.
 - `starvla-clean` (`adjust_bottle`): All 50 `adjust_bottle` episodes mapped onto the 50 native episodes of the pinned archive: a permutation, one native step fewer each; `action[t]` is the native vector at `t + 1`. [Report](../../reports/vlact-sources.json).
 - `starvla-clean`: Every task against the authors' clean aloha-agilex archive: all 2,500 episodes pair one to one with the 2,500 native ones by joint vectors (native float64 rounded to float32); `observation.state[t]` is the native vector at `t` and `action[t]` at `t + 1`, one native step fewer per episode (549,787 of 552,287 steps); each instruction is one of the native episode's. Frames are 480x640 against the archives' 240x320: reduced to that size, 900 sampled frames differ by at most 3.0 of 255 on average. [Report](../../reports/robotwin-starvla-clean.json).
 - `starvla-all` (`randomized/turn_switch`): `randomized/turn_switch` episodes 0 and 499 read. [Report](../../reports/vlact-sources.json).
-- Reader scope only, nothing sampled: `lerobot-unified`.
+- Reader scope only, nothing sampled: `lerobot-unified`, `epishelf`.
 <!-- /generated:checks -->
