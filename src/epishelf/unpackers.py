@@ -46,8 +46,10 @@ _BLOCK = 1 << 20
 def _fetch(repo: str, revision: str, name: str, start: int, stop: int) -> AbstractContextManager[HTTPResponse]:
     """Bytes [start, stop) of a file at a pinned Hub revision, streamed in one request."""
     from huggingface_hub import hf_hub_url
+    from huggingface_hub.utils import build_hf_headers
 
-    return range_stream(hf_hub_url(repo, name, repo_type="dataset", revision=revision), start, stop)
+    url = hf_hub_url(repo, name, repo_type="dataset", revision=revision)
+    return range_stream(url, start, stop, build_hf_headers())  # the user's token, as every other Hub request
 
 
 @dataclass
