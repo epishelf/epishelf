@@ -7,8 +7,8 @@ Three steps, the same for any recording or logging format (MCAP, rosbag, a vendo
 1. Read the source with its own library and decide what a step is. A log has no steps: streams tick at their own
    rates, so pick a clock (here the camera's frames) and say how the others are taken at it. That rule is the
    conversion's meaning; write it down in the stream's `semantics`.
-2. Describe each episode as named streams. Values are read when asked (`read`), so an episode costs memory only while
-   it is being converted.
+2. Describe each episode as named streams, built when the episode is asked for (`Recordings` below), so only the
+   recordings being converted are in memory.
 3. `RobotDataset(episodes, spec=...).convert(OUT)`. The spec records where the data came from; the result opens with
    `RobotDataset.open(OUT)` and reads like any other dataset.
 
@@ -44,7 +44,7 @@ def episode(index):
     steps = len(log["camera_ns"])  # 1. the clock: one step per camera frame
     # ... and the rule for everything else: the latest joint sample at or before each frame
     latest = np.searchsorted(log["joint_ns"], log["camera_ns"], side="right") - 1
-    time = TimeIndex(log["camera_ns"], clock="recording/ns")
+    time = TimeIndex(log["camera_ns"], clock="recording/ns")  # the steps' times, shared by every stream of a step
     streams = {  # 2. named streams; `read` is called with a step index when a value is needed
         "camera": Stream(
             StreamSpec("camera", "image", "uint8", (48, 64, 3)), steps, lambda i: log["images"][i], time_index=time
@@ -67,9 +67,21 @@ def episode(index):
     return Episode(log["name"], streams, {"source_file": log["name"] + ".log"})
 
 
+class Recordings:
+    """The episodes as a sequence that opens a recording when it is indexed, not before."""
+
+    def __init__(self, count):
+        self.count = count
+
+    def __len__(self):
+        return self.count
+
+    def __getitem__(self, index):
+        return episode(range(self.count)[index])
+
+
 def main(out):
-    episodes = [episode(i) for i in range(3)]
-    dataset = RobotDataset(episodes, spec={"source": "examples/convert/minimal.py: synthetic recordings"})
+    dataset = RobotDataset(Recordings(3), spec={"source": "examples/convert/minimal.py: synthetic recordings"})
     dataset.convert(out, encoding="mkv/ffv1:gop=1")  # 3. lossless video here; see docs/formats.md for encodings
     converted = RobotDataset.open(out)
     print(len(converted), "episodes;", converted[0].id, "has", len(converted[0]["camera"]), "steps")

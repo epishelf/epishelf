@@ -19,11 +19,13 @@ Writing your own:
 1. **Read the source with its own library.** Keep that dependency in your script (`egosuite.py` declares its own with
    `uv run`), not in Epishelf.
 2. **Choose the clock and state the rule.** Which stream's samples are the steps, and how every other stream is taken
-   at a step (latest at or before, nearest, interpolated). Put the rule in the stream's `semantics` and keep the
-   source timestamps as the `TimeIndex`: a reader of the result must be able to tell what was resampled.
+   at a step (latest at or before, nearest, interpolated). Put the rule in the stream's `semantics`: a reader of
+   the result must be able to tell what was resampled. Streams of one step share one `TimeIndex`, the clock stream's
+   timestamps; where the original time of each selected sample matters, keep it as a stream of its own.
 3. **Do not invent meaning.** Name streams as the source names them, keep units and frames as given, and leave out
    "action" unless the recording has one.
-4. **Build episodes of lazily read streams** and call `convert`. Choose streams and an encoding
+4. **Build episodes when they are asked for** (a sequence with `__len__` and `__getitem__`, as `minimal.py`'s
+   `Recordings`), with lazily read streams, and call `convert`. Choose streams and an encoding
    ([formats](../docs/formats.md)); `copy` keeps existing video files as they are, the others re-encode.
 5. **Check it.** Read the same files without your converter and compare values and frames at sampled steps, as
    `scripts/checks/egosuite.py` does.
