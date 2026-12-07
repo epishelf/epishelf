@@ -60,13 +60,16 @@ def _plain(value):
 
 
 def scan(path, names):
-    """{field: dtype names} over every step of the named episodes of one file; an error if a step's fields or shapes
-    differ from its episode's first step."""
+    """{field: dtypes} over every step of the named episodes of one file; an error if an episode's groups are not
+    `setup` and `timestep_0..N-1`, or a step's fields or shapes differ from its episode's first step."""
     dtypes = {}
     with h5py.File(path) as f:
         for name in names:
             group, layout = f[name], None
-            for i in range(len(group) - 1):
+            steps = len(group) - 1
+            if set(group) != {"setup", *(f"timestep_{i}" for i in range(steps))}:
+                raise DataError(f"{_env(Path(path))}/{name}: expected setup and timestep_0..{steps - 1}")
+            for i in range(steps):
                 fields = _fields(group[f"timestep_{i}"])
                 shapes = {key: value.shape for key, value in fields.items()}
                 if layout is None:
@@ -74,7 +77,7 @@ def scan(path, names):
                 if shapes != layout:
                     raise DataError(f"{_env(Path(path))}/{name}: timestep_{i} does not hold the fields of timestep_0")
                 for key, value in fields.items():
-                    dtypes.setdefault(key, set()).add(value.dtype.name)
+                    dtypes.setdefault(key, set()).add(value.dtype)
     return dtypes
 
 
@@ -112,11 +115,11 @@ class RoboMME:
             for key, names in part.items():
                 sources.setdefault(key, set()).update(names)
         self.dtypes = {}
-        for key, names in sources.items():
-            kinds = {np.dtype(n).kind for n in names}
-            if len(names) > 1 and kinds != {"f"}:  # only float widths widen exactly
-                raise DataError(f"{key} is {sorted(names)} in different steps")
-            self.dtypes[key] = (np.result_type(*names), sorted(names))
+        for key, found in sources.items():
+            names = sorted(str(d) for d in found)
+            if len(found) > 1 and {d.kind for d in found} != {"f"}:  # only float widths widen exactly
+                raise DataError(f"{key} is {names} in different steps")
+            self.dtypes[key] = (np.result_type(*found), names)
 
     def __len__(self):
         return len(self.episodes)
@@ -155,9 +158,7 @@ class RoboMME:
 
     def _episode(self, index):
         env, name, group = self._group(index)
-        steps = len(group) - 1
-        if set(group) != {"setup", *(f"timestep_{i}" for i in range(steps))}:
-            raise DataError(f"{env}/{name}: expected setup and timestep_0..{steps - 1}")
+        steps = len(group) - 1  # the groups were checked by the scan
         layout = {key: value.shape for key, value in _fields(group["timestep_0"]).items()}  # every step's (scanned)
         streams = {}
         for key, shape in layout.items():

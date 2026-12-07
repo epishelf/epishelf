@@ -1,6 +1,5 @@
 """examples/convert/robomme_h5.py on a small file in RoboMME's layout: one HDF5 group per step."""
 
-import importlib.util
 import json
 import sys
 from pathlib import Path
@@ -12,11 +11,8 @@ import pytest
 
 from epishelf import DataError, RobotDataset
 
-SCRIPT = Path(__file__).parents[1] / "examples/convert/robomme_h5.py"
-_spec = importlib.util.spec_from_file_location("convert_robomme_h5", SCRIPT)
-script = importlib.util.module_from_spec(_spec)
-sys.modules[_spec.name] = script  # its scan runs in worker processes, which import it by name
-_spec.loader.exec_module(script)
+sys.path.insert(0, str(Path(__file__).parents[1] / "examples/convert"))  # spawned scan workers import it by name
+import robomme_h5 as script  # noqa: E402
 
 SUBGOALS = ["reach", "reach", "press", "press", "press"]
 
@@ -128,4 +124,19 @@ def test_a_step_with_other_fields_is_an_error(tmp_path):
         del f["episode_1/timestep_1/obs/joint_state"]
         f["episode_1/timestep_1/obs/joint_state"] = np.arange(7)  # integers among floats: no dtype holds both
     with pytest.raises(DataError, match=r"obs/joint_state is \['float32', 'int64'\] in different steps"):
+        script.RoboMME(source)
+
+
+def test_the_scan_keeps_dtypes_and_names_a_malformed_episode(tmp_path):
+    source = tmp_path / "h5"
+    source.mkdir()
+    _write(source / "record_dataset_PressButton.h5")
+    with h5py.File(source / "record_dataset_PressButton.h5", "a") as f:
+        for e, steps in enumerate((5, 3)):  # a fixed-length byte field, whose dtype has no parseable name
+            for i in range(steps):
+                f[f"episode_{e}/timestep_{i}/info/code"] = np.bytes_("ABCDEFGH")
+    assert script.RoboMME(source).dtypes["info/code"] == (np.dtype("S8"), ["|S8"])
+    with h5py.File(source / "record_dataset_PressButton.h5", "a") as f:
+        del f["episode_1/timestep_1"]  # a gap in the step numbering
+    with pytest.raises(DataError, match=r"PressButton/episode_1: expected setup and timestep_0\.\.1"):
         script.RoboMME(source)
