@@ -58,7 +58,7 @@ def test_lerobot_releases_prepare_within_budget_and_read(address, name, budget, 
 
 
 def test_robotwin_archive_is_range_read_and_keeps_the_mirror_ids(capsys):
-    file = "dump_bin_bigbin/aloha-agilex_clean_50.zip"
+    file = "dump_bin_bigbin/aloha-agilex_clean_50"  # the directory its archive unpacks to
     path = _prepare("robotwin2/official/all", "robotwin", episodes=[0], archive=file, max_bytes=256 * MiB)
     assert _check(path, capsys)[0] == 0
     (key,) = release("robotwin2/official").select(path=path)["all"].keys

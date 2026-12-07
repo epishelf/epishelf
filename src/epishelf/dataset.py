@@ -65,9 +65,10 @@ BACKENDS = {  # backend -> (module, Reader class), imported when opened
     "robotwin": ("robotwin", "RoboTwinReader"),
 }
 FILE_SETS = {  # `<backend>-files`: a set of such files or directories, read by FileSetReader -> (those it takes by
-    # default, (module, function) giving the metadata a relative path holds, imported when used, or None)
-    "hdf5": ("**/*.hdf5", None),
-    "robotwin": ("[!.]*/[!.]*/", ("robotwin", "layout_metadata")),  # `<task>/<config>/`, an unpacked archive each
+    # default, (module, function) giving the metadata a relative path holds, imported when used, or None, whether
+    # its members are directories)
+    "hdf5": ("**/*.hdf5", None, False),
+    "robotwin": ("[!.]*/[!.]*", ("robotwin", "layout_metadata"), True),  # `<task>/<config>/`, an unpacked archive each
 }
 DETECT = (  # backend="auto": the first backend whose rule matches the path
     ("lerobot", lambda path: (path / "meta/info.json").is_file()),

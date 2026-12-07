@@ -180,7 +180,7 @@ def test_download_unpacks_each_archive_into_its_directory(tmp_path, monkeypatch)
         "t2/aloha-agilex_clean_50/data/episode0.hdf5",
         "t3/aloha-agilex_clean_50/data/episode0.hdf5",
     ]
-    assert not list(mirror.rglob("*.zip")) and not (mirror / ".epishelf-unpack/partial").exists()
+    assert not list(mirror.rglob("*.zip")) and not list((mirror / ".epishelf-unpack/partial").iterdir())
     dataset = release.load("all", root=tmp_path)
     assert [dataset[i].id for i in range(len(dataset))] == [
         "t1/aloha-agilex_clean_50::aloha-agilex_clean_50/0",
@@ -214,3 +214,23 @@ def test_an_unpacked_mirror_of_another_revision_is_refused(tmp_path, monkeypatch
     release("a" * 40).download(root=tmp_path)
     with pytest.raises(epishelf.DataError, match="unpacked from"):
         release("b" * 40).download(root=tmp_path, dry_run=True)
+
+
+def test_download_does_not_replace_or_trust_what_it_cannot_account_for(tmp_path, monkeypatch):
+    from builders import fake_hub
+
+    _, _, fetched = fake_hub(monkeypatch, {"dataset/t1/aloha-agilex_clean_50.zip": _archive("x/", episodes=2)})
+    release = epishelf.release("robotwin2/official")
+    config = release.source("all").local_path(tmp_path) / "t1/aloha-agilex_clean_50"
+    config.mkdir(parents=True)
+    (config / "mine.txt").write_text("unpacked by hand")
+    with pytest.raises(epishelf.DataError, match="download did not unpack it"):
+        release.download(root=tmp_path, dry_run=True)
+    assert (config / "mine.txt").exists() and not fetched
+    (config / "mine.txt").unlink()
+    config.rmdir()
+    release.download(root=tmp_path)
+    (config / "data/episode1.hdf5").unlink()  # a recorded directory that lost a file is fetched again
+    assert release.download(root=tmp_path, dry_run=True)["download_files"] == 1
+    release.download(root=tmp_path)
+    assert (config / "data/episode1.hdf5").is_file() and len(release.load("all", root=tmp_path)) == 2

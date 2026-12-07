@@ -102,11 +102,11 @@ def prepare_robotwin(
             names = archive.namelist()
             members = []
             for eid in episodes:
-                found = [n for n in names if re.search(rf"/data/episode{eid}\.hdf5$", n)]
+                found = [n for n in names if re.search(rf"(^|/)data/episode{eid}\.hdf5$", n)]
                 if len(found) != 1:
                     raise DataError(f"Unknown or ambiguous RoboTwin episode {eid}")
                 members.extend(found)
-                instruction = found[0].replace("/data/", "/instructions/").removesuffix(".hdf5") + ".json"
+                instruction = str(PurePosixPath(found[0]).parent.parent / "instructions" / f"episode{eid}.json")
                 if instruction in names:
                     members.append(instruction)
         receipts = materialize_zip(zipped, native, members, max_output_bytes=max_bytes)

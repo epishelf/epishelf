@@ -447,11 +447,10 @@ def unpack_zip_files(
                 if entry.size is None:
                     raise DataError(f"{label}: upstream size of {name} is unknown")
                 selected.append((key, entry))
-        present = [
-            key
-            for key, entry in selected
-            if receipt.packages.get(key, {}).get("hash") == _hash(entry) and (local / key).is_dir()
-        ]
+        present = [key for key, entry in selected if _zip_present(receipt, key, entry, local)]
+        for key, _ in selected:
+            if key not in present and key not in receipt.packages and (local / key).exists():
+                raise DataError(f"{local / key} exists but download did not unpack it; remove it to download it")
         work += [(source, local, receipt, key, entry) for key, entry in selected if key not in present]
         collections.append(
             {
@@ -484,26 +483,37 @@ def unpack_zip_files(
     if max_bytes is not None and download > max_bytes:
         raise DataError(f"Unpacking needs {download} bytes downloaded, exceeding max_bytes {max_bytes}; nothing was "
                         "downloaded")  # fmt: skip
+    stage = f"zip-{os.getpid()}-{threading.get_ident()}"  # this call's own staging, beside other downloads'
     pool = ThreadPoolExecutor(max_workers)
     try:
-        for future in as_completed([pool.submit(_unpack_zip, *item) for item in work]):
+        for future in as_completed([pool.submit(_unpack_zip, *item, stage) for item in work]):
             future.result()  # the first failure to finish cancels what has not started
     finally:
         pool.shutdown(wait=True, cancel_futures=True)
         for local in {item[1] for item in work}:
-            shutil.rmtree(local / RECEIPTS / "partial", ignore_errors=True)
+            shutil.rmtree(local / RECEIPTS / "partial" / stage, ignore_errors=True)
     return plan
 
 
-def _unpack_zip(source: Source, local: Path, receipt: _Receipt, key: str, entry: Any) -> None:
+def _zip_present(receipt: _Receipt, key: str, entry: Any, local: Path) -> bool:
+    """Whether the receipt records this archive (by its Hub hash) with every unpacked file at its size."""
+    found = receipt.packages.get(key)
+    if found is None or found["hash"] != _hash(entry):
+        return False
+    return all(
+        (local / key / f).is_file() and (local / key / f).stat().st_size == n for f, n in found["files"].items()
+    )
+
+
+def _unpack_zip(source: Source, local: Path, receipt: _Receipt, key: str, entry: Any, stage: str) -> None:
     """Download one archive (hash checked), unpack it into a temporary directory (CRCs checked as members are read),
-    rename that to `local/key` (replacing what an unrecorded earlier attempt left) and record it."""
+    rename that to `local/key` (replacing a recorded earlier copy that lost files) and record it."""
     assert source.revision is not None  # a Hub source
-    staged = local / RECEIPTS / "partial" / key
+    staged = local / RECEIPTS / "partial" / stage / key
     shutil.rmtree(staged, ignore_errors=True)
     try:
         _download_verified(source.repo, source.revision, entry, staged / "archive")
-        files = total = 0
+        files: dict[str, int] = {}
         with zipfile.ZipFile(staged / "archive" / entry.path) as archive:
             members = [i for i in archive.infolist() if not i.is_dir()]
             tops = {i.filename.split("/", 1)[0] for i in members}
@@ -514,7 +524,7 @@ def _unpack_zip(source: Source, local: Path, receipt: _Receipt, key: str, entry:
                 target.parent.mkdir(parents=True, exist_ok=True)
                 with archive.open(info) as opened, target.open("wb") as out:
                     shutil.copyfileobj(opened, out, _BLOCK)
-                files, total = files + 1, total + info.file_size
+                files[name] = info.file_size
         if not files:
             raise DataError(f"{entry.path}: no files")
         target = local / key
@@ -523,6 +533,4 @@ def _unpack_zip(source: Source, local: Path, receipt: _Receipt, key: str, entry:
         os.replace(staged / "files", target)
     finally:
         shutil.rmtree(staged, ignore_errors=True)
-    receipt.save(
-        key, {"archive": entry.path, "hash": _hash(entry), "size": entry.size, "files": files, "bytes": total}
-    )
+    receipt.save(key, {"archive": entry.path, "hash": _hash(entry), "size": entry.size, "files": files})
