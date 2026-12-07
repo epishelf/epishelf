@@ -1,5 +1,5 @@
-"""Media access: the only layer that opens, decodes or selects video frames. Readers name media (a path, a Blob
-Pack member or bytes in memory) and ask for frames by one of two rules; everything else stays here. Decoding is TensorCodec's, through
+"""Media access: the only layer that opens, decodes or selects video frames. Readers name media (a path or a Blob
+Pack member) and ask for frames by one of two rules; everything else stays here. Decoding is TensorCodec's, through
 MediaRef: seeking by timestamp (no upfront packet scan), one FFmpeg thread per decoder, resources freed on close.
 
 - `VideoReader.frames_at(media, seconds, tolerance=...)`: the frame whose presentation time lies within `tolerance`
@@ -12,7 +12,7 @@ Modules: `blobs` (Blob Pack members as media, shard handles per process), `decod
 images), `reader` (decoder lifetimes, fork safety, the selection rules), `encode` (conversion encodings, PyAV).
 """
 
-from .blobs import BlobMedia, MemoryMedia
+from .blobs import BlobMedia
 from .reader import VideoReader
 
-__all__ = ["BlobMedia", "MemoryMedia", "VideoReader"]
+__all__ = ["BlobMedia", "VideoReader"]

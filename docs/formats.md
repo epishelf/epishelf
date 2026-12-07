@@ -6,23 +6,24 @@ annotation layers; and how media is decoded.
 
 ## Sources read as published
 
-| Layout | Backend | Families, for example |
-| --- | --- | --- |
-| LeRobot v2.x and v3.0: Parquet with MP4 video or embedded images | `lerobot` | LIBERO, DROID, RoboDojo, RoboCasa, MolmoAct2's exports |
-| Robomimic-style HDF5: `data/demo_*` or `traj_*` groups | `hdf5`, `hdf5-files` | ManiSkill, RoboCerebra |
-| RoboTwin native: task/config ZIPs or extracted trees of HDF5 episodes | `robotwin`, `robotwin-files` | RoboTwin 2.0, DOMINO |
-| CALVIN recording directories (NPZ per frame) | `calvin` | CALVIN |
-| AgiBot World 2026 archives | `agibot2026` | AgiBot World |
-| Cortex annotation JSONL | `cortex` | Cortex |
-| RoboChallenge UR5: extracted JSONL states, metadata and two MP4s per episode | `robochallenge` | [RoboChallenge Table30 and Table30v2](families/robochallenge.md) |
-| MolmoBot-Data: shard tars of zstd per-house packages (or extracted `house_<N>/` directories) of HDF5 trajectories and MP4s | `molmobot` | [MolmoBot-Data](families/molmobot.md) |
-| BRCD (below) | `brcd` | converted or your own data |
+| Layout | Backend | On disk | Families, for example |
+| --- | --- | --- | --- |
+| LeRobot v2.x and v3.0: Parquet with MP4 video or embedded images | `lerobot` | as published; files published inside tars are unpacked for selected episodes | LIBERO, DROID, RoboDojo, RoboCasa, MolmoAct2's exports |
+| Robomimic-style HDF5: `data/demo_*` or `traj_*` groups | `hdf5`, `hdf5-files` | as published | ManiSkill, RoboCerebra |
+| RoboTwin native: task/config ZIPs or extracted trees of HDF5 episodes | `robotwin`, `robotwin-files` | ZIPs as published, still read through the ZIP (being moved to unpacked trees) | RoboTwin 2.0, DOMINO |
+| CALVIN recording directories (NPZ per frame) | `calvin` | unpacked from the upstream ZIP for selected episodes | CALVIN |
+| AgiBot World 2026 LeRobot datasets | `agibot2026` | unpacked from the tar.gz archives for selected episodes | AgiBot World |
+| Cortex annotation JSONL | `cortex` | as published; media unpacked from task tars for selected episodes | Cortex |
+| RoboChallenge UR5: extracted JSONL states, metadata and two MP4s per episode | `robochallenge` | extracted beforehand; acquiring the split tars is not implemented | [RoboChallenge Table30 and Table30v2](families/robochallenge.md) |
+| MolmoBot-Data: `part<N>/<split>/house_<N>/` directories of HDF5 trajectories and MP4s | `molmobot` | unpacked by whole downloads from shard tars of zstd packages | [MolmoBot-Data](families/molmobot.md) |
+| BRCD (below) | `brcd` | written by `convert` | converted or your own data |
 
-Every reader gives the same episodes of named streams, keeping the source's values, names and clocks; nothing is
-converted to read. `RobotDataset.open(path)` detects LeRobot, BRCD, CALVIN, HDF5 and MolmoBot (a `<split>_shards`
-directory beside its `<split>_pkgs` index, or a directory of `house_<N>/` trajectory files) and takes `backend=`
-for the others. The catalog also lists releases in layouts with no reader yet (RLDS, MCAP, WebDataset, InternData-A1's tar
-archives), as reference only.
+Readers read formats, not packaging ([design](design.md#formats-packaging-and-readers)): packaged files are unpacked
+when downloaded. Every reader gives the same episodes of named streams, keeping the source's values, names and
+clocks; nothing is converted to read. `RobotDataset.open(path)` detects LeRobot, BRCD, CALVIN, HDF5 and MolmoBot (a
+directory with `valid_trajectory_index.json`, or `part<N>/<split>/` directories of them) and takes `backend=` for the
+others. The catalog also lists releases with no reader (RLDS, MCAP, WebDataset, Lance, InternData-A1's tar archives),
+as reference only.
 
 Reader options are keyword arguments of `RobotDataset.open` beside `episodes` and `layers`; an option a reader does
 not take is an error that lists those it does.
@@ -37,7 +38,7 @@ not take is an error that lists those it does.
 | `calvin` | `profile` (`calvin/official@1`); `trust_pickle`: load the pickled language annotations |
 | `robochallenge` | `release`: the camera layout; `repo`: the repository named in episode IDs |
 | `cortex` | `media_root`, `video_keys`, `robotwin_root`, `limit` |
-| `molmobot` | none (packages larger than 1 GiB decompressed are read from the extracted layout) |
+| `molmobot` | `split`: the split of a configuration directory's `part<N>/<split>/` directories |
 
 ## Prepared selections
 
@@ -318,8 +319,7 @@ population is the joined episodes); write its records with `write_layer` to pers
 ## Media decoding
 
 Media handling lives in `epishelf.media`; `media.reader.VideoReader` owns the per-process decoders and the selection
-rules. Media is a path, a Blob Pack member or bytes in memory (`MemoryMedia`, such as a video inside a decompressed
-MolmoBot package). Decoding is [TensorCodec](https://github.com/epishelf/tensorcodec)'s, through
+rules. Decoding is [TensorCodec](https://github.com/epishelf/tensorcodec)'s, through
 [MediaRef](https://github.com/open-world-agents/MediaRef) (`mediaref`): FFmpeg bundled, no PyTorch, seeking by
 timestamp, one FFmpeg thread per decoder (DataLoader workers supply the parallelism; `VideoReader(threads=0)` lets
 FFmpeg choose). Readers ask for frames by one of two rules:

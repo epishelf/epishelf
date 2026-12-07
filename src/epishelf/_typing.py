@@ -10,7 +10,7 @@ import numpy as np
 import numpy.typing as npt
 
 from .core import Episode
-from .media.blobs import BlobMedia, MemoryMedia, _Handle
+from .media.blobs import BlobMedia, _Handle
 
 PathLike: TypeAlias = "os.PathLike[str] | str"
 JSON: TypeAlias = Any  # a JSON-decoded value: dict, list, str, int, float, bool or None
@@ -24,10 +24,8 @@ Indices: TypeAlias = "Iterable[SupportsIndex] | npt.NDArray[np.integer]"  # posi
 Lengths: TypeAlias = "Sequence[int] | npt.NDArray[np.integer]"  # one count per episode
 Flags: TypeAlias = "Sequence[bool] | npt.NDArray[np.bool_]"  # one flag per episode
 Samples: TypeAlias = "Sequence[Payload] | np.ndarray"  # samples in request order; fixed shapes may be one ndarray
-Media: TypeAlias = (
-    "os.PathLike[str] | str | BlobMedia | MemoryMedia"  # a video or image file, a Blob Pack member or bytes
-)
-MediaFile: TypeAlias = "BinaryIO | _Handle"  # an open video or image: a file, a Blob Pack member or bytes
+Media: TypeAlias = "os.PathLike[str] | str | BlobMedia"  # a video or image file, or a Blob Pack member
+MediaFile: TypeAlias = "BinaryIO | _Handle"  # an open video or image: a file, or a Blob Pack member
 Encoded: TypeAlias = "tuple[Media, Sequence[float] | npt.NDArray[np.floating], float]"  # (video, seconds, tolerance)
 
 ReadOne: TypeAlias = "Callable[[int], Payload]"

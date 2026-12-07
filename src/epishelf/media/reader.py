@@ -1,8 +1,7 @@
-"""VideoReader: bounded, worker-local decoders over paths, Blob Pack members and in-memory files; still images too."""
+"""VideoReader: bounded, worker-local decoders over paths and Blob Pack members; still images too."""
 
 from __future__ import annotations
 
-import io
 import math
 import operator
 import os
@@ -13,7 +12,7 @@ from typing import TYPE_CHECKING, Any, Literal, overload
 
 from ..core import DataError
 from ..resources import _close_discarded, manager, owner_for
-from .blobs import BlobMedia, MemoryMedia, ShardPool
+from .blobs import BlobMedia, ShardPool
 from .decode import NATIVE_FORMATS, Decoder
 from .image import decode_rgb
 
@@ -33,8 +32,6 @@ TOLERANCE_S = 1e-4  # how far a frame's PTS may lie from the time asked for (LeR
 
 
 def _name(media: Media) -> tuple[str, str] | str:
-    if isinstance(media, MemoryMedia):
-        return ("memory", media.key)
     return (os.path.abspath(media.pack_dir), media.ref) if isinstance(media, BlobMedia) else os.path.abspath(media)
 
 
@@ -82,11 +79,9 @@ class VideoReader:
         self._shards.close()
 
     def open_media(self, media: Media) -> MediaFile:
-        """A readable binary file object for a path, a Blob Pack member (no whole-blob extraction) or bytes in memory."""
+        """A readable binary file object for a path or a Blob Pack member (no whole-blob extraction)."""
         if isinstance(media, BlobMedia):
             return self._shards.open(media)
-        if isinstance(media, MemoryMedia):
-            return io.BytesIO(media.data)
         # a small buffer: open() sizes it by st_blksize, which network filesystems set to megabytes, read on each seek
         handle = open(media, "rb", buffering=1 << 16)
         try:

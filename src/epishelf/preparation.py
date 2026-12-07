@@ -189,7 +189,7 @@ PREPARERS = {  # backend -> (module, function) preparing selected episodes of a 
 }
 UNPREPARED = {  # backend -> why selected episodes are not prepared: download whole sources (narrowed by include)
     "molmobot": "MolmoBot packages hold several trajectories and the release numbers no episodes globally; download "
-    "a val split (one or two shards) or selected shards with include=['00000.tar', ...]",
+    "a val split, or selected houses with include=['part0/train/house_12', ...]",
 }
 
 

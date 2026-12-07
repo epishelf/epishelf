@@ -107,7 +107,7 @@ Data to pre-train on: a corpus, or a published checkpoint's mixture.
 ## Families
 
 <!-- generated:catalog -->
-34 families, 62 releases (47 with a reader), 3,906 pinned sources. Maintained releases are in bold.
+34 families, 62 releases (47 with a reader), 3,903 pinned sources. Maintained releases are in bold.
 
 ### Benchmark training data
 

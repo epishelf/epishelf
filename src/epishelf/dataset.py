@@ -76,9 +76,10 @@ DETECT = (  # backend="auto": the first backend whose rule matches the path
     ("calvin", lambda path: (path / "ep_start_end_ids.npy").is_file()),
     (
         "molmobot",
-        lambda path: path.name.endswith("_shards") and any(path.parent.glob(f"{path.name[:-7]}_pkgs-*.parquet")),
+        lambda path: (
+            (path / "valid_trajectory_index.json").is_file() or any(path.glob("part*/*/valid_trajectory_index.json"))
+        ),
     ),
-    ("molmobot", lambda path: any(path.glob("house_*/trajectories_batch_*_of_*.h5"))),
 )
 
 

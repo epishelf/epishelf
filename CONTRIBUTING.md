@@ -74,6 +74,11 @@ to release commit hashes; Dependabot checks for action updates monthly. Ruff use
 
 ## Adding a reader
 
+First classify the source by the [design's three cases](docs/design.md#formats-packaging-and-readers): files
+addressable as published get a reader; packaging around them (tar, ZIP, zstd, gzip) is unpacked by `download` (an
+`Unpack` on the `Source`, an entry of `UNPACKERS` in `acquire.py`) and the reader reads the unpacked files; recording
+and logging formats get a conversion, not a reader. Never write a reader for a container.
+
 Subclass `Reader` (`core.py`): `__len__` and `__getitem__`, plus only the capabilities the layout answers without
 opening episodes. Add one row to `BACKENDS` in `dataset.py` (and a rule to `DETECT` if a path identifies the layout);
 the constructor's keyword arguments are the reader options, listed in `docs/formats.md`.
@@ -99,12 +104,12 @@ PyPI (trusted publishing). The PyPI page shows `README.md` with its links pointe
 | Dependency | Purpose | Where used |
 | --- | --- | --- |
 | NumPy | Numeric stream values, masks, time alignment and sampling | Core contracts and readers |
-| PyArrow | Typed episode metadata tables, native Parquet access and zstd decompression | Collections, releases, LeRobot and MolmoBot |
+| PyArrow | Typed episode metadata tables, native Parquet access and zstd decompression | Collections, releases, LeRobot, unpacking (MolmoBot) |
 | MediaRef (`mediaref`) | Frame selection by presentation time over TensorCodec decoders | Media reader |
 | TensorCodec (`tensorcodec`) | Video and image decoding (FFmpeg bundled, dav1d for AV1), decoder-side resizing | Media reader |
 | PyAV (`av`) | Source header frame counts and rates; video encoding in conversion | Preparation, Cortex, RoboChallenge and MolmoBot readers, `convert` |
 | blobpack | Blob Pack shards of BRCD datasets | BRCD reader and conversion |
-| h5py | Native HDF5 demonstrations, including archived RoboTwin files and MolmoBot packages | HDF5, RoboTwin and MolmoBot readers |
+| h5py | Native HDF5 demonstrations, including archived RoboTwin files | HDF5, RoboTwin and MolmoBot readers |
 | Pillow | Encoded JPEG/PNG and image-file decoding, distinct from video | LeRobot and RoboTwin readers |
 | huggingface-hub | Pinned repository metadata, authenticated URLs and verified downloads | Acquisition and preparation |
 | Hatchling | Wheel and source-distribution building | Isolated build backend, not runtime |

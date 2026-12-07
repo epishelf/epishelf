@@ -92,7 +92,8 @@ def lerobot_v3(root, *, lengths, rate):
 
 def fake_hub(monkeypatch, files):
     """A pinned repository holding `files` {path: bytes}, with their Hub content hashes (`.tar` and `.zip` files as
-    LFS): path lookups, folder listings and downloads (preparation's and `hf_hub_download`'s) are recorded."""
+    LFS): path lookups, folder listings and downloads (preparation's and `hf_hub_download`'s; an unpacker's range
+    requests as (path, start, stop)) are recorded."""
     import hashlib
 
     import huggingface_hub
@@ -134,6 +135,18 @@ def fake_hub(monkeypatch, files):
         return str(local_dir / name)
 
     monkeypatch.setattr(huggingface_hub, "hf_hub_download", hub_download)
+
+    from contextlib import contextmanager
+    from io import BytesIO
+
+    from epishelf import unpackers
+
+    @contextmanager
+    def fetch_range(repo, revision, name, start, stop):  # one HTTP range request of an unpacker
+        fetched.append((name, start, stop))
+        yield BytesIO(files[name][start:stop])
+
+    monkeypatch.setattr(unpackers, "_fetch", fetch_range)
     return asked, listed, fetched
 
 
@@ -283,10 +296,10 @@ def _zstd(data):
 
 
 def molmobot_split(root, *, split="val"):
-    """A tiny MolmoBot split in both layouts: `root/extracted/<config>/part<N>/<split>/house_<N>/` (as the publisher's
-    bulk_download.py writes it) and `root/hub/<config>/<split>_shards/NNNNN.tar` (zstd packages, one shard per part)
-    with `<split>_pkgs-00000-of-00001.parquet`; part 0 has a valid_trajectory_index.json in both, part 1 none. Returns
-    {repository path: bytes} of the hub layout."""
+    """A tiny MolmoBot split as published, `root/hub/<config>/<split>_shards/NNNNN.tar` (zstd packages, one shard per
+    part, in the publisher's order: statistics, cache, houses, trajectory index) with
+    `<split>_pkgs-00000-of-00001.parquet`, and as bulk_download.py unpacks it, `root/extracted/<config>/part<N>/<split>/`.
+    Part 0 is post-processed; part 1 is not (no trajectory index). Returns {repository path: bytes} of the hub layout."""
     import io
     import tarfile
 
@@ -295,6 +308,11 @@ def molmobot_split(root, *, split="val"):
         extracted = root / "extracted" / MOLMOBOT_CONFIG / f"part{part}" / split
         extracted.mkdir(parents=True)
         packages, trajectory_index = {}, {}
+        if part == 0:
+            stats = json.dumps({"actions/joint_pos/arm": {"count": 1}}).encode()
+            (extracted / "aggregated_stats.json").write_bytes(stats)
+            packages[f"{MOLMOBOT_CONFIG}_aggregated_stats.json.tar.zst"] = _tar({"aggregated_stats.json": stats})
+            packages[f"{MOLMOBOT_CONFIG}_cache.tar.zst"] = _tar({"cache/dataset_cache.pkl": b"not unpacked"})
         for seed, (house, trajectories) in enumerate(houses.items()):
             trajectory_index[house] = _molmobot_house(
                 extracted, house, trajectories, seed=part * 10 + seed, processed=part == 0

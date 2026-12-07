@@ -1,5 +1,8 @@
-"""MolmoBot-Data: one episode model over shard tars of zstd packages and extracted house directories, the valid
-mask, JSON-per-step decoding with presence, the task record, partial mirrors, whole downloads and conversion."""
+"""MolmoBot-Data: download unpacks the publisher's shard tars of zstd packages into its own layout (selection, runs,
+integrity, budget, resume, skipped parts), and the reader reads that layout: the valid trajectories, JSON-per-step
+decoding with presence, the task record, partial downloads and conversion."""
+
+import json
 
 import numpy as np
 import pytest
@@ -10,64 +13,71 @@ from epishelf import DataError, RobotDataset
 from epishelf.core import RecordStream
 
 ADDRESS = f"molmobot/allenai/{MOLMOBOT_CONFIG}/val"
+SHARDS = f"{MOLMOBOT_CONFIG}/val_shards"
 
 
 @pytest.fixture(scope="module")
 def split(tmp_path_factory):
     root = tmp_path_factory.mktemp("molmobot")
-    return root, molmobot_split(root)
+    files = molmobot_split(root)
+    with pytest.MonkeyPatch.context() as patch:
+        fake_hub(patch, files)
+        plan = epishelf.download(ADDRESS, root=root / "data")
+    return root, files, plan
 
 
-def _shards(root):
-    return RobotDataset.open(root / "hub" / MOLMOBOT_CONFIG / "val_shards")
+def _local(root):
+    return root / "data/hf/allenai/molmobot-data" / MOLMOBOT_CONFIG
 
 
-def test_both_layouts_give_the_same_episodes(split):
-    root, _ = split
-    shards = _shards(root)
-    parts = [RobotDataset.open(root / "extracted" / MOLMOBOT_CONFIG / f"part{p}" / "val") for p in (0, 1)]
-    extracted = RobotDataset.concat(parts)
-    assert shards.spec["backend"] == parts[0].spec["backend"] == "molmobot"
-    assert shards.reader.ids == [
-        "part0/house_7/batch_1_of_2/traj_0",
+def _ranges(fetched):
+    return [f for f in fetched if isinstance(f, tuple)]
+
+
+def test_download_unpacks_the_publishers_layout_and_skips_unprocessed_parts(split):
+    root, _, plan = split
+    local, extracted = _local(root), root / "extracted" / MOLMOBOT_CONFIG
+    (collection,) = plan["collections"]
+    assert collection["local"] == str(local) and plan["mode"] == "whole"
+    assert collection["skipped"] == [{"part": 1, "packages": 1, "reason": collection["skipped"][0]["reason"]}]
+    assert "did not post-process" in collection["skipped"][0]["reason"]
+    assert plan["download_requests"] == 1  # every package of shard 0: the whole shard, its hash checked
+    unpacked = {p.relative_to(local / "part0/val") for p in (local / "part0/val").rglob("*") if p.is_file()}
+    expected = {p.relative_to(extracted / "part0/val") for p in (extracted / "part0/val").rglob("*") if p.is_file()}
+    assert unpacked == expected and not (local / "part1").exists() and not (local / "part0/val/cache").exists()
+    for name in expected:
+        assert (local / "part0/val" / name).read_bytes() == (extracted / "part0/val" / name).read_bytes()
+    receipt = json.loads((local / ".epishelf-unpack/val.json").read_text())
+    assert receipt["revision"] == epishelf.release("molmobot/allenai").source(f"{MOLMOBOT_CONFIG}/val").revision
+    entry = receipt["packages"][f"part0/{MOLMOBOT_CONFIG}_house_12.tar.zst"]
+    assert (
+        entry["shard"] == f"{SHARDS}/00000.tar" and "part0/val/house_12/trajectories_batch_1_of_1.h5" in entry["files"]
+    )
+
+
+def test_the_reader_reads_the_unpacked_valid_trajectories(split):
+    root, _, _ = split
+    dataset = epishelf.load(ADDRESS, root=root / "data")
+    assert dataset.spec["backend"] == "molmobot" and dataset.coverage == "unverified"
+    assert dataset.reader.ids == [
+        "part0/house_7/batch_1_of_2/traj_0",  # traj_1 is marked invalid
         "part0/house_7/batch_2_of_2/traj_0",
         "part0/house_12/batch_1_of_1/traj_0",
-        "part1/house_7/batch_1_of_1/traj_0",
     ]
-    assert [extracted[i].id for i in range(len(extracted))] == shards.reader.ids
-    for i in range(len(shards)):
-        a, b = shards[i], extracted[i]
-        assert a.streams.keys() == b.streams.keys()
-        for name, stream in a.streams.items():
-            if isinstance(stream, RecordStream):
-                assert stream.records == b[name].records
-            elif "error" not in stream.spec.semantics:  # part 1's unnamed cameras
-                n = a.metadata["length"]
-                np.testing.assert_array_equal(stream.read_many(range(n)), b[name].read_many(range(n)))
-        keys = ("part", "house", "batch", "trajectory", "valid")
-        assert {k: a.metadata[k] for k in keys} == {k: b.metadata[k] for k in keys}
-
-
-def test_frames_and_omitted_depth(split):
-    root, _ = split
-    episode = _shards(root)[1]
-    assert episode["obs/sensor_data/cam"].spec.kind == "image"
+    same = RobotDataset.open(root / "extracted" / MOLMOBOT_CONFIG / "part0/val")  # bulk_download.py's directory
+    assert same.reader.ids == dataset.reader.ids
+    with pytest.raises(DataError, match="did not post-process"):  # part 1 of the bulk_download.py layout
+        RobotDataset.open(root / "extracted" / MOLMOBOT_CONFIG, split="val")
+    episode = dataset[1]
     assert episode["obs/sensor_data/cam"].read_many([0], size=(4, 6))[0].shape == (4, 6, 3)
-    # the depth video is named but absent from the package: it is never opened
-    assert "obs/sensor_data/cam_depth" not in episode.streams
+    assert episode["obs/sensor_data/cam"].encoded is not None  # a video file: conversion can copy it
+    assert "obs/sensor_data/cam_depth" not in episode.streams  # named, never opened (the builder writes no file)
     assert "not read" in episode.metadata["field_inventory"]["obs/sensor_data/cam_depth"]["omitted"]
 
 
-def test_invalid_trajectories_are_not_episodes_and_files_without_a_mask_are_read_whole(split):
-    root, _ = split
-    rows = _shards(root).reader.episode_metadata()
-    assert "part0/house_7/batch_1_of_2/traj_1" not in [r["id"] for r in rows]  # marked invalid
-    assert [r["valid"] for r in rows] == [True, True, True, None]  # part 1's file has no mask
-
-
 def test_json_rows_become_leaf_streams_with_presence(split):
-    root, _ = split
-    episode = _shards(root)[0]
+    root, _, _ = split
+    episode = epishelf.load(ADDRESS, root=root / "data")[0]
     n = len(episode["success"])
     commanded = episode["actions/commanded_action/arm"].read_many(range(n))
     assert np.isnan(commanded[0]).all() and not np.isnan(commanded[1:]).any()
@@ -87,8 +97,8 @@ def test_json_rows_become_leaf_streams_with_presence(split):
 
 
 def test_the_task_is_a_record_and_the_pickle_stays_text(split):
-    root, _ = split
-    episode = _shards(root)[2]
+    root, _, _ = split
+    episode = epishelf.load(ADDRESS, root=root / "data")[2]
     (record,) = episode["annotation.tasks"].records
     assert record.payload["tasks"] == ["pick up the house_12 object 1/0"] and "frozen_config" not in record.payload
     assert (record.start, record.stop) == (0, len(episode["success"]))
@@ -100,66 +110,108 @@ def test_the_task_is_a_record_and_the_pickle_stays_text(split):
 
 
 def test_lengths_and_ids_come_from_the_index_and_the_first_episode(split):
-    root, _ = split
-    dataset = _shards(root)
+    root, _, _ = split
+    dataset = epishelf.load(ADDRESS, root=root / "data")
     counting = Counting(dataset.reader)
     wrapped = RobotDataset(counting, spec=dataset.spec)
-    assert wrapped.stream_lengths("actions/joint_pos/arm").tolist() == [4, 5, 3, 2]
+    assert wrapped.stream_lengths("actions/joint_pos/arm").tolist() == [4, 5, 3]
     view = wrapped.view(anchor="success", offsets={"success": [0, 1]})
-    assert len(view) == 3 + 4 + 2 + 1 and counting.opened == 0  # the reader opens its first episode itself, once
+    assert len(view) == 3 + 4 + 2 and counting.opened == 0  # the reader opens its first episode itself, once
     index = dataset.reader.stream_index(["obs/extra/task_info/note", "annotation.tasks", "success"])
     assert index["obs/extra/task_info/note"]["record"] and index["annotation.tasks"]["lengths"] is None
     assert dataset.reader.stream_index(["no/such/stream"]) is None
     assert dataset.reader.stream_lengths("obs/extra/task_info/note") is None
-    assert dataset.reader.stream_lengths("no/such/stream") is None
     ids = iter(["part0/house_12/batch_1_of_1/traj_0"])
-    assert len(RobotDataset.open(root / "hub" / MOLMOBOT_CONFIG / "val_shards", episodes=ids)) == 1
-    assert dataset.spec["lengths_from"] == {
-        "part0": "valid_trajectory_index.json",
-        "part1": "HDF5 files (every package read)",
-    }
+    assert len(epishelf.load(ADDRESS, root=root / "data", episodes=ids)) == 1  # a generator of IDs is read once
 
 
-def test_a_partial_mirror_reads_the_packages_of_its_shards(split, tmp_path):
-    root, files = split
-    shards = tmp_path / MOLMOBOT_CONFIG / "val_shards"
-    shards.mkdir(parents=True)
-    for name, data in files.items():
-        if not name.endswith("00001.tar"):
-            (tmp_path / name).write_bytes(data)
-    dataset = RobotDataset.open(shards)
-    assert len(dataset) == 3 and dataset.coverage == "partial"
-    assert dataset.spec["shards"]["absent_shards"] == [1]
-    assert dataset.collection(source="x", revision="r").coverage == "partial"
-    (shards / "00000.tar").write_bytes(files[f"{MOLMOBOT_CONFIG}/val_shards/00000.tar"][:2000])
-    with pytest.raises(DataError, match="truncated"):
-        RobotDataset.open(shards)[0]
-
-
-def test_large_packages_and_unprocessed_cameras_fail_loudly(split, monkeypatch):
-    from epishelf import molmobot
-
-    root, _ = split
-    unprocessed = _shards(root)[3]  # part 1: obs/sensor_data is empty
-    with pytest.raises(DataError, match="part1/house_7/.*not post-processed by the publisher"):
-        unprocessed["obs/sensor_data/cam"].read_many([0])
-    monkeypatch.setattr(molmobot, "MAX_PACKAGE_BYTES", 1024)
-    with pytest.raises(DataError, match="open the extracted split"):
-        _shards(root)[0]
-
-
-def test_a_whole_download_with_include_loads(tmp_path, monkeypatch, split):
-    _, files = split
-    release = epishelf.release("molmobot/allenai")
-    source = release.source(f"{MOLMOBOT_CONFIG}/val")
-    _, listed, fetched = fake_hub(monkeypatch, files)
-    plan = epishelf.download(ADDRESS, root=tmp_path, include=["00000.tar"])
-    assert sorted(fetched) == sorted([f"{source.path}/00000.tar", *source.companions])
-    assert listed == [source.path] and plan["mode"] == "whole"
+def test_include_narrows_to_houses_with_their_parts_index_in_merged_runs(split, tmp_path, monkeypatch):
+    _, files, _ = split
+    _, _, fetched = fake_hub(monkeypatch, files)
+    plan = epishelf.download(ADDRESS, root=tmp_path, include=["part0/val/house_7"])
+    (collection,) = plan["collections"]
+    assert collection["packages"] == 3 and collection["skipped"] == []  # house_7, statistics, trajectory index
+    # statistics | cache (not fetched) | house_7 | house_12 (not selected) | index: three runs
+    assert plan["download_requests"] == len(_ranges(fetched)) == 3
     dataset = epishelf.load(ADDRESS, root=tmp_path)
-    assert len(dataset) == 3 and dataset.coverage == "partial" and dataset.address == ADDRESS
-    collection = release.select([f"{MOLMOBOT_CONFIG}/val"], root=tmp_path)[f"{MOLMOBOT_CONFIG}/val"]
-    assert len(collection.where(house="house_7")) == 2
+    assert {e.split("/")[1] for e in dataset.reader.ids} == {"house_7"} and dataset.coverage == "partial"
+    fetched.clear()
+    plan = epishelf.download(ADDRESS, root=tmp_path, include=["part0/val/house_*"])  # the rest, house_12
+    assert plan["present_packages"] == 3 and plan["download_requests"] == 1 and len(_ranges(fetched)) == 1
+    assert len(epishelf.load(ADDRESS, root=tmp_path)) == 3
+    with pytest.raises(ValueError, match="No package matches"):
+        epishelf.download(ADDRESS, root=tmp_path, include=["part0/val/house_99"])
+    with pytest.raises(DataError, match="only parts \\[1\\]"):
+        epishelf.download(ADDRESS, root=tmp_path, include=["part1/val/*"])
+
+
+def test_budget_and_dry_run_fetch_nothing(split, tmp_path, monkeypatch):
+    _, files, _ = split
+    _, _, fetched = fake_hub(monkeypatch, files)
+    plan = epishelf.download(ADDRESS, root=tmp_path, dry_run=True)
+    assert plan["download_bytes"] == len(files[f"{SHARDS}/00000.tar"]) and plan["dry_run"]
+    with pytest.raises(DataError, match="exceeding max_bytes"):
+        epishelf.download(ADDRESS, root=tmp_path, max_bytes=100)
+    assert not _ranges(fetched) and not (tmp_path / "hf/allenai/molmobot-data" / MOLMOBOT_CONFIG / "part0").exists()
+
+
+def _serve(files, change):
+    """An unpacker fetch serving `change(name, start, bytes)` instead of the published bytes."""
+    from contextlib import contextmanager
+    from io import BytesIO
+
+    @contextmanager
+    def fetch(repo, revision, name, start, stop):
+        yield BytesIO(change(name, start, files[name][start:stop]))
+
+    return fetch
+
+
+def test_an_interrupted_download_resumes(split, tmp_path, monkeypatch):
+    from epishelf import unpackers
+
+    _, files, _ = split
+    fake_hub(monkeypatch, files)
+    # the run of house_12 and the trajectory index ends inside house_12
+    cut = _serve(files, lambda name, start, data: data[: len(data) // 3] if b"house_12" in data[:512] else data)
+    monkeypatch.setattr(unpackers, "_fetch", cut)
+    with pytest.raises(DataError, match="ended"):
+        epishelf.download(ADDRESS, root=tmp_path, include=["part0/val/house_12"], max_workers=1)
+    local = tmp_path / "hf/allenai/molmobot-data" / MOLMOBOT_CONFIG
+    assert not (local / "part0/val/house_12").exists()  # staged, never published
+    receipt = local / ".epishelf-unpack/val.json"
+    assert f"part0/{MOLMOBOT_CONFIG}_house_12.tar.zst" not in json.loads(receipt.read_text())["packages"]
+    fake_hub(monkeypatch, files)
+    plan = epishelf.download(ADDRESS, root=tmp_path, include=["part0/val/house_12"])
+    assert plan["present_packages"] + plan["download_packages"] == 3 and plan["download_packages"] >= 1
+    assert len(epishelf.load(ADDRESS, root=tmp_path)) == 1
+    assert not list((local / ".epishelf-unpack/partial").rglob("*.*"))
+    receipt.write_text(json.dumps({**json.loads(receipt.read_text()), "revision": "b" * 40}))
+    with pytest.raises(DataError, match="unpacked from " + "b" * 40):
+        epishelf.download(ADDRESS, root=tmp_path)
+
+
+def test_damaged_bytes_are_refused_and_nothing_is_published(split, tmp_path, monkeypatch):
+    from epishelf import unpackers
+
+    _, files, _ = split
+    fake_hub(monkeypatch, files)  # the Hub's hashes are the published shard's
+
+    def flip_last(name, start, data):  # a byte in the shard's trailing blocks: every package still unpacks
+        return data[:-1] + bytes([data[-1] ^ 1])
+
+    monkeypatch.setattr(unpackers, "_fetch", _serve(files, flip_last))
+    with pytest.raises(DataError, match="SHA-256"):
+        epishelf.download(ADDRESS, root=tmp_path)  # one whole-shard run
+    local = tmp_path / "hf/allenai/molmobot-data" / MOLMOBOT_CONFIG
+    assert not (local / "part0").exists() and not (local / ".epishelf-unpack/val.json").exists()
+
+    def other_header(name, start, data):  # a partial run whose tar header names another package
+        return data.replace(b"house_7", b"house_8", 1)
+
+    monkeypatch.setattr(unpackers, "_fetch", _serve(files, other_header))
+    with pytest.raises(DataError, match="tar header of .*house_7.* is damaged"):
+        epishelf.download(ADDRESS, root=tmp_path, include=["part0/val/house_7"])
 
 
 def test_selected_episodes_are_refused_with_the_reason(tmp_path):
@@ -168,10 +220,10 @@ def test_selected_episodes_are_refused_with_the_reason(tmp_path):
     assert not (tmp_path / "x").exists()
 
 
-def test_conversion_to_brcd_keeps_values_frames_and_records(split, tmp_path):
-    root, _ = split
-    dataset = _shards(root).slice(0, 3)  # part 0: its cameras are named
-    receipt = dataset.convert(tmp_path / "brcd", encoding="frames/png")
+def test_conversion_copies_the_videos_and_keeps_values_and_records(split, tmp_path):
+    root, _, _ = split
+    dataset = epishelf.load(ADDRESS, root=root / "data")
+    receipt = dataset.convert(tmp_path / "brcd", encoding="copy")
     converted = RobotDataset.open(tmp_path / "brcd")
     assert receipt["episodes"] == len(converted) == 3
     for i in range(3):

@@ -1,0 +1,385 @@
+"""Unpackers of whole downloads (`UNPACKERS` in acquire.py): sources shipped inside packaging are unpacked into the
+publisher's own file layout, which readers then read. MolmoBot-Data ships per-house tars compressed with zstd, packed
+into shard tars; they are unpacked as the publisher's bulk_download.py does, into `<config>/part<N>/<split>/`."""
+
+from __future__ import annotations
+
+import hashlib
+import io
+import json
+import os
+import re
+import shutil
+import tarfile
+import threading
+from collections.abc import Mapping, Sequence
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from contextlib import AbstractContextManager
+from dataclasses import dataclass, field, replace
+from pathlib import Path
+from typing import TYPE_CHECKING, Any
+
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+from .acquire import _download_verified, glob_match, hub_files
+from .core import DataError
+from .fsio import atomic_json, safe_name, safe_target
+from .rangeio import range_stream
+
+if TYPE_CHECKING:
+    from http.client import HTTPResponse
+
+    from ._typing import JSON
+    from .catalog.model import Source
+
+RECEIPTS = ".epishelf-unpack"  # in an unpacked mirror: per source, `<split>.json`, the packages unpacked there
+_PACKAGE = re.compile(r".+_(house_\d+|valid_trajectory_index\.json|aggregated_stats\.json)\.tar\.zst")
+_UNPROCESSED = (
+    "the publisher did not post-process this part (no valid_trajectory_index.json): its files have no valid mask and "
+    "name no videos"
+)
+_BLOCK = 1 << 20
+
+
+def _fetch(repo: str, revision: str, name: str, start: int, stop: int) -> AbstractContextManager[HTTPResponse]:
+    """Bytes [start, stop) of a file at a pinned Hub revision, streamed in one request."""
+    from huggingface_hub import hf_hub_url
+
+    return range_stream(hf_hub_url(repo, name, repo_type="dataset", revision=revision), start, stop)
+
+
+@dataclass
+class _Run:
+    """One request: bytes [start, stop) of a shard holding `packages` (index rows, by offset); `sha256` when the run
+    is the whole shard, whose Hub hash is then checked."""
+
+    shard: str
+    start: int
+    stop: int
+    packages: list[dict[str, Any]]
+    sha256: str | None = None
+
+
+@dataclass
+class _Receipt:
+    """The packages of one source unpacked into a mirror: {"part<N>/<package>": {shard, offset, size, part, files}},
+    with the source identity; written atomically after each package."""
+
+    path: Path
+    identity: dict[str, Any]
+    packages: dict[str, Any] = field(default_factory=dict)
+    lock: threading.Lock = field(default_factory=threading.Lock)
+
+    def save(self, key: str, entry: dict[str, Any]) -> None:
+        with self.lock:
+            self.packages[key] = entry
+            atomic_json(self.path, {**self.identity, "packages": dict(sorted(self.packages.items()))})
+
+
+def unpack_molmobot(
+    sources: Mapping[str, Source],
+    root: Path,
+    *,
+    max_bytes: int | None,
+    include: Sequence[str] | None,
+    exclude: Sequence[str] | None,
+    dry_run: bool,
+    max_workers: int,
+) -> dict[str, JSON]:
+    """Plan, then unpack, the selected house packages of MolmoBot-Data splits. `include` / `exclude` are globs on
+    `part<N>/<split>/house_<N>` (relative to the configuration's directory); a part's trajectory index and statistics
+    packages come with any house of it. Parts without a trajectory index are skipped (the publisher did not
+    post-process them). Each request covers a run of adjacent selected packages of a shard, a whole shard when all of
+    its packages are selected; `max_bytes` bounds the bytes requested."""
+    matched: set[str] = set()
+    collections: list[dict[str, JSON]] = []
+    work: list[tuple[Source, Path, str, _Receipt, _Run]] = []
+    for label, source in sources.items():
+        row, runs, receipt, local, split = _plan(label, source, root, include, exclude, matched)
+        collections.append(row)
+        work += [(source, local, split, receipt, run) for run in runs]
+    if include is not None and set(include) - matched:
+        raise ValueError(f"No package matches {sorted(set(include) - matched)}")
+    download = sum(run.stop - run.start for *_, run in work)
+    plan: dict[str, JSON] = {
+        "root": str(root),
+        "collections": collections,
+        "packages": sum(c["packages"] for c in collections),
+        "bytes": sum(c["bytes"] for c in collections),
+        "inflated_bytes": sum(c["inflated_bytes"] for c in collections),
+        "present_packages": sum(c["present_packages"] for c in collections),
+        "download_packages": sum(len(run.packages) for *_, run in work),
+        "download_requests": len(work),
+        "download_bytes": download,
+        "max_bytes": max_bytes,
+        "dry_run": dry_run,
+    }
+    if dry_run:
+        return plan
+    if max_bytes is not None and download > max_bytes:
+        raise DataError(f"Unpacking needs {download} bytes requested, exceeding max_bytes {max_bytes}; nothing was "
+                        "downloaded")  # fmt: skip
+    pool = ThreadPoolExecutor(max_workers)
+    try:
+        for future in as_completed([pool.submit(_unpack_run, *item) for item in work]):
+            future.result()  # the first failure to finish cancels what has not started
+    finally:
+        pool.shutdown(wait=True, cancel_futures=True)
+    return plan
+
+
+def _plan(
+    label: str, source: Source, root: Path, include: Sequence[str] | None, exclude: Sequence[str] | None, matched: set
+) -> tuple[dict[str, JSON], list[_Run], _Receipt, Path, str]:
+    """One source's plan row, its requests still to make, its receipt, its unpacked directory and split."""
+    assert source.revision is not None  # a Hub source
+    split = source.options["split"]
+    local = source.local_path(root)
+    (index_name,) = source.companions
+    entries = hub_files(source.repo, source.revision, [index_name])
+    if index_name not in entries:
+        raise DataError(f"{label}: {index_name} absent at {source.revision}")
+    repo_root = replace(source, path="", unpack=None).local_path(root)
+    index = repo_root / index_name
+    if not index.is_file() or index.stat().st_size != entries[index_name].size:
+        _download_verified(source.repo, source.revision, entries[index_name], repo_root)
+    rows = pq.read_table(index).to_pylist()
+    for r in rows:
+        found = _PACKAGE.fullmatch(r["path"])
+        r["member"], r["shard"] = (found[1] if found else None), f"{source.path}/{r['shard_id']:05d}.tar"
+        r["key"] = f"part{r['part']}/{r['path']}"
+    processed = {r["part"] for r in rows if r["member"] == "valid_trajectory_index.json"}
+    houses = []
+    for r in rows:
+        if r["member"] is None or not r["member"].startswith("house_"):
+            continue
+        name = f"part{r['part']}/{split}/{r['member']}"
+        hits = {g for g in include if glob_match(name, g)} if include is not None else {""}
+        matched |= hits - {""}
+        if hits and not any(glob_match(name, g) for g in exclude or ()):
+            houses.append(r)
+    skipped: dict[int, int] = {}
+    for r in houses:
+        if r["part"] not in processed:
+            skipped[r["part"]] = skipped.get(r["part"], 0) + 1
+    houses = [r for r in houses if r["part"] in processed]
+    if not houses and skipped:
+        raise DataError(f"{label}: the selection holds only parts {sorted(skipped)}, which {_UNPROCESSED}")
+    parts = {r["part"] for r in houses}
+    selected = houses + [
+        r for r in rows if r["part"] in parts and r["member"] and not r["member"].startswith("house_")
+    ]
+    receipt = _receipt(local, split, source)
+    present = {r["key"] for r in selected if _present(receipt, r, local)}
+    missing = sorted((r for r in selected if r["key"] not in present), key=lambda r: (r["shard_id"], r["offset"]))
+    runs = _runs(source, rows, missing)
+    row: dict[str, JSON] = {
+        "collection": label,
+        **source.identity,
+        "local": str(local),
+        "packages": len(selected),
+        "bytes": sum(r["size"] for r in selected),
+        "inflated_bytes": sum(r["inflated_size"] for r in selected),  # as indexed
+        "present_packages": len(present),
+        "skipped": [{"part": p, "packages": n, "reason": _UNPROCESSED} for p, n in sorted(skipped.items())],
+    }
+    return row, runs, receipt, local, split
+
+
+def _receipt(local: Path, split: str, source: Source) -> _Receipt:
+    path = local / RECEIPTS / f"{split}.json"
+    identity = {"schema": "epishelf/unpack@1", **source.identity}
+    receipt = _Receipt(path, identity)
+    if path.is_file():
+        saved = json.loads(path.read_text())
+        if {k: saved.get(k) for k in identity} != identity:
+            raise DataError(f"{path}: unpacked from {saved.get('revision')}, not {source.revision}; remove {local}")
+        receipt.packages = saved["packages"]
+    return receipt
+
+
+def _present(receipt: _Receipt, row: dict[str, Any], local: Path) -> bool:
+    """Whether the receipt records the package, from the same shard place, with every file at its size."""
+    entry = receipt.packages.get(row["key"])
+    if entry is None or (entry["shard"], entry["offset"], entry["size"]) != (row["shard"], row["offset"], row["size"]):
+        return False
+    return all((local / f).is_file() and (local / f).stat().st_size == n for f, n in entry["files"].items())
+
+
+def _runs(source: Source, rows: list[dict[str, Any]], missing: list[dict[str, Any]]) -> list[_Run]:
+    """The requests fetching `missing`: per shard, each run of packages adjacent in the shard, or the whole shard
+    (hash checked) when every package of it is missing."""
+    assert source.revision is not None  # a Hub source
+    wanted = {id(r) for r in missing}
+    by_shard: dict[str, list[dict[str, Any]]] = {}
+    for r in rows:
+        by_shard.setdefault(r["shard"], []).append(r)
+    runs: list[_Run] = []
+    whole: list[_Run] = []
+    for shard in sorted({r["shard"] for r in missing}):
+        members = sorted(by_shard[shard], key=lambda r: r["offset"])
+        packages = [r for r in members if r["member"]]
+        if all(id(r) in wanted for r in packages):
+            whole.append(_Run(shard, 0, 0, packages))
+            continue
+        previous = None  # the run of the member before, if it is being fetched
+        for r in members:
+            if id(r) not in wanted:
+                previous = None
+            elif previous is not None:
+                previous.packages.append(r)
+                previous.stop = r["offset"] + r["size"]
+            else:
+                previous = _Run(shard, r["offset"] - tarfile.BLOCKSIZE, r["offset"] + r["size"], [r])
+                runs.append(previous)
+    if whole:
+        entries = hub_files(source.repo, source.revision, [run.shard for run in whole])
+        for run in whole:
+            entry = entries[run.shard]
+            if entry.lfs is None or entry.size is None:
+                raise DataError(f"{run.shard}: no LFS hash at {source.revision}")
+            run.stop, run.sha256 = entry.size, entry.lfs.sha256
+    return runs + whole
+
+
+class _Stream(io.RawIOBase):
+    """A response read from byte `position` of its file: bytes counted, and hashed when a hasher is given."""
+
+    def __init__(self, raw: HTTPResponse, position: int, hasher: Any) -> None:
+        self.raw, self.position, self.hasher = raw, position, hasher
+
+    def readable(self) -> bool:
+        return True
+
+    def readinto(self, buffer: Any) -> int:
+        count = self.raw.readinto(buffer)
+        if self.hasher is not None:
+            self.hasher.update(memoryview(buffer)[:count])
+        self.position += count
+        return count
+
+    def exact(self, size: int) -> bytes:
+        data = bytearray()
+        while len(data) < size:
+            chunk = self.read(min(_BLOCK, size - len(data)))
+            if not chunk:
+                raise DataError(f"The response ended {size - len(data)} bytes early")
+            data += chunk
+        return bytes(data)
+
+    def skip_to(self, position: int) -> None:
+        while self.position < position:
+            self.exact(min(_BLOCK, position - self.position))
+
+
+class _Limit(io.RawIOBase):
+    """The next `left` bytes of a stream."""
+
+    def __init__(self, stream: _Stream, left: int) -> None:
+        self.stream, self.left = stream, left
+
+    def readable(self) -> bool:
+        return True
+
+    def readinto(self, buffer: Any) -> int:
+        view = memoryview(buffer)[: self.left]
+        count = self.stream.readinto(view) if len(view) else 0
+        if len(view) and not count:
+            raise DataError(f"The response ended {self.left} bytes before the end of a package")
+        self.left -= count
+        return count
+
+
+def _unpack_run(source: Source, local: Path, split: str, receipt: _Receipt, run: _Run) -> None:
+    """Fetch one run and unpack its packages: each into a temporary directory, checked (outer tar header, size,
+    zstd decoding, inner tar), then renamed into place and recorded. A whole shard's packages are published only once
+    the shard's SHA-256 matches its Hub hash."""
+    assert source.revision is not None  # a Hub source
+    pending = []
+    with _fetch(source.repo, source.revision, run.shard, run.start, run.stop) as response:
+        stream = _Stream(response, run.start, hashlib.sha256() if run.sha256 else None)
+        for row in run.packages:
+            stream.skip_to(row["offset"] - tarfile.BLOCKSIZE)
+            try:
+                header = tarfile.TarInfo.frombuf(stream.exact(tarfile.BLOCKSIZE), "utf-8", "surrogateescape")
+            except tarfile.HeaderError as error:
+                raise DataError(
+                    f"{run.shard}@{row['offset']}: the tar header of {row['path']} is damaged ({error})"
+                ) from error
+            if header.size != row["size"] or not header.name or not row["path"].startswith(header.name):
+                raise DataError(
+                    f"{run.shard}@{row['offset']}: holds {header.name} ({header.size} bytes), not {row['path']}"
+                )
+            staged = local / RECEIPTS / "partial" / split / row["key"]
+            pending.append((row, staged, _extract(_Limit(stream, row["size"]), staged, row)))
+            if run.sha256 is None:
+                _publish(receipt, local, split, *pending.pop())
+        stream.skip_to(run.stop)
+    if run.sha256 is not None:
+        digest = stream.hasher.hexdigest()
+        if digest != run.sha256:
+            for _, staged, _ in pending:
+                shutil.rmtree(staged, ignore_errors=True)
+            raise DataError(f"{run.shard}: SHA-256 {digest}, the Hub says {run.sha256}")
+        for item in pending:
+            _publish(receipt, local, split, *item)
+
+
+def _extract(package: _Limit, staged: Path, row: dict[str, Any]) -> dict[str, int]:
+    """One zstd-compressed tar package, streamed into `staged` (replacing any earlier attempt): {member: size}."""
+    shutil.rmtree(staged, ignore_errors=True)
+    staged.mkdir(parents=True)
+    files: dict[str, int] = {}
+    try:
+        stream = pa.CompressedInputStream(pa.PythonFile(package, mode="r"), "zstd")
+        with tarfile.open(fileobj=stream, mode="r|") as archive:
+            for info in archive:
+                safe_name(info.name)
+                if info.isdir():
+                    continue
+                if not info.isfile():
+                    raise DataError(f"{row['path']}: {info.name} is not a regular file")
+                target = safe_target(staged, info.name)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                opened = archive.extractfile(info)
+                assert opened is not None  # a regular file
+                with target.open("wb") as out:
+                    shutil.copyfileobj(opened, out, _BLOCK)
+                files[info.name] = info.size
+        while stream.read(_BLOCK):  # the tar's trailing blocks
+            pass
+        if package.left:
+            raise DataError(f"{row['path']}: {package.left} compressed bytes after the end of its tar")
+    except BaseException:
+        shutil.rmtree(staged, ignore_errors=True)
+        raise
+    if not files:
+        raise DataError(f"{row['path']}: no files")
+    return files
+
+
+def _publish(
+    receipt: _Receipt, local: Path, split: str, row: dict[str, Any], staged: Path, files: dict[str, int]
+) -> None:
+    """Rename a staged package's top-level entries into `part<N>/<split>/` (replacing what an unrecorded earlier
+    attempt left), then record it."""
+    destination = local / f"part{row['part']}" / split
+    destination.mkdir(parents=True, exist_ok=True)
+    for entry in sorted(staged.iterdir()):
+        target = destination / entry.name
+        if target.is_dir():
+            shutil.rmtree(target)
+        os.replace(entry, target)
+    shutil.rmtree(staged)
+    prefix = f"part{row['part']}/{split}"
+    receipt.save(
+        row["key"],
+        {
+            "shard": row["shard"],
+            "offset": row["offset"],
+            "size": row["size"],
+            "part": row["part"],
+            "files": {f"{prefix}/{name}": size for name, size in sorted(files.items())},
+        },
+    )

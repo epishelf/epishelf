@@ -1,7 +1,11 @@
-"""Budgeted HTTP range access for sampling uncompressed ZIP containers."""
+"""HTTP range access: budgeted random access for sampling uncompressed ZIP containers, and one exact range
+streamed."""
 
 from __future__ import annotations
 
+from collections.abc import Generator
+from contextlib import contextmanager
+from http.client import HTTPResponse
 from io import RawIOBase
 from urllib.request import Request, urlopen
 
@@ -84,3 +88,13 @@ class HTTPRangeFile(RawIOBase):
                 raise DataError("Range length changed")
         self.bytes_read += size
         return data
+
+
+@contextmanager
+def range_stream(url: str, start: int, stop: int) -> Generator[HTTPResponse]:
+    """Bytes [start, stop) of `url` as one streamed response, refused unless the server answers that exact range."""
+    with urlopen(Request(url, headers={"Range": f"bytes={start}-{stop - 1}"}), timeout=60) as response:
+        found = response.headers.get("Content-Range", "")
+        if response.status != 206 or not found.startswith(f"bytes {start}-{stop - 1}/"):
+            raise DataError(f"{url}: the server did not answer bytes {start}-{stop - 1} exactly ({found!r})")
+        yield response

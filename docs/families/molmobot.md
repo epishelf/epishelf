@@ -11,15 +11,15 @@ commercial use in `commercial_episodes.parquet` (reference only here, see [cavea
 
 ## Start here
 
-Start with a val split: one or two shards, under 3 GB. A train split is hundreds of shards of about 2.1 GB each;
-`include` mirrors a few of them, and the collection then reads the packages of the shards present (coverage
-`partial`). The publisher did not post-process some parts, and their cameras cannot be read (see
-[unprocessed parts](#unprocessed-parts)): the RB-Y1 val splits and FrankaPickAndPlaceNextTo val part 0 among the
-small ones. DoorOpening val and the Franka Pick, PickAndPlace and Color val splits read whole.
+Start with a val split: one or two shards, under 3 GB. `download` unpacks the publisher's shard tars into its own
+layout, `<config>/part<N>/<split>/house_<N>/`, the layout of the publisher's `bulk_download.py`, so its training code
+reads the same directory. A train split is hundreds of shards of about 2.1 GB each; `include` selects houses by
+`part<N>/<split>/house_<N>` (globs), and each selected part's trajectory index and statistics come with them. A
+collection with some of its houses is marked `partial`.
 
 ```sh
 epishelf download molmobot/allenai/FrankaPickOmniCamConfig/val
-epishelf download molmobot/allenai/FrankaPickOmniCamConfig/train --include 00000.tar --include 00001.tar
+epishelf download molmobot/allenai/FrankaPickOmniCamConfig/train --include 'part0/train/house_1*' --dry-run
 ```
 
 ```python
@@ -31,8 +31,10 @@ episode["actions/joint_pos/arm"], episode["obs/sensor_data/wrist_camera_zed_mini
 episode["annotation.tasks"].records[0].payload["tasks"]  # [obs_scene.task_description]
 ```
 
-`download --episodes` is refused for this release: packages hold several trajectories and nothing numbers episodes
-globally, so download a val split or selected shards.
+Parts the publisher did not post-process are not downloaded ([unprocessed parts](#unprocessed-parts)); the plan lists
+them as skipped. The RBY1Pick, RBY1PickAndPlace and RBY1Open val splits consist only of such parts and have no
+collection: take RB-Y1 samples from DoorOpening val or a few train houses. `download --episodes` is refused for this
+release: packages hold several trajectories and nothing numbers episodes globally.
 
 ## What is in it
 
@@ -75,7 +77,8 @@ Stream names are the HDF5 paths inside `traj_<i>`. Every per-step dataset has th
 Every step stream has a time index *i* x `policy_dt_ms` from the episode's own `obs_scene`: 66 ms for the Franka
 configurations and some RB-Y1 parts, 100 ms for others (RBY1Pick part 0 is 66 ms, part 2 is 100 ms). The videos'
 container times are *i* x 20/303 s; frames are taken by order, not by time. Episode metadata holds the part, house,
-batch, trajectory, length, `valid`, the trajectory's `stats/` and `frozen_config` as base64 text.
+batch, trajectory, length, the trajectory's `stats/` and `frozen_config` as base64 text. Episodes are the
+trajectories the trajectory index lists, which `valid_traj_mask` marks valid.
 
 **Alignment.** The publisher states it ([molmospaces docs/data_format.md](https://github.com/allenai/molmospaces/blob/735138876887eb64650742631b8dda841dd264bf/docs/data_format.md)):
 "the `i`-th state corresponds to the `i+1`-th action. This means that the first action is dummy and should not be
@@ -85,20 +88,24 @@ datasets are `{}` (their `.present` is False there). Dropping the dummy and the 
 action window that reaches the episode's end holds the sentinel's NaN row, and `boundary="clamp"` repeats it, so
 mask with `.present` or end windows one step early.
 
-## Opening costs
+## Download and opening costs
 
-Opening a split lists its episodes and lengths from each part's `valid_trajectory_index.json` package, which the
-publisher puts in the part's last shard: with that shard local, no house package is opened. Otherwise the part is
-listed by reading the HDF5 files of every local package, which decompresses each package up to its last trajectory
-file (about the package's size in reads). That fallback is what lets a partial download open: shards mirrored with
-`include` usually leave out the part's last shard. Unprocessed parts have no index and always take it.
-`dataset.spec["lengths_from"]` says which way each part went. Reading an episode from shards decompresses its whole
-package into memory (one per process, reused for the house's other episodes). Views and `stream_lengths` open only
-the first episode, to learn which names are step streams; every other length comes from the listing. For training,
-convert once:
+A whole download fetches the selected packages by HTTP range requests at the pinned revision, one request per run of
+packages adjacent in a shard (a whole shard when all of its packages are selected), and streams each package through
+zstd and tar into its directory, never holding a package in memory or on disk packed. The plan (`--dry-run`) gives
+the packages, the compressed bytes requested (`max_bytes` bounds them), the decompressed bytes as indexed, what is
+already present and the parts skipped. Integrity: a whole-shard request is checked against the shard's SHA-256 on the
+Hub before its packages are published; other requests are checked by the shard's tar header before each package (its
+checksum, name and size) and by decoding (the zstd frames carry no checksum; the inner tar's headers are checked).
+Each package is unpacked into a staging directory and renamed into place, then recorded in
+`<config>/.epishelf-unpack/<split>.json` (revision, shard, offset, size and files of each package); a rerun skips
+recorded packages whose files are present, redoes the rest, and refuses a receipt of another revision.
+
+Opening lists the episodes and their lengths from each split directory's `valid_trajectory_index.json`; views and
+`stream_lengths` open only the first episode, to learn which names are step streams. For training, convert once:
 
 ```sh
-epishelf convert molmobot/allenai/FrankaPickOmniCamConfig/train franka-pick \
+epishelf convert molmobot/allenai/FrankaPickOmniCamConfig/train franka-pick --encoding copy \
   --stream obs/sensor_data/randomized_zed2_analogue_1 --stream obs/sensor_data/wrist_camera_zed_mini \
   --stream actions/joint_pos/arm --stream actions/joint_pos/gripper \
   --stream obs/agent/qpos/arm --stream obs/agent/qpos/gripper --stream annotation.tasks --workers 8
@@ -106,25 +113,34 @@ epishelf convert molmobot/allenai/FrankaPickOmniCamConfig/train franka-pick \
 
 Name the streams: trajectories of one configuration do not all have the same JSON keys (`actions/joint_pos_rel/base`
 appears in some only), and conversion refuses a stream that some episodes lack. Leave `--rate` out where parts
-differ in `policy_dt_ms`; each episode's time index is kept. Videos are re-encoded: `--encoding copy` needs video
-files, and these are read from compressed packages. Measured on `FrankaPickOmniCamConfig/val` (379 episodes, 27,989
-steps, two cameras, `mp4/h264:crf=18`, 8 workers): 100 s to convert, 521 MB against the split's 762 MB of shards,
-and 124 random training windows per second from one process against 10 from the shards.
+differ in `policy_dt_ms`; each episode's time index is kept.
+
+Measured on `FrankaPickOmniCamConfig/val` (379 episodes, 27,989 steps; the two cameras,
+actions, state, outcome and task record MolmoBot-DROID trains on; 8 workers of one encoder thread):
+
+| | Time | Size | Random training windows per second |
+| --- | --- | --- | --- |
+| Download and unpack | 12 s | 799 MB of shards, 1,048 MB unpacked | 7.9 from the unpacked files |
+| `--encoding copy` | 34 s | 91 MB | 18.2 |
+| `--encoding mp4/h264:crf=18` | 103 s | 546 MB | 54.1 |
+
+`copy` keeps the source's video files: all 55,978 copied frames are identical to the source's.
+A window is 16 actions and both cameras at the anchor, 300 drawn at random and read in one process; reading the
+unpacked files opens the episode's HDF5 file and video headers each time, and the H.264 conversion writes a keyframe
+every two frames (`gop=2`) where the copied videos keep the source's ([report](../../reports/molmobot-sources.json)).
 
 ## Caveats
 
 - **Depth.** Depth videos (H.264 `gbrp`) are not read; the publisher does not state their encoding.
 - **Pickle.** `obs_scene.frozen_config` is a base64 pickle of the generator's configuration; it is never unpickled.
-- **Not read.** `.h5.bak` copies, the per-part `aggregated_stats.json` packages, DoorOpening val's `_cache` package
-  (a pickled training-code index), an `Untitled` package in FrankaPickAndPlace train part 1 (one 11-byte file), and
-  the `shards/` directories and `arrow_table.json` of three configurations, an earlier unsplit layout whose shards
-  mostly duplicate `train_shards` with parts numbered differently.
+- **Not read.** The `.h5.bak` copies and each part's `aggregated_stats.json` are unpacked but not read.
+  DoorOpening val's `_cache` package (a pickled training-code index), an `Untitled` package in FrankaPickAndPlace
+  train part 1 (one 11-byte file), and the `shards/` directories and `arrow_table.json` of three configurations (an
+  earlier unsplit layout whose shards mostly duplicate `train_shards` with parts numbered differently) are not
+  downloaded.
 - **Commercial-use list.** `commercial_episodes.parquet` has one row per package (config, split, part, path):
   `valid_episodes_string` is `*` (every episode), empty (none) or a list of episode ordinals. The card does not define
   an ordinal's order across a package's batch files, and many packages have no row, so it is not mapped to episodes.
-- **Large packages.** Some RBY1Open train part 0 houses are about 16 GB decompressed, more than the 1 GiB a
-  package may take in memory: extract them (the publisher's `bulk_download.py` writes `<config>/part<N>/<split>/house_<N>/`) and open
-  the extracted split, which reads the same episodes.
 - ObjectBackfill: the card says it was "not used to train any of our shared models"; the MolmoSpaces code has no
   generator config of that name.
 
@@ -132,24 +148,23 @@ and 124 random training windows per second from one process against 10 from the 
 
 The publisher's post-processing ([data_processing.md](https://github.com/allenai/molmospaces/blob/735138876887eb64650742631b8dda841dd264bf/docs/data_processing.md))
 adds `valid_traj_mask` and `stats/` to every file, video names to `obs/sensor_data` and a trajectory index package
-per part. These parts publish no index, and every file sampled from them lacks the rest:
+per part. These parts publish no index, and every file sampled from them lacks the rest (no valid mask, no video
+names), so they are not downloaded:
 
 - FrankaPickAndPlaceNextToOmniCamConfig: train parts 0 and 1, val part 0
-- RBY1PickDataGenConfig, RBY1PickAndPlaceDataGenConfig and RBY1OpenDataGenConfig: val (all parts)
+- RBY1PickDataGenConfig, RBY1PickAndPlaceDataGenConfig and RBY1OpenDataGenConfig: val (all parts; no collection)
 
-NextTo train part 1 and RBY1PickAndPlace val part 1 were not sampled. In these parts every trajectory is an episode
-(`valid` is null), and each camera is a stream that raises a `DataError` naming the episode when read. Their numeric
-streams and task records read as elsewhere. In their files `obs/extra/object_image_points` is JSON per step with some
-rows cut at the dataset's 4,000-byte width; it is kept as the stored bytes. For RB-Y1 frames, use train splits.
+NextTo train part 1 and RBY1PickAndPlace val part 1 were not sampled. A selection holding only such parts is an
+error; a split directory without `valid_trajectory_index.json` (from another tool) does not open.
 
 ## Releases
 
 <!-- generated:releases -->
 | Release | Format | Collections | Source | Evidence | Maintained |
 | --- | --- | --- | --- | --- | --- |
-| `allenai` | molmobot-tar-zst | 17: `DoorOpeningDataGenConfig/train`, `DoorOpeningDataGenConfig/val`, `FrankaPickAndPlaceColorOmniCamConfig/train`, `FrankaPickAndPlaceColorOmniCamConfig/val`, `FrankaPickAndPlaceNextToOmniCamConfig/train`, … | [allenai/molmobot-data](https://huggingface.co/datasets/allenai/molmobot-data/tree/159a5aecaf2ba73855940ad325b477b27d85da73) | [sampled](#checks) | — |
+| `allenai` | molmobot-tar-zst | 14: `DoorOpeningDataGenConfig/train`, `DoorOpeningDataGenConfig/val`, `FrankaPickAndPlaceColorOmniCamConfig/train`, `FrankaPickAndPlaceColorOmniCamConfig/val`, `FrankaPickAndPlaceNextToOmniCamConfig/train`, … | [allenai/molmobot-data](https://huggingface.co/datasets/allenai/molmobot-data/tree/159a5aecaf2ba73855940ad325b477b27d85da73) | [sampled](#checks) | — |
 
-- `allenai`: Ai2's MolmoBot-Data: per configuration and split, shard tars of zstd-compressed per-house packages, each holding HDF5 trajectory files (JSON-per-step actions and joint states, numeric observations, camera parameters, outcomes) and one H.264 video per trajectory and camera, Franka cameras 624x352 and RB-Y1 1024x576. The reader opens a split's shards (or an extracted split); JSON fields become one stream per move group or key; controller semantics stay native.
+- `allenai`: Ai2's MolmoBot-Data, published as shard tars of zstd-compressed per-house packages; download unpacks them into the publisher's own layout (bulk_download.py's `<config>/part<N>/<split>/house_<N>/`) of HDF5 trajectory files (JSON-per-step actions and joint states, numeric observations, camera parameters, outcomes) and one H.264 video per trajectory and camera, Franka cameras 624x352 and RB-Y1 1024x576. JSON fields become one stream per move group or key; controller semantics stay native.
 <!-- /generated:releases -->
 
 ## Published use and results
