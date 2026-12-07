@@ -1,7 +1,7 @@
 """examples/convert/robomme_h5.py on a small file in RoboMME's layout: one HDF5 group per step."""
 
-import importlib.util
 import json
+import sys
 from pathlib import Path
 
 import h5py
@@ -11,10 +11,8 @@ import pytest
 
 from epishelf import DataError, RobotDataset
 
-SCRIPT = Path(__file__).parents[1] / "examples/convert/robomme_h5.py"
-_spec = importlib.util.spec_from_file_location("convert_robomme_h5", SCRIPT)
-script = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(script)
+sys.path.insert(0, str(Path(__file__).parents[1] / "examples/convert"))  # spawned scan workers import it by name
+import robomme_h5 as script  # noqa: E402
 
 SUBGOALS = ["reach", "reach", "press", "press", "press"]
 
@@ -89,6 +87,30 @@ def test_depth_and_an_episode_selection(tmp_path):
         np.testing.assert_array_equal(depth[2], f["episode_1/timestep_2/obs/front_depth"][()])
 
 
+def test_a_field_whose_float_width_differs_between_tasks_takes_the_widest(tmp_path):
+    source = tmp_path / "h5"
+    source.mkdir()
+    _write(source / "record_dataset_PressButton.h5")
+    _write(source / "record_dataset_RouteStick.h5", episodes=(4,))
+    with h5py.File(source / "record_dataset_RouteStick.h5", "a") as f:  # float64 in this task only, as RoboMME's
+        for i in range(4):
+            value = f[f"episode_0/timestep_{i}/obs/joint_state"][()]
+            del f[f"episode_0/timestep_{i}/obs/joint_state"]
+            f[f"episode_0/timestep_{i}/obs/joint_state"] = value.astype(np.float64) + 1e-12
+    out = tmp_path / "out"
+    assert script.RoboMME(source, scan_workers=2).dtypes == script.RoboMME(source).dtypes  # the scan, in processes
+    script.main([str(source), str(out), "--encoding", "mkv/ffv1:gop=1"])
+    converted = RobotDataset.open(out)
+    stream = converted[2]["obs/joint_state"]
+    assert stream.spec.dtype == "float64" and stream.spec.semantics["source_dtypes"] == ["float32", "float64"]
+    with h5py.File(source / "record_dataset_RouteStick.h5") as f:
+        np.testing.assert_array_equal(stream[1], f["episode_0/timestep_1/obs/joint_state"][()])
+    with h5py.File(source / "record_dataset_PressButton.h5") as f:
+        np.testing.assert_array_equal(
+            converted[0]["obs/joint_state"][1], f["episode_0/timestep_1/obs/joint_state"][()]
+        )
+
+
 def test_a_step_with_other_fields_is_an_error(tmp_path):
     source = tmp_path / "h5"
     source.mkdir()
@@ -96,9 +118,25 @@ def test_a_step_with_other_fields_is_an_error(tmp_path):
     with h5py.File(source / "record_dataset_PressButton.h5", "a") as f:
         f["episode_0/timestep_3/obs/extra"] = 1.0
     with pytest.raises(DataError, match="timestep_3 does not hold the fields of timestep_0"):
-        script.RoboMME(source)[0]
+        script.RoboMME(source)
     with h5py.File(source / "record_dataset_PressButton.h5", "a") as f:
+        del f["episode_0/timestep_3/obs/extra"]
         del f["episode_1/timestep_1/obs/joint_state"]
         f["episode_1/timestep_1/obs/joint_state"] = np.arange(7)  # integers among floats: no dtype holds both
-    with pytest.raises(DataError, match=r"obs/joint_state is \['float32', 'int64'\] on different steps"):
-        script.RoboMME(source)[1]
+    with pytest.raises(DataError, match=r"obs/joint_state is \['float32', 'int64'\] in different steps"):
+        script.RoboMME(source)
+
+
+def test_the_scan_keeps_dtypes_and_names_a_malformed_episode(tmp_path):
+    source = tmp_path / "h5"
+    source.mkdir()
+    _write(source / "record_dataset_PressButton.h5")
+    with h5py.File(source / "record_dataset_PressButton.h5", "a") as f:
+        for e, steps in enumerate((5, 3)):  # a fixed-length byte field, whose dtype has no parseable name
+            for i in range(steps):
+                f[f"episode_{e}/timestep_{i}/info/code"] = np.bytes_("ABCDEFGH")
+    assert script.RoboMME(source).dtypes["info/code"] == (np.dtype("S8"), ["|S8"])
+    with h5py.File(source / "record_dataset_PressButton.h5", "a") as f:
+        del f["episode_1/timestep_1"]  # a gap in the step numbering
+    with pytest.raises(DataError, match=r"PressButton/episode_1: expected setup and timestep_0\.\.1"):
+        script.RoboMME(source)
