@@ -54,48 +54,70 @@ def prepare_robotwin(
     root: PathLike | None = None,
     max_source_read_bytes: int | None = None,
 ) -> Path:
-    """Selected episodes of one RoboTwin task/config ZIP, read from the local mirror when it holds the ZIP, else by
-    HTTP range requests."""
+    """Selected episodes of one RoboTwin task/config (`source.path`, the directory its archive `<path>.zip` unpacks
+    to): copied from the local mirror when it holds that directory, else read from the archive by HTTP range
+    requests."""
     from huggingface_hub import hf_hub_url
 
-    local = source.local_path(root)
-    zipped = (
-        local
-        if local.is_file()
-        else HTTPRangeFile(
-            hf_hub_url(source.repo, source.path, repo_type="dataset", revision=source.revision),
+    native, local = destination / "native", source.local_path(root)
+    config = PurePosixPath(source.path).name
+    selection: dict[str, JSON] = {
+        "source": source.identity,
+        "episodes": episodes,
+        "coverage": "partial",
+        "projection": "selected native HDF5 fields and episode instructions; other archive assets not materialized",
+        "source_archive_stem": config,
+    }
+    if local.is_dir():
+        members = []
+        for eid in episodes:
+            if not (local / f"data/episode{eid}.hdf5").is_file():
+                raise DataError(f"Unknown RoboTwin episode {eid}")
+            members += [f"data/episode{eid}.hdf5", f"instructions/episode{eid}.json"]
+        members = [n for n in members if (local / n).is_file()]
+        if sum((local / n).stat().st_size for n in members) > max_bytes:
+            raise DataError("Selected RoboTwin episodes exceed the byte budget")
+        hashes = {}
+        for name in members:
+            target = safe_target(native / config, name)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with (local / name).open("rb") as opened:
+                blocks = iter(lambda opened=opened: opened.read(1024**2), b"")
+                digest, _ = publish_file(target, blocks, differs=f"{target} differs from the mirror")
+            hashes[f"{config}/{name}"] = digest
+        selection.update(
+            files=[f"native/{config}/{n}" for n in members],
+            source_directory=str(local),
+            download_bytes=0,
+            integrity="copied from the unpacked local mirror, per-member SHA256",
+            member_hashes=hashes,
+        )
+    else:
+        zipped = HTTPRangeFile(
+            hf_hub_url(source.repo, source.path + ".zip", repo_type="dataset", revision=source.revision),
             max_read_bytes=max_bytes,
             read_ahead_bytes=1024**2,
         )
-    )
-    with zipfile.ZipFile(zipped) as archive:
-        names = archive.namelist()
-        members = []
-        for eid in episodes:
-            found = [n for n in names if re.search(rf"/data/episode{eid}\.hdf5$", n)]
-            if len(found) != 1:
-                raise DataError(f"Unknown or ambiguous RoboTwin episode {eid}")
-            members.extend(found)
-            instruction = found[0].replace("/data/", "/instructions/").removesuffix(".hdf5") + ".json"
-            if instruction in names:
-                members.append(instruction)
-    native = destination / "native"
-    receipts = materialize_zip(zipped, native, members, max_output_bytes=max_bytes)
-    atomic_json(
-        native / SELECTION,
-        {
-            "source": source.identity,
-            "episodes": episodes,
-            "files": ["native/" + n for n in members],
-            "coverage": "partial",
-            "projection": "selected native HDF5 fields and episode instructions; other archive assets not materialized",
-            "source_archive": str(local) if isinstance(zipped, Path) else zipped.url,
-            "source_archive_stem": PurePosixPath(source.path).stem,
-            "download_bytes": 0 if isinstance(zipped, Path) else zipped.bytes_read,
-            "integrity": "ZIP CRC plus per-member SHA256; not a full-archive upstream hash verification",
-            "member_hashes": {n: r["sha256"] for n, r in receipts.items()},
-        },
-    )
+        with zipfile.ZipFile(zipped) as archive:
+            names = archive.namelist()
+            members = []
+            for eid in episodes:
+                found = [n for n in names if re.search(rf"(^|/)data/episode{eid}\.hdf5$", n)]
+                if len(found) != 1:
+                    raise DataError(f"Unknown or ambiguous RoboTwin episode {eid}")
+                members.extend(found)
+                instruction = str(PurePosixPath(found[0]).parent.parent / "instructions" / f"episode{eid}.json")
+                if instruction in names:
+                    members.append(instruction)
+        receipts = materialize_zip(zipped, native, members, max_output_bytes=max_bytes)
+        selection.update(
+            files=["native/" + n for n in members],
+            source_archive=zipped.url,
+            download_bytes=zipped.bytes_read,
+            integrity="ZIP CRC plus per-member SHA256; not a full-archive upstream hash verification",
+            member_hashes={n: r["sha256"] for n, r in receipts.items()},
+        )
+    atomic_json(native / SELECTION, selection)
     return native
 
 

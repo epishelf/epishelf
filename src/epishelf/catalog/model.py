@@ -550,7 +550,9 @@ class Release:
             file = PurePosixPath(include[0])
             if file.is_absolute() or ".." in file.parts:
                 raise ValueError(f"Unsafe file {include[0]!r}")
-            source = replace(source, backend=source.backend.removesuffix("-files"), path=str(source.path / file))
+            source = replace(
+                source, backend=source.backend.removesuffix("-files"), path=str(source.path / file), unpack=None
+            )
         elif include or exclude:
             raise ValueError(f"{self.address}/{label} is one source; include and exclude select files of a file set")
         episodes = sorted(set(episodes))

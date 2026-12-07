@@ -100,11 +100,10 @@ A reader reads a format, never the packaging it travels in:
 3. **Formats not made for training reads** (recording and logging formats such as MCAP and rosbag, time-ordered
    message logs) get no reader. If such a source is supported, `convert` supports it.
 
-Where sources stand: MolmoBot-Data (shard tars of zstd packages) is unpacked by whole downloads. CALVIN (ZIP), AgiBot
-World 2026 (tar.gz), RoboInter's LeRobot files (tars) and Cortex's AgiBot Beta and Galaxea media (task tars) are
-unpacked when selected episodes are downloaded. RoboChallenge is read from extracted files; acquiring its split tars
-is not implemented. RoboTwin 2.0 and DOMINO archives are still read through their ZIPs and are being moved to case 2.
-The MCAP releases (ABC-130K, EgoSuite, RealOmin, HIW-500) are case 3 and catalogued as reference; EgoSuite's has a
+Where sources stand: MolmoBot-Data (shard tars of zstd packages) and the RoboTwin 2.0 and DOMINO archives (a ZIP per
+task and configuration) are unpacked by whole downloads. CALVIN (ZIP), AgiBot World 2026 (tar.gz), RoboInter's
+LeRobot files (tars) and Cortex's AgiBot Beta and Galaxea media (task tars) are unpacked when selected episodes are
+downloaded. RoboChallenge is read from extracted files; acquiring its split tars is not implemented. The MCAP releases (ABC-130K, EgoSuite, RealOmin, HIW-500) are case 3 and catalogued as reference; EgoSuite's has a
 conversion script. The RLDS releases are catalogued as reference only, as there is no RLDS reader; so are the Lance
 (Hy-Embodied), WebDataset (Egocentric-100K) and InternData-A1 LeRobot archive releases.
 

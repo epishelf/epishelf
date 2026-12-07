@@ -46,7 +46,8 @@ class FileSetReader(Reader):
         self.files: list[str] = []
         for name in include:  # a glob pattern (relative to the root) selects its matches in sorted order
             if any(c in name for c in "*?["):
-                found = sorted(str(p.relative_to(self.root)) for p in self.root.glob(name) if p.is_file())
+                member = Path.is_dir if FILE_SETS[reader_backend][2] else Path.is_file
+                found = sorted(str(p.relative_to(self.root)) for p in self.root.glob(name) if member(p))
                 if not found and explicit:
                     raise DataError(f"{self.root}: no file matches {name!r}")
                 self.files.extend(found)

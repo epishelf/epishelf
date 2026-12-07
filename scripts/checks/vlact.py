@@ -48,10 +48,10 @@ RUNS = (  # address, episodes, byte budget
     ("robocasa-gr1/nvidia/PosttrainPnPNovelFromTrayToTieredshelfSplitA", [0], 128 << 20),
 )
 DOMINO = (  # task/config archives of the DOMINO release, range-read from the pinned repository
-    ("adjust_bottle/aloha-agilex_clean_level1_50.zip", [0, 49]),
-    ("adjust_bottle/ARX-X5_randomized_level3_200.zip", [0]),
+    ("adjust_bottle/aloha-agilex_clean_level1_50", [0, 49]),
+    ("adjust_bottle/ARX-X5_randomized_level3_200", [0]),
 )
-NATIVE = "adjust_bottle/aloha-agilex_clean_50.zip"  # the RoboTwin 2.0 archive of StarVLA's clean adjust_bottle
+NATIVE = "adjust_bottle/aloha-agilex_clean_50"  # the RoboTwin 2.0 archive of StarVLA's clean adjust_bottle
 
 
 def probe(family, collection, episode):

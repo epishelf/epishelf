@@ -10,23 +10,43 @@ from builders import prepared
 from epishelf import DataError, RobotDataset, release
 from epishelf.archive import materialize_tar, materialize_zip
 
-DUMP_BIN = "dump_bin_bigbin/aloha-agilex_clean_50.zip"
+DUMP_BIN = "dump_bin_bigbin/aloha-agilex_clean_50"  # the directory its archive unpacks to
 
 
-def test_robotwin_preparation_honors_local_root(tmp_path, monkeypatch):
+def test_robotwin_preparation_copies_from_an_unpacked_mirror(tmp_path, monkeypatch):
     from epishelf import preparers
 
     local_root = tmp_path / "custom-source"
-    path = release("robotwin2/official").source("all").local_path(local_root) / DUMP_BIN
-    path.parent.mkdir(parents=True)
-    with zipfile.ZipFile(path, "w") as archive:
-        archive.writestr("task/data/episode0.hdf5", b"source-bytes")
-    monkeypatch.setattr(preparers, "HTTPRangeFile", lambda *a, **k: pytest.fail("Must use local override"))
+    episode = release("robotwin2/official").source("all").local_path(local_root) / DUMP_BIN / "data/episode0.hdf5"
+    episode.parent.mkdir(parents=True)
+    episode.write_bytes(b"source-bytes")
+    monkeypatch.setattr(preparers, "HTTPRangeFile", lambda *a, **k: pytest.fail("Must use the local mirror"))
     destination = tmp_path / "prepared"
     result = prepared(
         "robotwin2/official/all", destination, episodes=[0], archive=DUMP_BIN, root=local_root, max_bytes=1024
     )
+    assert (result / "aloha-agilex_clean_50/data/episode0.hdf5").read_bytes() == b"source-bytes"
+
+
+def test_robotwin_preparation_reads_the_archive_without_a_mirror(tmp_path, monkeypatch):
+    from epishelf import preparers
+
+    upstream = tmp_path / "upstream.zip"
+    with zipfile.ZipFile(upstream, "w") as archive:
+        archive.writestr("task/data/episode0.hdf5", b"source-bytes")
+    asked = []
+    monkeypatch.setattr(preparers, "HTTPRangeFile", lambda url, **k: asked.append(url) or _Local(upstream, url))
+    result = prepared("robotwin2/official/all", tmp_path / "prepared", episodes=[0], archive=DUMP_BIN, max_bytes=1024)
+    assert asked[0].endswith("/dataset/dump_bin_bigbin/aloha-agilex_clean_50.zip")
     assert (result / "task/data/episode0.hdf5").read_bytes() == b"source-bytes"
+
+
+class _Local(io.FileIO):
+    """A local file standing for a range-read URL."""
+
+    def __init__(self, path, url):
+        super().__init__(path, "rb")
+        self.url, self.bytes_read = url, 0
 
 
 def test_zip_resume_and_corruption(tmp_path):
@@ -104,22 +124,19 @@ def test_robotwin_directory_instructions_at_any_depth(tmp_path, opened):
     assert (record.start, record.stop, record.payload["seen"], record.available_at) == (0, 3, ["lift it"], None)
 
 
-def test_robotwin_prepared_samples_do_not_read_zip(tmp_path, monkeypatch):
+def test_robotwin_prepared_selection_reads_back(tmp_path):
     import h5py
 
     local_root = tmp_path / "source"
-    archive_path = release("robotwin2/official").source("all").local_path(local_root) / DUMP_BIN
-    archive_path.parent.mkdir(parents=True)
-    payload = io.BytesIO()
-    with h5py.File(payload, "w") as file:
+    config = release("robotwin2/official").source("all").local_path(local_root) / DUMP_BIN
+    (config / "data").mkdir(parents=True)
+    (config / "instructions").mkdir()
+    with h5py.File(config / "data/episode0.hdf5", "w") as file:
         file["joint_action/vector"] = np.arange(42).reshape(3, 14)
-    with zipfile.ZipFile(archive_path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-        archive.writestr("config/data/episode0.hdf5", payload.getvalue())
-        archive.writestr("config/instructions/episode0.json", json.dumps({"seen": ["lift it"]}))
+    (config / "instructions/episode0.json").write_text(json.dumps({"seen": ["lift it"]}))
     prepared_path = prepared(
         "robotwin2/official/all", tmp_path / "prepared", episodes=[0], archive=DUMP_BIN, root=local_root
     )
-    monkeypatch.setattr(zipfile, "ZipFile", lambda *a, **kw: pytest.fail("Prepared reads must not open ZIPs"))
     dataset = RobotDataset.open(prepared_path, backend="robotwin")
     episode = dataset[0]
     assert episode.metadata["instructions"]["seen"] == ["lift it"]

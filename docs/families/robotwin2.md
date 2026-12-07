@@ -9,17 +9,19 @@ aloha-agilex demonstrations. [DOMINO](domino.md) publishes its data in the same 
 
 ## Start here
 
-Start with the native archives (`official`), which keep the robot configuration explicit. Choose `lerobot-unified` or
-the StarVLA conversions only when matching a recipe that names them.
+Start with the native data (`official`), which keeps the robot configuration explicit; `download` unpacks its ZIP
+archives into `<task>/<configuration>/` directories. Choose `lerobot-unified` or the StarVLA conversions only when
+matching a recipe that names them.
 
 ```python
 import epishelf
 
 release = epishelf.families["robotwin2"].release("official")
 path = "data/robotwin2"
-release.download(["all"], local_dir=path, episodes=[0], include=["adjust_bottle/aloha-agilex_clean_50.zip"])
+release.download(["all"], local_dir=path, episodes=[0], include=["adjust_bottle/aloha-agilex_clean_50"])
 dataset = release.load("all", path=path)
-clean = epishelf.load("robotwin2/official/all", include=["*/aloha-agilex_clean_50.zip"])  # local mirror
+release.download(["all"], include=["*/aloha-agilex_clean_50"])  # every task's clean archive, unpacked: 23.8 GB
+clean = epishelf.load("robotwin2/official/all", include=["*/aloha-agilex_clean_50"])
 ```
 
 ## Standard training data
@@ -30,7 +32,7 @@ The benchmark trains on clean demonstrations only and evaluates in clean (Easy) 
 
 | | Data | Source |
 | --- | --- | --- |
-| Standard | 50 clean aloha-agilex demonstrations of each of the 50 tasks (2,500): `official/all` with `include=["*/aloha-agilex_clean_50.zip"]` over all 50 task directories, or `starvla-clean` (all 50 collections). | [leaderboard](https://github.com/RoboTwin-Platform/robotwin-platform.github.io/blob/293893a47090320f7b29d1b58ca4f466b29ff75c/leaderboard.html#L50): "Training data is fixed to 50 demo_clean trajectories × 50 tasks (2,500 demos total) on Aloha-AgileX, then evaluated 100 trials/task under demo_clean and demo_randomized"; [paper, §4.5](https://arxiv.org/html/2506.18088v2#S4.SS5) |
+| Standard | 50 clean aloha-agilex demonstrations of each of the 50 tasks (2,500): `official/all` with `include=["*/aloha-agilex_clean_50"]` over all 50 task directories, or `starvla-clean` (all 50 collections). | [leaderboard](https://github.com/RoboTwin-Platform/robotwin-platform.github.io/blob/293893a47090320f7b29d1b58ca4f466b29ff75c/leaderboard.html#L50): "Training data is fixed to 50 demo_clean trajectories × 50 tasks (2,500 demos total) on Aloha-AgileX, then evaluated 100 trials/task under demo_clean and demo_randomized"; [paper, §4.5](https://arxiv.org/html/2506.18088v2#S4.SS5) |
 | Held out | No demonstrations; Easy and Hard are evaluation conditions. The domain-randomized demonstrations are not in the fixed training set, so training on them is another setting than the leaderboard's Hard (clean → randomized) column. | [leaderboard](https://github.com/RoboTwin-Platform/robotwin-platform.github.io/blob/293893a47090320f7b29d1b58ca4f466b29ff75c/leaderboard.html#L50) |
 | Additional | `*_randomized_500.zip` (500 domain-randomized demonstrations per task and embodiment), the clean archives of the other embodiments, and `starvla-all`'s `randomized/<task>`: the rest of the authors' pre-collected dataset of over 100,000 trajectories. The paper studies pre-training on domain-randomized data as a separate experiment (§4.3), not as the benchmark. | [paper, §3.2](https://arxiv.org/html/2506.18088v2#S3.SS2), [§4.3](https://arxiv.org/html/2506.18088v2#S4.SS3) |
 | Left open | One policy per task or one for all 50: the paper fine-tunes "in the single-task setting"; the leaderboard ranks "Co-train and Single-task SFT" on one board. | [paper, §4.5](https://arxiv.org/html/2506.18088v2#S4.SS5), [leaderboard](https://github.com/RoboTwin-Platform/robotwin-platform.github.io/blob/293893a47090320f7b29d1b58ca4f466b29ff75c/leaderboard.html#L50) |
@@ -52,42 +54,43 @@ step fewer. The reader here opens the `aloha-agilex_clean_50.zip` layout, not `d
 | `starvla-clean` | lerobot-v2.1 | 50: `adjust_bottle`, `beat_block_hammer`, `blocks_ranking_rgb`, `blocks_ranking_size`, `click_alarmclock`, … | [StarVLA/RoboTwin-Clean](https://huggingface.co/datasets/StarVLA/RoboTwin-Clean/tree/070d3b86d7db06f924702a82725dba0f4d89a433) | [sampled](#checks) | — |
 | `starvla-all` | lerobot-v2.1 | 100: `clean/adjust_bottle`, `clean/beat_block_hammer`, `clean/blocks_ranking_rgb`, `clean/blocks_ranking_size`, `clean/click_alarmclock`, … | [StarVLA/RoboTwin-Randomized](https://huggingface.co/datasets/StarVLA/RoboTwin-Randomized/tree/188c8b372b8945621726a70f4a9399047a922009) | [sampled](#checks) | — |
 
-- `official`: The authors' native data: one ZIP of per-episode HDF5 files and instructions per task and configuration (`<task>/<embodiment>_<clean|randomized>_<count>.zip`). Source JPEGs decode to RGB; controller semantics stay native.
+- `official`: The authors' native data: per-episode HDF5 files and instructions, published as one ZIP per task and configuration (`<task>/<embodiment>_<clean|randomized>_<count>.zip`) and unpacked by `download` into `<task>/<configuration>/`. Source JPEGs decode to RGB; controller semantics stay native.
 - `lerobot-unified`: LeRobot's unified v3.0 export; task_index counts language labels, not the 50 benchmark tasks.
 - `starvla-clean`: StarVLA's LeRobot v2.1 conversion of the 50 aloha-agilex clean demonstrations of each task: 15 fps, three 640x480 cameras, 14-D joint state; its converter takes action[t] from the next step's joint vector.
 - `starvla-all`: StarVLA's LeRobot v2.1 conversion of the aloha-agilex clean (50 per task) and domain-randomized (500 per task) demonstrations, 15 fps, three 640x480 cameras, 14-D joint state.
 <!-- /generated:releases -->
 
-**Native archives.** `official/all` holds the task/config ZIPs present in the local mirror; the reader discovers
-compatible archives, so the sampled task names are not a whitelist. `include=` selects relative paths or globs
-(`"*/aloha-agilex_clean_50.zip"`: every task's clean aloha-agilex demonstrations); a pattern matching no file is an
-error. For archives at the upstream path `<task>/<config>.zip`, episode metadata adds `robotwin_task`,
-`robotwin_config`, `robotwin_embodiment` and `robotwin_split` (`clean`/`randomized`, from the config name), so
-collections filter on them and conversion keeps them. Episode IDs are `<task>/<config>.zip::<config>/<N>`: unique
-across tasks and splits and stable for a file selection.
+**Native data.** The publisher ships `<task>/<config>.zip`; `download` unpacks each archive into the directory
+`<task>/<config>/` (the archive's files, without its top-level folder), checked against the archive's Hub hash and
+its members' CRCs, and removes the archive. `official/all` holds the directories present in the local mirror; the
+reader discovers them, so the sampled task names are not a whitelist. `include=` selects them by relative path or
+glob, for `download` and for reading alike (`"*/aloha-agilex_clean_50"`: every task's clean aloha-agilex
+demonstrations); a pattern matching nothing is an error. Episode metadata adds `robotwin_task`, `robotwin_config`,
+`robotwin_embodiment` and `robotwin_split` (`clean`/`randomized`, from the config name), so collections filter on
+them and conversion keeps them. Episode IDs are `<task>/<config>::<config>/<N>`: unique across tasks and splits and
+stable for a selection.
 
-Preparation (`include=` names one archive) extracts the selected native HDF5 files and their instruction JSONs, with byte
-budgets and content receipts; frame access then reads HDF5 directly. Instruction lookup works at both task-directory
-and config-directory depth. The episode's instruction JSON (`seen`/`unseen` lists) is in
+Downloading selected episodes (`include=` names one configuration) takes their native HDF5 files and instruction
+JSONs from the unpacked mirror when it holds that configuration, else from the archive by range requests, with byte
+budgets and content receipts. Instruction lookup works at both task-directory and config-directory depth. The episode's instruction JSON (`seen`/`unseen` lists) is in
 `episode.metadata["instructions"]` and, as an `annotation.instructions` record over the whole episode with unknown
-availability, converts into the BRCD dataset's annotation layer `layers/source/`. Convert straight from the upstream
-archives, no extraction:
+availability, converts into the BRCD dataset's annotation layer `layers/source/`. Convert from the unpacked mirror:
 
 ```sh
-epishelf convert robotwin2/official/all ./robotwin-clean --include "*/aloha-agilex_clean_50.zip"
+epishelf convert robotwin2/official/all ./robotwin-clean --include "*/aloha-agilex_clean_50"
 ```
 
-That is the standard training set only when the mirror holds all 50 tasks' archives: the reader takes the archives
+That is the standard training set only when the mirror holds all 50 tasks' directories: the reader takes those
 present and the pattern only has to match one, so check for 50 tasks and 2,500 episodes. Adding the randomized
 archives builds a different, larger training population
 ([additional data](#standard-training-data)); keep it in its own dataset and say so with any score:
 
 ```sh
 epishelf convert robotwin2/official/all ./robotwin-clean-and-randomized \
-    --include "*/aloha-agilex_clean_50.zip" --include "*/aloha-agilex_randomized_500.zip"
+    --include "*/aloha-agilex_clean_50" --include "*/aloha-agilex_randomized_500"
 ```
 
-Episode numbers restart in every `<config>/data/` directory. Opening one extracted directory with
+Episode numbers restart in every `<config>/data/` directory. Opening one configuration directory with
 `RobotDataset.open(path, backend="robotwin")` keeps IDs `<directory name>/<N>`; a directory holding several (an
 extracted tree spanning tasks or splits) names each episode `<config directory relative to it>/<N>` and orders
 episodes by directory, so its IDs no longer repeat. Selecting such a tree by `episodes=[N]` is ambiguous and refused.
@@ -106,8 +109,8 @@ is `joint_action/vector[t + 1]`, so the native last vector appears only as the l
 
 - Use native episode indices with the StarVLA exports only through the permutation above; it is checked for
   `adjust_bottle` only.
-- Opening a ZIP directly is for inspection or small samples: it buffers one decompressed episode per worker, so
-  shuffled access across episodes repeatedly decompresses whole members. Opening a ZIP never extracts it.
+- The archives are not read in place: a path to a ZIP is refused, and `download` unpacks them
+  ([why](../design.md#formats-packaging-and-readers)).
 - [Cortex](cortex.md)'s referenced collect_100 conversion is not interchangeable with the native archives.
 
 ## Published use and results

@@ -1,10 +1,7 @@
 """Resource invariants of reading, asserted by counting (files, footers, decoders, episodes), never by timing."""
 
-import io
 import pickle
-import zipfile
 
-import h5py
 import numpy as np
 import pyarrow.parquet as pq
 import pytest
@@ -77,22 +74,6 @@ def test_a_batch_opens_each_episode_once(tmp_path):
     view = RobotDataset(counting, spec={}).view(anchor="index", offsets={"index": [0, 1]})
     view.__getitems__(list(range(len(view))))
     assert counting.opened == 3
-
-
-def test_robotwin_buffers_stay_in_their_process(tmp_path):
-    buffer = io.BytesIO()
-    with h5py.File(buffer, "w") as file:
-        file["joint_action/vector"] = np.arange(6.0).reshape(3, 2)
-    path = tmp_path / "task/config.zip"
-    path.parent.mkdir()
-    with zipfile.ZipFile(path, "w") as archive:
-        archive.writestr("config/data/episode0.hdf5", buffer.getvalue())
-    reader = RobotDataset.open(path, backend="robotwin").reader
-    expected = reader[0]["joint_action/vector"][2]
-    assert reader.cached_bytes is not None
-    copy = pickle.loads(pickle.dumps(reader))
-    assert copy.cached_bytes is None and copy.cached_name is None  # the decompressed episode is not shipped
-    np.testing.assert_array_equal(copy[0]["joint_action/vector"][2], expected)
 
 
 def test_parquet_footers_are_bounded_and_not_pickled(tmp_path):
