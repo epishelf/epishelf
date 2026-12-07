@@ -123,9 +123,9 @@ actions, state, outcome and task record MolmoBot-DROID trains on; 8 workers of o
 
 | | Time | Size | Random training windows per second |
 | --- | --- | --- | --- |
-| Download and unpack | 12 s | 799 MB of shards, 1,048 MB unpacked | 7.9 from the unpacked files |
-| `--encoding copy` | 34 s | 91 MB | 18.2 |
-| `--encoding mp4/h264:crf=18` | 103 s | 546 MB | 54.1 |
+| Download and unpack | 51 s (network-bound) | 799 MB of shards, 1,048 MB unpacked | 8.9 from the unpacked files |
+| `--encoding copy` | 32 s | 91 MB | 17.6 |
+| `--encoding mp4/h264:crf=18` | 102 s | 546 MB | 55.7 |
 
 `copy` keeps the source's video files: all 55,978 copied frames are identical to the source's.
 A window is 16 actions and both cameras at the anchor, 300 drawn at random and read in one process; reading the
@@ -183,5 +183,5 @@ score reproduction. The [MolmoBot recipe](../recipes/molmobot.md) maps the paper
 ## Checks
 
 <!-- generated:checks -->
-- `allenai` (`FrankaPickOmniCamConfig/val`, `FrankaPickAndPlaceOmniCamConfig/val`, `FrankaPickAndPlaceNextToOmniCamConfig/val`, `DoorOpeningDataGenConfig/val`, `RBY1PickDataGenConfig/train`): The 2-4 smallest house packages of four val splits and 2 of each of RBY1Pick train parts 0 and 2, with their parts' trajectory index packages (18 episodes, 2,011 steps), range-read into a partial shard mirror and read through the reader against the zstd tool, tarfile, h5py and PyAV: the episode set (valid mask, or every trajectory of files without one) and the trajectory index's lengths, every HDF5 value and JSON key with its absence, the task record, frame counts and first/middle/last frames of 68 RGB videos, and that NextTo val part 0's unnamed cameras raise; the extracted layout gives the same episodes; six episodes converted to BRCD. Other packages are unchecked. [Report](../../reports/molmobot-sources.json).
+- `allenai` (`FrankaPickOmniCamConfig/val`, `FrankaPickAndPlaceOmniCamConfig/val`, `FrankaPickAndPlaceNextToOmniCamConfig/val`, `DoorOpeningDataGenConfig/val`, `RBY1PickDataGenConfig/train`): The 2-4 smallest houses of four val splits and 2 of each of RBY1Pick train parts 0 and 2 downloaded with include (the unpacker against the Hub: whole-shard and partial range requests) and compared with an independent read (range reads, the zstd tool, tarfile, h5py, PyAV): unpacked files byte for byte, the episode set and lengths against each part's trajectory index and valid_traj_mask, every HDF5 value and JSON key with its absence, the task record, frame counts and first/middle/last frames of 78 RGB videos (18 episodes, 2,513 steps). FrankaPickOmniCamConfig/val downloaded whole and converted with copy (all 55,978 copied frames equal the source's) and with H.264. Other packages are unchecked. [Report](../../reports/molmobot-sources.json).
 <!-- /generated:checks -->

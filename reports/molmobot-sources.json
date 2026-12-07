@@ -1,6 +1,6 @@
 {
   "script": "scripts/checks/molmobot.py",
-  "commit": "a2e02391c7312272b344d6fb8295731434f32f6a",
+  "commit": "78002db9a320e45a1e99cc43d99ddd1a261bb0f6",
   "environment": {
     "epishelf": "0.2.0",
     "pyav": "18.1.1",
@@ -10,20 +10,20 @@
     "repo": "allenai/molmobot-data",
     "revision": "159a5aecaf2ba73855940ad325b477b27d85da73"
   },
-  "independent_read": "zstd CLI, tarfile, h5py, json, PyAV (rgb24)",
+  "independent_read": "HTTP range reads, zstd CLI, tarfile, h5py, json, PyAV (rgb24)",
   "results": [
     {
       "collection": "FrankaPickOmniCamConfig/val",
       "packages": [
+        "FrankaPickOmniCamConfig_aggregated_stats.json.tar.zst",
         "FrankaPickOmniCamConfig_house_2566.tar.zst",
-        "FrankaPickOmniCamConfig_house_7438.tar.zst",
         "FrankaPickOmniCamConfig_house_3935.tar.zst",
+        "FrankaPickOmniCamConfig_house_7438.tar.zst",
         "FrankaPickOmniCamConfig_house_8010.tar.zst",
         "FrankaPickOmniCamConfig_valid_trajectory_index.json.tar.zst"
       ],
-      "lengths_from": {
-        "part0": "valid_trajectory_index.json"
-      },
+      "download_requests": 6,
+      "download_bytes": 8452420,
       "policy_dt_ms": [
         66.0
       ],
@@ -32,63 +32,62 @@
       "streams": 430,
       "videos": 30,
       "frames": 90,
-      "unnamed_cameras": 0,
       "mismatches": []
     },
     {
       "collection": "FrankaPickAndPlaceOmniCamConfig/val",
       "packages": [
+        "FrankaPickAndPlaceOmniCamConfig_aggregated_stats.json.tar.zst",
+        "FrankaPickAndPlaceOmniCamConfig_aggregated_stats.json.tar.zst",
         "FrankaPickAndPlaceOmniCamConfig_house_2131.tar.zst",
+        "FrankaPickAndPlaceOmniCamConfig_house_3412.tar.zst",
         "FrankaPickAndPlaceOmniCamConfig_house_6000.tar.zst",
-        "FrankaPickAndPlaceOmniCamConfig_house_2607.tar.zst",
+        "FrankaPickAndPlaceOmniCamConfig_house_9270.tar.zst",
+        "FrankaPickAndPlaceOmniCamConfig_valid_trajectory_index.json.tar.zst",
         "FrankaPickAndPlaceOmniCamConfig_valid_trajectory_index.json.tar.zst"
       ],
-      "lengths_from": {
-        "part1": "valid_trajectory_index.json"
-      },
+      "download_requests": 8,
+      "download_bytes": 19675210,
       "policy_dt_ms": [
         66.0
       ],
-      "episodes": 3,
-      "steps": 742,
-      "streams": 257,
-      "videos": 15,
-      "frames": 45,
-      "unnamed_cameras": 0,
+      "episodes": 4,
+      "steps": 1013,
+      "streams": 306,
+      "videos": 20,
+      "frames": 60,
       "mismatches": []
     },
     {
       "collection": "FrankaPickAndPlaceNextToOmniCamConfig/val",
       "packages": [
-        "FrankaPickAndPlaceNextToOmniCamConfig_house_4079.tar.zst",
+        "FrankaPickAndPlaceNextToOmniCamConfig_aggregated_stats.json.tar.zst",
+        "FrankaPickAndPlaceNextToOmniCamConfig_house_6412.tar.zst",
         "FrankaPickAndPlaceNextToOmniCamConfig_house_9465.tar.zst",
         "FrankaPickAndPlaceNextToOmniCamConfig_valid_trajectory_index.json.tar.zst"
       ],
-      "lengths_from": {
-        "part0": "HDF5 files (every package read)",
-        "part1": "valid_trajectory_index.json"
-      },
+      "download_requests": 4,
+      "download_bytes": 9918400,
       "policy_dt_ms": [
         66.0
       ],
-      "episodes": 3,
-      "steps": 335,
-      "streams": 226,
-      "videos": 5,
-      "frames": 15,
-      "unnamed_cameras": 10,
+      "episodes": 2,
+      "steps": 566,
+      "streams": 180,
+      "videos": 10,
+      "frames": 30,
       "mismatches": []
     },
     {
       "collection": "DoorOpeningDataGenConfig/val",
       "packages": [
+        "DoorOpeningDataGenConfig_aggregated_stats.json.tar.zst",
         "DoorOpeningDataGenConfig_house_2855.tar.zst",
         "DoorOpeningDataGenConfig_house_839.tar.zst",
         "DoorOpeningDataGenConfig_valid_trajectory_index.json.tar.zst"
       ],
-      "lengths_from": {
-        "part0": "valid_trajectory_index.json"
-      },
+      "download_requests": 4,
+      "download_bytes": 12887537,
       "policy_dt_ms": [
         100.0
       ],
@@ -97,23 +96,22 @@
       "streams": 177,
       "videos": 6,
       "frames": 18,
-      "unnamed_cameras": 0,
       "mismatches": []
     },
     {
       "collection": "RBY1PickDataGenConfig/train",
       "packages": [
-        "RBY1PickDataGenConfig_house_4531.tar.zst",
-        "RBY1PickDataGenConfig_house_8053.tar.zst",
-        "RBY1PickDataGenConfig_house_7530.tar.zst",
+        "RBY1PickDataGenConfig_aggregated_stats.json.tar.zst",
+        "RBY1PickDataGenConfig_aggregated_stats.json.tar.zst",
         "RBY1PickDataGenConfig_house_39558.tar.zst",
+        "RBY1PickDataGenConfig_house_4531.tar.zst",
+        "RBY1PickDataGenConfig_house_7530.tar.zst",
+        "RBY1PickDataGenConfig_house_8053.tar.zst",
         "RBY1PickDataGenConfig_valid_trajectory_index.json.tar.zst",
         "RBY1PickDataGenConfig_valid_trajectory_index.json.tar.zst"
       ],
-      "lengths_from": {
-        "part0": "valid_trajectory_index.json",
-        "part2": "valid_trajectory_index.json"
-      },
+      "download_requests": 8,
+      "download_bytes": 5699548,
       "policy_dt_ms": [
         66.0,
         100.0
@@ -123,22 +121,52 @@
       "streams": 377,
       "videos": 12,
       "frames": 36,
-      "unnamed_cameras": 0,
       "mismatches": []
     }
   ],
   "conversion": {
     "collection": "FrankaPickOmniCamConfig/val",
-    "episodes": 6,
-    "steps": 383,
-    "values_equal": true
+    "episodes": 379,
+    "steps": 27989,
+    "streams": [
+      "obs/sensor_data/randomized_zed2_analogue_1",
+      "obs/sensor_data/wrist_camera_zed_mini",
+      "actions/joint_pos/arm",
+      "actions/joint_pos/arm.present",
+      "actions/joint_pos/gripper",
+      "actions/joint_pos/gripper.present",
+      "obs/agent/qpos/arm",
+      "obs/agent/qpos/arm.present",
+      "obs/agent/qpos/gripper",
+      "obs/agent/qpos/gripper.present",
+      "success",
+      "annotation.tasks"
+    ],
+    "shard_bytes": 798689385,
+    "unpacked_bytes": 1048280649,
+    "download_seconds": 50.8,
+    "source_windows_per_second": 8.9,
+    "conversions": {
+      "copy": {
+        "seconds": 32.5,
+        "bytes": 91168788,
+        "windows_per_second": 17.6,
+        "frames_compared": 55978,
+        "frames_identical": true
+      },
+      "mp4/h264:crf=18": {
+        "seconds": 101.6,
+        "bytes": 545900536,
+        "windows_per_second": 55.7
+      }
+    }
   },
   "totals": {
     "episodes": 18,
-    "steps": 2011,
-    "streams": 1467,
-    "videos": 68,
-    "frames": 204
+    "steps": 2513,
+    "streams": 1470,
+    "videos": 78,
+    "frames": 234
   },
   "mismatches": 0
 }

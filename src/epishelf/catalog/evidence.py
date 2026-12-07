@@ -19,13 +19,14 @@ _MOLMOACT2_EXPORT = Check(
 CHECKS = {
     "molmobot/allenai": (
         Check(
-            "The 2-4 smallest house packages of four val splits and 2 of each of RBY1Pick train parts 0 and 2, with "
-            "their parts' trajectory index packages (18 episodes, 2,011 steps), range-read into a partial shard "
-            "mirror and read through the reader against the zstd tool, tarfile, h5py and PyAV: the episode set (valid "
-            "mask, or every trajectory of files without one) and the trajectory index's lengths, every HDF5 value and "
-            "JSON key with its absence, the task record, frame counts and first/middle/last frames of 68 RGB videos, "
-            "and that NextTo val part 0's unnamed cameras raise; the extracted layout gives the same episodes; six "
-            "episodes converted to BRCD. Other packages are unchecked.",
+            "The 2-4 smallest houses of four val splits and 2 of each of RBY1Pick train parts 0 and 2 downloaded "
+            "with include (the unpacker against the Hub: whole-shard and partial range requests) and compared with an "
+            "independent read (range reads, the zstd tool, tarfile, h5py, PyAV): unpacked files byte for byte, the "
+            "episode set and lengths against each part's trajectory index and valid_traj_mask, every HDF5 value and "
+            "JSON key with its absence, the task record, frame counts and first/middle/last frames of 78 RGB "
+            "videos (18 episodes, 2,513 steps). FrankaPickOmniCamConfig/val downloaded whole and "
+            "converted with copy (all 55,978 copied frames equal the source's) and with H.264. Other "
+            "packages are unchecked.",
             "reports/molmobot-sources.json",
             (
                 "FrankaPickOmniCamConfig/val",
