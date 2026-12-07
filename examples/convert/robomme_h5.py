@@ -15,13 +15,16 @@ uncompressed. This script walks the steps for their fields and turns each field 
 - text written at every step (the subgoals, `action/choice_action`) becomes records, one per run of equal values;
 - `setup/` becomes the episode's row in the episode table; its `task_goal` also an `annotation.tasks` record.
 
-Nothing is dropped unnoticed: a step whose fields or shapes differ from the first step's is an error, and the 16-bit
+Every step is scanned before converting: a field stored as floats of different widths (between steps or tasks)
+becomes the widest, which holds every value exactly, and says so in its `source_dtypes`; any other change of type is an
+error. Nothing is dropped unnoticed: a step whose fields or shapes differ from the first step's is an error, and the 16-bit
 depth images, left out unless `--depth` is given (they are stored uncompressed, 131 KB a step for each camera), are
 named in the receipt. The file states no step rate, so none is claimed.
 """
 
 import argparse
 import json
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import h5py
@@ -56,10 +59,34 @@ def _plain(value):
     return value.item() if isinstance(value, np.generic) else value
 
 
-class RoboMME:
-    """The episodes of every `record_dataset_<Env>.h5` in a directory, as `<Env>/episode_<N>`."""
+def scan(path, names):
+    """{field: dtype names} over every step of the named episodes of one file; an error if a step's fields or shapes
+    differ from its episode's first step."""
+    dtypes = {}
+    with h5py.File(path) as f:
+        for name in names:
+            group, layout = f[name], None
+            for i in range(len(group) - 1):
+                fields = _fields(group[f"timestep_{i}"])
+                shapes = {key: value.shape for key, value in fields.items()}
+                if layout is None:
+                    layout = shapes
+                if shapes != layout:
+                    raise DataError(f"{_env(Path(path))}/{name}: timestep_{i} does not hold the fields of timestep_0")
+                for key, value in fields.items():
+                    dtypes.setdefault(key, set()).add(value.dtype.name)
+    return dtypes
 
-    def __init__(self, directory, depth=False, episodes=None):
+
+class RoboMME:
+    """The episodes of every `record_dataset_<Env>.h5` in a directory, as `<Env>/episode_<N>`.
+
+    A field's dtype may change between steps and between tasks (`waypoint_action` is float32 on some steps and
+    float64 on others; `gripper_state` is float64 in two tasks only), while a converted stream has one type. Every
+    step is scanned first, in `scan_workers` processes, and a field stored as floats of different widths becomes the
+    widest; any other change of type is an error."""
+
+    def __init__(self, directory, depth=False, episodes=None, scan_workers=1):
         self.depth, self.episodes, self._files, self._last = depth, [], {}, (None, None)
         for path in sorted(Path(directory).glob("record_dataset_*.h5")):
             with h5py.File(path) as f:
@@ -71,6 +98,25 @@ class RoboMME:
             if missing := [e for e in episodes if e not in known]:
                 raise DataError(f"{directory}: no episode {missing[0]}")
             self.episodes = [known[e] for e in episodes]
+        by_file = {}
+        for path, name in self.episodes:
+            by_file.setdefault(path, []).append(name)
+        jobs = [(path, names[i::scan_workers]) for path, names in by_file.items() for i in range(scan_workers)]
+        if scan_workers == 1:
+            found = [scan(path, names) for path, names in jobs]
+        else:
+            with ProcessPoolExecutor(scan_workers) as pool:
+                found = list(pool.map(scan, *zip(*jobs, strict=True)))
+        sources = {}
+        for part in found:
+            for key, names in part.items():
+                sources.setdefault(key, set()).update(names)
+        self.dtypes = {}
+        for key, names in sources.items():
+            kinds = {np.dtype(n).kind for n in names}
+            if len(names) > 1 and kinds != {"f"}:  # only float widths widen exactly
+                raise DataError(f"{key} is {sorted(names)} in different steps")
+            self.dtypes[key] = (np.result_type(*names), sorted(names))
 
     def __len__(self):
         return len(self.episodes)
@@ -112,22 +158,10 @@ class RoboMME:
         steps = len(group) - 1
         if set(group) != {"setup", *(f"timestep_{i}" for i in range(steps))}:
             raise DataError(f"{env}/{name}: expected setup and timestep_0..{steps - 1}")
-        layout, dtypes = None, {}  # every step must hold the same fields with the same shapes
-        for i in range(steps):
-            fields = _fields(group[f"timestep_{i}"])
-            if layout is None:
-                layout = {key: value.shape for key, value in fields.items()}
-            if {key: value.shape for key, value in fields.items()} != layout:
-                raise DataError(f"{env}/{name}: timestep_{i} does not hold the fields of timestep_0")
-            for key, value in fields.items():
-                dtypes.setdefault(key, set()).add(value.dtype)
+        layout = {key: value.shape for key, value in _fields(group["timestep_0"]).items()}  # every step's (scanned)
         streams = {}
         for key, shape in layout.items():
-            # A field's dtype may change between steps (VideoUnmask's waypoint_action is float32 on some steps,
-            # float64 on others): the stream takes the one that holds every value exactly.
-            dtype = np.result_type(*dtypes[key])
-            if len(dtypes[key]) > 1 and {d.kind for d in dtypes[key]} != {"f"}:  # only float widths widen exactly
-                raise DataError(f"{env}/{name}: {key} is {sorted(d.name for d in dtypes[key])} on different steps")
+            dtype, source_dtypes = self.dtypes[key]
             if dtype.kind == "O":
                 values = [group[f"timestep_{i}/{key}"][()].decode() for i in range(steps)]
                 starts = [i for i in range(steps) if i == 0 or values[i] != values[i - 1]]
@@ -150,8 +184,8 @@ class RoboMME:
             elif key.startswith("obs/"):
                 kind = "state"
             semantics = {"source": f"timestep_<K>/{key}"}
-            if len(dtypes[key]) > 1:
-                semantics["source_dtypes"] = sorted(d.name for d in dtypes[key])
+            if len(source_dtypes) > 1:
+                semantics["source_dtypes"] = source_dtypes
             spec = StreamSpec(key, kind, dtype.name, shape, units=units, semantics=semantics)
             read = lambda i, key=key, dtype=dtype: np.asarray(group[f"timestep_{i}/{key}"][()], dtype)  # noqa: E731
             streams[key] = Stream(spec, steps, read)
@@ -170,9 +204,9 @@ def main(argv=None):
     parser.add_argument("--depth", action="store_true", help="also convert the depth images")
     parser.add_argument("--episodes", nargs="+", metavar="ENV/episode_N", help="default: every episode")
     parser.add_argument("--encoding", default="mp4/h264:crf=18:gop=10")
-    parser.add_argument("--workers", type=int, default=1)
+    parser.add_argument("--workers", type=int, default=1, help="conversion and scanning processes")
     args = parser.parse_args(argv)
-    reader = RoboMME(args.source, depth=args.depth, episodes=args.episodes)
+    reader = RoboMME(args.source, depth=args.depth, episodes=args.episodes, scan_workers=args.workers)
     spec = {
         "converter": "examples/convert/robomme_h5.py",
         "format": "RoboMME HDF5 (https://huggingface.co/datasets/Yinpei/robomme_data_h5)",
