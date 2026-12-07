@@ -13,6 +13,7 @@ data is converted once to a BRCD dataset and read from there. A conversion is yo
 | --- | --- |
 | [`convert/minimal.py`](convert/minimal.py) | The whole pattern in one screen, on synthetic recordings: pick a clock, describe each episode as lazily read streams, `RobotDataset(...).convert(out)` |
 | [`convert/egosuite.py`](convert/egosuite.py) | A full conversion of [EgoSuite](../docs/families/egosuite.md)'s MCAP episodes: H.264 packets and protobuf messages, resampling by a named rule, provenance written with the output, parallel workers. Checked against an independent read ([report](../reports/egosuite-sources.json)) |
+| [`convert/robomme_h5.py`](convert/robomme_h5.py) | A dump that already has steps but is laid out for writing, not reading: [RoboMME](https://huggingface.co/datasets/Yinpei/robomme_data_h5)'s HDF5 files, one group per step. Fields walked instead of listed, per-step text as records, a field whose dtype changes between steps, what is left out named in the receipt. Checked against the authors' LeRobot export ([report](../reports/robomme-h5.json)) |
 
 Writing your own:
 
@@ -28,4 +29,5 @@ Writing your own:
    `Recordings`), with lazily read streams, and call `convert`. Choose streams and an encoding
    ([formats](../docs/formats.md)); `copy` keeps existing video files as they are, the others re-encode.
 5. **Check it.** Read the same files without your converter and compare values and frames at sampled steps, as
-   `scripts/checks/egosuite.py` does.
+   `scripts/checks/egosuite.py` does, or compare with another export of the same episodes, as
+   `scripts/checks/robomme_h5.py` does.

@@ -1,0 +1,319 @@
+{
+  "script": "scripts/checks/robomme_h5.py",
+  "argv": [
+    "--h5",
+    "artifacts/robomme/h5/unpacked",
+    "--lerobot",
+    "artifacts/robomme/lerobot-official",
+    "--work",
+    "artifacts/robomme/check",
+    "--report",
+    "reports/robomme-h5.json"
+  ],
+  "commit": "55a28b33b892569d74612c37fbf32e8bd734fb7f",
+  "environment": {
+    "epishelf": "0.2.0",
+    "pyav": "18.1.1",
+    "pyarrow": "26.0.1"
+  },
+  "purpose": "Whether examples/convert/robomme_h5.py keeps RoboMME's HDF5 values, against the authors' LeRobot export of the same episodes",
+  "hdf5": {
+    "repository": "Yinpei/robomme_data_h5",
+    "revision": "a5e4e25ffe8af34f64944f9533d06455ce5f8337"
+  },
+  "lerobot": {
+    "repository": "Yinpei/robomme_data_lerobot",
+    "revision": "1510653cccb4d9e5165fb3141c06d88053decc20"
+  },
+  "conversion": {
+    "episodes": 4,
+    "steps": 1109,
+    "encoding": "mkv/ffv1:gop=1",
+    "verification": {
+      "episodes": 4,
+      "samples_compared": 240,
+      "result": "equal",
+      "records_compared": 96
+    }
+  },
+  "streams": {
+    "action/eef_action": [
+      "action",
+      "float64",
+      [
+        7
+      ]
+    ],
+    "action/eef_action_raw/pose": [
+      "action",
+      "float64",
+      [
+        3
+      ]
+    ],
+    "action/eef_action_raw/quat": [
+      "action",
+      "float64",
+      [
+        4
+      ]
+    ],
+    "action/eef_action_raw/rpy": [
+      "action",
+      "float64",
+      [
+        3
+      ]
+    ],
+    "action/joint_action": [
+      "action",
+      "float64",
+      [
+        8
+      ]
+    ],
+    "action/waypoint_action": [
+      "action",
+      "float64",
+      [
+        7
+      ]
+    ],
+    "info/is_completed": [
+      "source",
+      "bool",
+      []
+    ],
+    "info/is_subgoal_boundary": [
+      "source",
+      "bool",
+      []
+    ],
+    "info/is_video_demo": [
+      "source",
+      "bool",
+      []
+    ],
+    "obs/eef_state": [
+      "state",
+      "float32",
+      [
+        6
+      ]
+    ],
+    "obs/eef_state_raw/pose": [
+      "state",
+      "float32",
+      [
+        3
+      ]
+    ],
+    "obs/eef_state_raw/quat": [
+      "state",
+      "float32",
+      [
+        4
+      ]
+    ],
+    "obs/eef_state_raw/rpy": [
+      "state",
+      "float32",
+      [
+        3
+      ]
+    ],
+    "obs/front_camera_extrinsic": [
+      "state",
+      "float32",
+      [
+        3,
+        4
+      ]
+    ],
+    "obs/front_rgb": [
+      "image",
+      "uint8",
+      [
+        256,
+        256,
+        3
+      ]
+    ],
+    "obs/gripper_state": [
+      "state",
+      "float32",
+      [
+        2
+      ]
+    ],
+    "obs/is_gripper_close": [
+      "state",
+      "bool",
+      []
+    ],
+    "obs/joint_state": [
+      "state",
+      "float32",
+      [
+        7
+      ]
+    ],
+    "obs/wrist_camera_extrinsic": [
+      "state",
+      "float32",
+      [
+        3,
+        4
+      ]
+    ],
+    "obs/wrist_rgb": [
+      "image",
+      "uint8",
+      [
+        256,
+        256,
+        3
+      ]
+    ],
+    "action/choice_action": [
+      "annotation",
+      "record",
+      []
+    ],
+    "info/grounded_subgoal": [
+      "annotation",
+      "record",
+      []
+    ],
+    "info/grounded_subgoal_online": [
+      "annotation",
+      "record",
+      []
+    ],
+    "info/simple_subgoal": [
+      "annotation",
+      "record",
+      []
+    ],
+    "info/simple_subgoal_online": [
+      "annotation",
+      "record",
+      []
+    ],
+    "annotation.tasks": [
+      "annotation",
+      "record",
+      []
+    ]
+  },
+  "pairs": [
+    {
+      "hdf5": "StopCube/episode_0",
+      "lerobot_episode_index": 600,
+      "steps": [
+        459,
+        459
+      ],
+      "state_equals_joint_state_and_first_gripper_state": true,
+      "actions_equal_joint_action_as_float32": true,
+      "is_demo_equals_is_video_demo": true,
+      "video_demo_steps": 0,
+      "exec_start_idx": [
+        0
+      ],
+      "task_among_task_goal": true,
+      "image_frames_equal": 459,
+      "wrist_image_frames_equal": 459,
+      "simple_subgoal_steps_different": 37,
+      "simple_subgoal_first_difference": {
+        "step": 422,
+        "hdf5": "All tasks completed",
+        "lerobot": "press the button to stop the cube on the target"
+      },
+      "grounded_subgoal_steps_different": 0,
+      "simple_subgoal_online_steps_different": 0,
+      "grounded_subgoal_online_steps_different": 0
+    },
+    {
+      "hdf5": "StopCube/episode_1",
+      "lerobot_episode_index": 601,
+      "steps": [
+        186,
+        186
+      ],
+      "state_equals_joint_state_and_first_gripper_state": true,
+      "actions_equal_joint_action_as_float32": true,
+      "is_demo_equals_is_video_demo": true,
+      "video_demo_steps": 0,
+      "exec_start_idx": [
+        0
+      ],
+      "task_among_task_goal": true,
+      "image_frames_equal": 186,
+      "wrist_image_frames_equal": 186,
+      "simple_subgoal_steps_different": 36,
+      "simple_subgoal_first_difference": {
+        "step": 150,
+        "hdf5": "All tasks completed",
+        "lerobot": "press the button to stop the cube on the target"
+      },
+      "grounded_subgoal_steps_different": 0,
+      "simple_subgoal_online_steps_different": 0,
+      "grounded_subgoal_online_steps_different": 0
+    },
+    {
+      "hdf5": "VideoUnmask/episode_0",
+      "lerobot_episode_index": 1500,
+      "steps": [
+        239,
+        239
+      ],
+      "state_equals_joint_state_and_first_gripper_state": true,
+      "actions_equal_joint_action_as_float32": true,
+      "is_demo_equals_is_video_demo": true,
+      "video_demo_steps": 66,
+      "exec_start_idx": [
+        66
+      ],
+      "task_among_task_goal": true,
+      "image_frames_equal": 239,
+      "wrist_image_frames_equal": 239,
+      "simple_subgoal_steps_different": 12,
+      "simple_subgoal_first_difference": {
+        "step": 227,
+        "hdf5": "All tasks completed",
+        "lerobot": "pick up the container that hides the blue cube"
+      },
+      "grounded_subgoal_steps_different": 0,
+      "simple_subgoal_online_steps_different": 0,
+      "grounded_subgoal_online_steps_different": 0
+    },
+    {
+      "hdf5": "VideoUnmask/episode_1",
+      "lerobot_episode_index": 1501,
+      "steps": [
+        225,
+        225
+      ],
+      "state_equals_joint_state_and_first_gripper_state": true,
+      "actions_equal_joint_action_as_float32": true,
+      "is_demo_equals_is_video_demo": true,
+      "video_demo_steps": 66,
+      "exec_start_idx": [
+        66
+      ],
+      "task_among_task_goal": true,
+      "image_frames_equal": 225,
+      "wrist_image_frames_equal": 225,
+      "simple_subgoal_steps_different": 7,
+      "simple_subgoal_first_difference": {
+        "step": 218,
+        "hdf5": "All tasks completed",
+        "lerobot": "pick up the container that hides the green cube"
+      },
+      "grounded_subgoal_steps_different": 0,
+      "simple_subgoal_online_steps_different": 0,
+      "grounded_subgoal_online_steps_different": 0
+    }
+  ]
+}
