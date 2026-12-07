@@ -1,7 +1,6 @@
 import io
 import json
 import tarfile
-import zipfile
 
 import h5py
 import numpy as np
@@ -125,23 +124,20 @@ def test_domino_task_configs_name_their_dynamic_level(tmp_path):
     source = families["domino"].release("official").source("all")
     assert source.backend == "robotwin-files" and source.repo == "H-EmbodVis/DOMINO"
     assert source.location == "hf/H-EmbodVis/DOMINO/dataset"
-    assert layout_metadata("stamp_seal/ARX-X5_randomized_level3_200.zip") == {
+    assert layout_metadata("stamp_seal/ARX-X5_randomized_level3_200") == {
         "robotwin_task": "stamp_seal",
         "robotwin_config": "ARX-X5_randomized_level3_200",
         "robotwin_embodiment": "ARX-X5",
         "robotwin_split": "randomized",
         "robotwin_level": 3,
     }
-    assert "robotwin_level" not in layout_metadata("adjust_bottle/aloha-agilex_clean_50.zip")
+    assert "robotwin_level" not in layout_metadata("adjust_bottle/aloha-agilex_clean_50")
     root = tmp_path / "dataset"
     for config in ("aloha-agilex_clean_level1_50", "aloha-agilex_clean_level2_50"):
-        path = root / "adjust_bottle" / f"{config}.zip"
+        path = root / "adjust_bottle" / config / "data/episode0.hdf5"
         path.parent.mkdir(parents=True, exist_ok=True)
-        buffer = io.BytesIO()
-        with h5py.File(buffer, "w") as file:
+        with h5py.File(path, "w") as file:
             file["joint_action/vector"] = np.zeros((3, 14))
-        with zipfile.ZipFile(path, "w") as archive:
-            archive.writestr(f"{config}/data/episode0.hdf5", buffer.getvalue())
     opened = families["domino"].release("official").select(path=root)
     assert opened.table().column("name").to_pylist() == ["all"]
     collection = opened["all"]

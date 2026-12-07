@@ -1,5 +1,5 @@
 from ._papers import LEROBOT, VLACT, hub
-from .model import Family, Release, Source, Transformation
+from .model import Family, Release, Source, Transformation, Unpack
 
 TASKS = (  # the 50 RoboTwin 2.0 benchmark tasks
     "adjust_bottle", "beat_block_hammer", "blocks_ranking_rgb", "blocks_ranking_size", "click_alarmclock",
@@ -34,15 +34,15 @@ FAMILY = Family(
         Release(
             "official",
             "robotwin-native",
-            "The authors' native data: one ZIP of per-episode HDF5 files and instructions per task and "
-            "configuration (`<task>/<embodiment>_<clean|randomized>_<count>.zip`). Source JPEGs decode to RGB; "
-            "controller semantics stay native.",
+            "The authors' native data: per-episode HDF5 files and instructions, published as one ZIP per task and "
+            "configuration (`<task>/<embodiment>_<clean|randomized>_<count>.zip`) and unpacked by `download` into "
+            "`<task>/<configuration>/`. Source JPEGs decode to RGB; controller semantics stay native.",
             hub(*_ROBOTWIN),
-            {"all": Source("robotwin-files", *_ROBOTWIN, "dataset")},
-            coverage="Opens the task/config ZIPs present locally; include= selects some, and a downloaded selection "
-            "takes exactly one. The benchmark's fixed training set is the 50 clean aloha-agilex demonstrations "
-            "per task (`*/aloha-agilex_clean_50.zip`); the randomized archives and other embodiments are additional "
-            "data.",
+            {"all": Source("robotwin-files", *_ROBOTWIN, "dataset", unpack=Unpack("zip-files", "dataset"))},
+            coverage="Opens the task/configuration directories present locally; include= selects some, and a "
+            "downloaded selection takes exactly one. The benchmark's fixed training set is the 50 clean aloha-agilex "
+            "demonstrations per task (`*/aloha-agilex_clean_50`); the randomized archives and other embodiments are "
+            "additional data.",
         ),
         Release(
             "lerobot-unified",

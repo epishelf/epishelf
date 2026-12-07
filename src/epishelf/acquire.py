@@ -26,6 +26,7 @@ if TYPE_CHECKING:
 ACQUISITION = "epishelf-acquisition.json"  # the files fetched by download_files, with their hashes
 UNPACKERS = {  # Unpack.kind -> (module, function) unpacking whole downloads of such sources, imported when used
     "molmobot-shards": ("unpackers", "unpack_molmobot"),
+    "zip-files": ("unpackers", "unpack_zip_files"),
 }
 MIRROR = ".epishelf-mirror.json"  # at a mirrored repository's root: {path: content hash} of the files mirror wrote
 

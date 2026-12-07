@@ -24,7 +24,7 @@ release.download(
     ["all"],
     local_dir=path,
     episodes=[0],
-    include=["adjust_bottle/aloha-agilex_clean_level1_50.zip"],
+    include=["adjust_bottle/aloha-agilex_clean_level1_50"],
     max_bytes=64 << 20,
 )
 episode = release.load("all", path=path)[0]
@@ -38,11 +38,13 @@ episode["joint_action/vector"]  # aloha-agilex: 14-D, per arm 6 joints then the 
 | --- | --- | --- | --- | --- | --- |
 | `official` | robotwin-native | `all` | [H-EmbodVis/DOMINO](https://huggingface.co/datasets/H-EmbodVis/DOMINO/tree/8da54aa2e08b5b4d691ba79822c92f669144de83/dataset) | [sampled](#checks) | — |
 
-- `official`: Dynamic manipulation tasks in RoboTwin's native layout: `<task>/<embodiment>_<clean|randomized>_level<k>_<count>.zip` (35 tasks, five embodiments, levels 1-3).
+- `official`: Dynamic manipulation tasks in RoboTwin's native layout: `<task>/<embodiment>_<clean|randomized>_level<k>_<count>.zip` (35 tasks, five embodiments, levels 1-3), unpacked by `download` into `<task>/<archive name>/`.
 <!-- /generated:releases -->
 
-`all` reads the archives under `dataset/` in the local mirror; `include=` selects archives by relative path or glob,
-e.g. `"*/aloha-agilex_clean_level1_50.zip"`. Episode metadata adds `robotwin_task`, `robotwin_config`,
+`download` unpacks each archive into `<task>/<archive name>/` (the archive's own top-level folder leaves the count
+out, e.g. `ARX-X5_clean_level1`; the directory keeps the archive's name). `all` reads the directories under
+`dataset/` in the local mirror; `include=` selects them by relative path or glob, e.g.
+`"*/aloha-agilex_clean_level1_50"`. Episode metadata adds `robotwin_task`, `robotwin_config`,
 `robotwin_embodiment`, `robotwin_split` and `robotwin_level`, so collections filter on them. Each episode holds the
 RoboTwin native fields: `joint_action/*`, `endpose/*` and the cameras (`observation/<camera>/rgb`, 240×320, with
 intrinsics and extrinsics per step; aloha-agilex has `head`, `front`, `left` and `right`, the sampled ARX-X5 archive
@@ -50,8 +52,8 @@ no `front`), plus the instruction file. The archives' `_traj_data/` and `video/`
 
 ## Caveats
 
-- RoboTwin's [native-reader caveats](robotwin2.md#caveats) apply: preparation extracts the selected HDF5 files and
-  instructions, and opening a ZIP directly buffers one decompressed episode per worker.
+- RoboTwin's [native-reader caveats](robotwin2.md#caveats) apply: downloading selected episodes takes their HDF5
+  files and instructions only, and the archives are not read in place.
 - Units and the timing of `joint_action` relative to the observations are as in RoboTwin and are not converted.
 
 ## Published use and results

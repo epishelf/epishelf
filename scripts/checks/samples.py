@@ -29,7 +29,7 @@ PROJECT = Path(__file__).resolve().parents[2]
 ARTIFACTS = PROJECT / "artifacts"
 MiB = 1024**2
 ROBOTWIN = release("robotwin2/official")
-DUMP_BIN = "dump_bin_bigbin/aloha-agilex_clean_50.zip"
+DUMP_BIN = "dump_bin_bigbin/aloha-agilex_clean_50"
 SELECTED = (  # cataloged collections read from their local mirrors
     "libero/nvidia/spatial",
     "robocasa/davian-h50/all",
@@ -53,8 +53,8 @@ def _checked(dataset, episodes=(0,)):
     return report
 
 
-def _robotwin_zip(file):
-    """One native task/config ZIP of the RoboTwin mirror, read directly."""
+def _robotwin_config(file):
+    """One unpacked task/config directory of the RoboTwin mirror."""
     return ROBOTWIN.source("all").local_path() / file
 
 
@@ -125,7 +125,7 @@ def lifecycle():
         }
     }
     for address, files in (
-        ("robotwin2/official/all", ["adjust_bottle/aloha-agilex_clean_50.zip", DUMP_BIN]),
+        ("robotwin2/official/all", ["adjust_bottle/aloha-agilex_clean_50", DUMP_BIN]),
         ("robocerebra/official/all", ["coffee_table/case1/demo.hdf5", "kitchen_table/case1/demo.hdf5"]),
     ):
         dataset = load(address, include=files)
@@ -134,11 +134,11 @@ def lifecycle():
 
 
 def robotwin():
-    """reports/robotwin-task-selectors.json: two native task/config ZIPs read, selection equal to reads."""
+    """reports/robotwin-task-selectors.json: two native task/config directories read, selection equal to reads."""
     reports = {}
     for task in ("adjust_bottle", "dump_bin_bigbin"):
-        file = f"{task}/aloha-agilex_clean_50.zip"
-        dataset = RobotDataset.open(_robotwin_zip(file), backend="robotwin", episodes=[0])
+        file = f"{task}/aloha-agilex_clean_50"
+        dataset = RobotDataset.open(_robotwin_config(file), backend="robotwin", episodes=[0])
         report = _checked(dataset)
         episode = dataset[0]
         key = next(k for k, stream in episode.streams.items() if stream.spec.kind == "action")
@@ -153,7 +153,7 @@ def robotwin():
 
 def semantics():
     """reports/semantic-time-preparation.json: CALVIN action derivation, a LIBERO physical-time view, a prepared
-    RoboTwin selection against its ZIP, and Cortex BEHAVIOR media preparation."""
+    RoboTwin selection against its directory, and Cortex BEHAVIOR media preparation."""
     result = {}
     dataset = RobotDataset.open(ARTIFACTS / "calvin-debug-validation", profile=CALVIN_OFFICIAL)
     episode = dataset[0]
@@ -191,7 +191,7 @@ def semantics():
         f"{ROBOTWIN.address}/all", ARTIFACTS / "robotwin-selected", episodes=[0], archive=DUMP_BIN, max_bytes=128 * MiB
     )
     selected = RobotDataset.open(path)
-    native = RobotDataset.open(_robotwin_zip(DUMP_BIN), backend="robotwin", episodes=[0])
+    native = RobotDataset.open(_robotwin_config(DUMP_BIN), backend="robotwin", episodes=[0])
     assert selected[0].id == native[0].id
     for key in selected[0].streams:
         for i in (0, len(selected[0][key]) - 1):

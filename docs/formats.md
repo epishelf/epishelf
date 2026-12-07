@@ -10,7 +10,7 @@ annotation layers; and how media is decoded.
 | --- | --- | --- | --- |
 | LeRobot v2.x and v3.0: Parquet with MP4 video or embedded images | `lerobot` | as published; files published inside tars are unpacked for selected episodes | LIBERO, DROID, RoboDojo, RoboCasa, MolmoAct2's exports |
 | Robomimic-style HDF5: `data/demo_*` or `traj_*` groups | `hdf5`, `hdf5-files` | as published | ManiSkill, RoboCerebra |
-| RoboTwin native: task/config ZIPs or extracted trees of HDF5 episodes | `robotwin`, `robotwin-files` | ZIPs as published, still read through the ZIP (being moved to unpacked trees) | RoboTwin 2.0, DOMINO |
+| RoboTwin native: per-episode HDF5 files in `<task>/<config>/` directories | `robotwin`, `robotwin-files` | ZIPs, unpacked by `download` into a directory per archive | RoboTwin 2.0, DOMINO |
 | CALVIN recording directories (NPZ per frame) | `calvin` | unpacked from the upstream ZIP for selected episodes | CALVIN |
 | AgiBot World 2026 LeRobot datasets | `agibot2026` | unpacked from the tar.gz archives for selected episodes | AgiBot World |
 | Cortex annotation JSONL | `cortex` | as published; media unpacked from task tars for selected episodes | Cortex |
@@ -34,7 +34,7 @@ not take is an error that lists those it does.
 | `brcd` | `mapping`: a dict or JSON path (default: the dataset's `mapping.json`); `random_access` |
 | `hdf5` | `profile`: a semantic profile (`maniskill/pickcube-motionplanning@1`) |
 | `hdf5-files`, `robotwin-files` | `include`: paths or glob patterns under the root; `max_open_readers`; `opened` |
-| `robotwin` | `max_episode_bytes`: the largest episode buffered from a ZIP |
+| `robotwin` | none |
 | `calvin` | `profile` (`calvin/official@1`); `trust_pickle`: load the pickled language annotations |
 | `robochallenge` | `release`: the camera layout; `repo`: the repository named in episode IDs |
 | `cortex` | `media_root`, `video_keys`, `robotwin_root`, `limit` |
@@ -139,7 +139,7 @@ decoded RGB images losslessly. Neither requires a source-specific conversion com
 epishelf convert ./dataset ./brcd --stream cam --stream action --encoding copy
 ```
 
-`--include` selects files of a `robotwin-files` or `hdf5-files` source by relative path or glob pattern
+`--include` selects the task/config directories of a `robotwin-files` source or the files of an `hdf5-files` one by relative path or glob pattern
 (`include=` in Python); a pattern that matches nothing is an error. Use stream names declared by the source. The output
 always has `mapping.json`, Arrow tables, media packs and a conversion receipt: one BRCD dataset, whatever the number of
 workers. Selecting streams is explicit; this output represents the selected data, not a byte-for-byte archive of source

@@ -1,11 +1,9 @@
-"""RoboTwin 2 native ZIP episodes, with bounded worker-local HDF5 buffers."""
+"""RoboTwin 2 native episodes: per-episode HDF5 files of an unpacked task/config directory."""
 
 from __future__ import annotations
 
 import json
-import os
 import re
-import zipfile
 from collections.abc import Iterable
 from functools import partial
 from io import BytesIO
@@ -25,26 +23,19 @@ if TYPE_CHECKING:
 
 
 class RoboTwinReader(Reader):
-    def __init__(
-        self, path: PathLike, *, max_episode_bytes: int = 128 * 1024 * 1024, episodes: Iterable[int] | None = None
-    ) -> None:
+    def __init__(self, path: PathLike, *, episodes: Iterable[int] | None = None) -> None:
         self.path = Path(path)
-        self.identity = self.path.stem
+        if not self.path.is_dir():
+            raise DataError(f"{self.path}: RoboTwin episodes are read from an unpacked directory, not an archive")
+        self.identity = self.path.name
         selection = self.path / SELECTION
         if selection.is_file():
             self.identity = json.loads(selection.read_text()).get("source_archive_stem", self.identity)
-        self.max_episode_bytes = max_episode_bytes
-        if self.path.is_dir():
-            self.members = sorted(
-                str(p.relative_to(self.path))
-                for p in self.path.rglob("episode*.hdf5")
-                if re.search(r"/data/episode\d+\.hdf5$", str(p))
-            )
-        else:
-            with zipfile.ZipFile(path) as archive:
-                self.members = [
-                    i.filename for i in archive.infolist() if re.search(r"/data/episode\d+\.hdf5$", i.filename)
-                ]
+        self.members = sorted(
+            str(p.relative_to(self.path))
+            for p in self.path.rglob("episode*.hdf5")
+            if re.search(r"(^|/)data/episode\d+\.hdf5$", str(p.relative_to(self.path)))
+        )
         self.members.sort(key=lambda n: int(_number(n)))
         # Episode numbers restart in every task/config directory (`<config>/data/episodeN.hdf5`). One directory: IDs
         # are `<identity>/N`, as always. Several (an extracted tree spanning tasks or splits): `<directory>/N`, the
@@ -60,41 +51,9 @@ class RoboTwinReader(Reader):
                     raise DataError(f"Unknown or ambiguous RoboTwin source episode: {eid}")
                 selected.append(matches[0])
             self.members = selected
-        self._reset()
 
-    def _reset(self) -> None:
-        self.pid: int = os.getpid()
-        self.cached_name: str | None = None
-        self.cached_bytes: bytes | None = None
-
-    def __getstate__(self) -> dict[str, object]:
-        return {
-            "path": self.path,
-            "identity": self.identity,
-            "members": self.members,
-            "containers": self.containers,
-            "max_episode_bytes": self.max_episode_bytes,
-        }
-
-    def __setstate__(self, state: dict[str, object]) -> None:
-        self.__dict__.update(state)
-        self._reset()
-
-    def _buffer(self, member: str) -> Path | BytesIO:
-        if self.path.is_dir():
-            return safe_target(self.path, member)
-        if self.pid != os.getpid():
-            self._reset()
-        if self.cached_name != member:
-            with zipfile.ZipFile(self.path) as archive:
-                if archive.getinfo(member).file_size > self.max_episode_bytes:
-                    raise DataError(
-                        f"{member}: exceeds {self.max_episode_bytes}-byte episode buffer; explicitly extract this episode for HDF5 access"
-                    )
-                self.cached_bytes = archive.read(member)
-            self.cached_name = member
-        assert self.cached_bytes is not None  # read with cached_name
-        return BytesIO(self.cached_bytes)
+    def _buffer(self, member: str) -> Path:
+        return safe_target(self.path, member)
 
     def __len__(self) -> int:
         return len(self.members)
@@ -154,7 +113,7 @@ class RoboTwinReader(Reader):
             f.visititems(visit)
         eid = _number(member)
         metadata: dict[str, JSON] = {
-            "archive": str(self.path),
+            "directory": str(self.path),
             "member": member,
             "inventory": inventory,
             "constants": constants,
@@ -162,14 +121,9 @@ class RoboTwinReader(Reader):
             "source_episode_index": int(eid),
         }
         name = str(PurePosixPath(member).parent.parent / "instructions" / f"episode{eid}.json")
-        if self.path.is_dir():
-            path = safe_target(self.path, name)
-            if path.is_file():
-                metadata["instructions"] = json.loads(path.read_text())
-        else:
-            with zipfile.ZipFile(self.path) as archive:
-                if name in archive.namelist():
-                    metadata["instructions"] = json.loads(archive.read(name))
+        path = safe_target(self.path, name)
+        if path.is_file():
+            metadata["instructions"] = json.loads(path.read_text())
         lengths = {len(stream) for stream in streams.values()}
         if "instructions" in metadata and len(lengths) == 1 and min(lengths) > 0:
             # One instruction file per episode: a record over the whole episode, on the step clock.
@@ -211,13 +165,13 @@ _CONFIG = re.compile(
 
 
 def layout_metadata(relative: str) -> dict[str, str | int | None]:
-    """Task, config, embodiment and split named by an upstream archive path `<task>/<config>.zip` (configs are
+    """Task, config, embodiment and split named by an unpacked archive's directory `<task>/<config>` (configs are
     `<embodiment>_<clean|randomized>_<count>` or `demo_<clean|randomized>`; DOMINO's
     `<embodiment>_<clean|randomized>_level<k>_<count>` also gives `robotwin_level`); {} for other paths."""
     parts = PurePosixPath(relative).parts
-    if len(parts) != 2 or not parts[1].endswith(".zip"):
+    if len(parts) != 2:
         return {}
-    config = parts[1].removesuffix(".zip")
+    config = parts[1]
     match = _CONFIG.fullmatch(config)
     if match is None:
         return {}

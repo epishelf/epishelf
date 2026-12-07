@@ -119,8 +119,7 @@ def test_native_depth_preserves_values_and_separates_cache(tmp_path):
         reader.frames_played_at(path, [0], pixel_format="gray12le")[0]
 
 
-def test_robotwin_zip_rgb(tmp_path):
-    import zipfile
+def test_robotwin_rgb(tmp_path):
     from io import BytesIO
 
     import h5py
@@ -133,24 +132,16 @@ def test_robotwin_zip_rgb(tmp_path):
     legacy, marked = BytesIO(), BytesIO()
     Image.fromarray(rgb[..., ::-1]).save(legacy, format="JPEG")  # what cv2.imencode(rgb) writes
     Image.fromarray(rgb).save(marked, format="JPEG", comment=b"XPL-RGB1")
-    payload = BytesIO()
-    with h5py.File(payload, "w") as f:
+    (tmp_path / "task/config/data").mkdir(parents=True)
+    with h5py.File(tmp_path / "task/config/data/episode0.hdf5", "w") as f:
         f.create_dataset("observation/head_camera/rgb", data=np.asarray([legacy.getvalue(), marked.getvalue()]))
         f.create_dataset("joint_action/vector", data=np.ones((2, 14)))
-    archive = tmp_path / "task.zip"
-    with zipfile.ZipFile(archive, "w") as z:
-        z.writestr("config/data/episode0.hdf5", payload.getvalue())
-    ds = RobotDataset.open(archive, backend="robotwin")
+    ds = RobotDataset.open(tmp_path / "task", backend="robotwin")
     frames = ds[0]["observation/head_camera/rgb"]
     assert frames[1].shape == (12, 16, 3)
     for frame in frames:
         assert frame[..., 0].mean() > 150 and frame[..., 2].mean() < 50
     assert ds[0]["joint_action/vector"][0].shape == (14,)
-    too_small = RobotDataset.open(archive, backend="robotwin", max_episode_bytes=1)
-    indexed = too_small.collection(source="fixture/robotwin", revision="1")
-    assert len(indexed) == 1  # Index does not decompress the episode container.
-    with pytest.raises(DataError):
-        too_small[0]
 
 
 def _read_in_child(reader, path, queue):

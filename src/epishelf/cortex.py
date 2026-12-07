@@ -72,10 +72,8 @@ class CortexReader(Reader):
         if self.robotwin_root is not None:
             from .robotwin import RoboTwinReader
 
-            path = resolve_within(
-                self.robotwin_root, row["task_id"] + ".zip", "Task path escapes RoboTwin source root"
-            )
-            if not path.is_file():
+            path = resolve_within(self.robotwin_root, row["task_id"], "Task path escapes RoboTwin source root")
+            if not path.is_dir():
                 raise MissingSourceError(f"Unreleased or missing exact RoboTwin configuration: {path}")
             if self._robotwin_reader is None or self._robotwin_reader.path != path:
                 self._robotwin_reader = RoboTwinReader(path)

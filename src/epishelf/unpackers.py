@@ -1,6 +1,7 @@
 """Unpackers of whole downloads (`UNPACKERS` in acquire.py): sources shipped inside packaging are unpacked into the
 publisher's own file layout, which readers then read. MolmoBot-Data ships per-house tars compressed with zstd, packed
-into shard tars; they are unpacked as the publisher's bulk_download.py does, into `<config>/part<N>/<split>/`."""
+into shard tars; they are unpacked as the publisher's bulk_download.py does, into `<config>/part<N>/<split>/`. A
+directory of ZIP archives (RoboTwin 2.0, DOMINO) becomes a directory per archive."""
 
 from __future__ import annotations
 
@@ -13,6 +14,7 @@ import shutil
 import tarfile
 import tempfile
 import threading
+import zipfile
 from collections.abc import Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from contextlib import AbstractContextManager
@@ -23,7 +25,7 @@ from typing import TYPE_CHECKING, Any
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from .acquire import _download_verified, glob_match, hub_files
+from .acquire import _download_verified, _hash, glob_match, hub_files, hub_folder
 from .core import DataError
 from .fsio import safe_name, safe_target
 from .rangeio import range_stream
@@ -409,4 +411,118 @@ def _publish(
             "part": row["part"],
             "files": {f"{prefix}/{name}": size for name, size in sorted(files.items())},
         },
+    )
+
+
+def unpack_zip_files(
+    sources: Mapping[str, Source],
+    root: Path,
+    *,
+    max_bytes: int | None,
+    include: Sequence[str] | None,
+    exclude: Sequence[str] | None,
+    dry_run: bool,
+    max_workers: int,
+) -> dict[str, JSON]:
+    """Plan, then unpack, the ZIP archives under each source's path: `<a>/<b>.zip` becomes the directory `<a>/<b>/`,
+    holding the archive's single top-level directory's files (whatever that directory is called) or, without one, its
+    members. `include` / `exclude` are globs on `<a>/<b>`. Each archive is downloaded whole, checked against its Hub
+    hash and its members' CRCs, unpacked beside the mirror and renamed into place; `max_bytes` bounds the bytes
+    downloaded."""
+    matched: set[str] = set()
+    collections: list[dict[str, JSON]] = []
+    work: list[tuple[Source, Path, _Receipt, str, Any]] = []
+    for label, source in sources.items():
+        assert source.revision is not None  # a Hub source
+        local = source.local_path(root)
+        receipt = _receipt(local, "zip", source)
+        selected = []
+        for name, entry in sorted(hub_folder(source.repo, source.revision, source.prefix).items()):
+            if not name.endswith(".zip"):
+                continue
+            key = name.removeprefix(source.prefix).removesuffix(".zip")
+            hits = {g for g in include if glob_match(key, g)} if include is not None else {""}
+            matched |= hits - {""}
+            if hits and not any(glob_match(key, g) for g in exclude or ()):
+                if entry.size is None:
+                    raise DataError(f"{label}: upstream size of {name} is unknown")
+                selected.append((key, entry))
+        present = [
+            key
+            for key, entry in selected
+            if receipt.packages.get(key, {}).get("hash") == _hash(entry) and (local / key).is_dir()
+        ]
+        work += [(source, local, receipt, key, entry) for key, entry in selected if key not in present]
+        collections.append(
+            {
+                "collection": label,
+                **source.identity,
+                "local": str(local),
+                "files": len(selected),
+                "bytes": sum(entry.size for _, entry in selected),
+                "present_files": len(present),
+            }
+        )
+    if include is not None and set(include) - matched:
+        raise ValueError(f"No archive matches {sorted(set(include) - matched)}")
+    if not sum(c["files"] for c in collections):
+        raise DataError("No ZIP archive in the selection")
+    download = sum(entry.size for *_, entry in work)
+    plan: dict[str, JSON] = {
+        "root": str(root),
+        "collections": collections,
+        "files": sum(c["files"] for c in collections),
+        "bytes": sum(c["bytes"] for c in collections),
+        "present_files": sum(c["present_files"] for c in collections),
+        "download_files": len(work),
+        "download_bytes": download,
+        "max_bytes": max_bytes,
+        "dry_run": dry_run,
+    }
+    if dry_run:
+        return plan
+    if max_bytes is not None and download > max_bytes:
+        raise DataError(f"Unpacking needs {download} bytes downloaded, exceeding max_bytes {max_bytes}; nothing was "
+                        "downloaded")  # fmt: skip
+    pool = ThreadPoolExecutor(max_workers)
+    try:
+        for future in as_completed([pool.submit(_unpack_zip, *item) for item in work]):
+            future.result()  # the first failure to finish cancels what has not started
+    finally:
+        pool.shutdown(wait=True, cancel_futures=True)
+        for local in {item[1] for item in work}:
+            shutil.rmtree(local / RECEIPTS / "partial", ignore_errors=True)
+    return plan
+
+
+def _unpack_zip(source: Source, local: Path, receipt: _Receipt, key: str, entry: Any) -> None:
+    """Download one archive (hash checked), unpack it into a temporary directory (CRCs checked as members are read),
+    rename that to `local/key` (replacing what an unrecorded earlier attempt left) and record it."""
+    assert source.revision is not None  # a Hub source
+    staged = local / RECEIPTS / "partial" / key
+    shutil.rmtree(staged, ignore_errors=True)
+    try:
+        _download_verified(source.repo, source.revision, entry, staged / "archive")
+        files = total = 0
+        with zipfile.ZipFile(staged / "archive" / entry.path) as archive:
+            members = [i for i in archive.infolist() if not i.is_dir()]
+            tops = {i.filename.split("/", 1)[0] for i in members}
+            nested = len(tops) == 1 and all("/" in i.filename for i in members)
+            for info in members:
+                name = info.filename.split("/", 1)[1] if nested else info.filename
+                target = safe_target(staged / "files", name)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                with archive.open(info) as opened, target.open("wb") as out:
+                    shutil.copyfileobj(opened, out, _BLOCK)
+                files, total = files + 1, total + info.file_size
+        if not files:
+            raise DataError(f"{entry.path}: no files")
+        target = local / key
+        shutil.rmtree(target, ignore_errors=True)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        os.replace(staged / "files", target)
+    finally:
+        shutil.rmtree(staged, ignore_errors=True)
+    receipt.save(
+        key, {"archive": entry.path, "hash": _hash(entry), "size": entry.size, "files": files, "bytes": total}
     )

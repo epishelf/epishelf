@@ -62,7 +62,7 @@ epishelf.download("libero/ipec-no-noops")  # four suites, 1.9 GB
 ```
 
 ```sh
-epishelf download robotwin2/official/all --include "*/aloha-agilex_clean_50.zip"  # 50 archives, 23.8 GB
+epishelf download robotwin2/official/all --include "*/aloha-agilex_clean_50"  # 50 archives, 23.8 GB, unpacked
 ```
 
 It plans first and returns the plan: each collection's files, bytes and local path, and what is already present.
@@ -101,16 +101,17 @@ transactions. `episodes` and `local_dir` go together: a partial copy in the mirr
 whole collection belongs in the mirror. A selection has no dry run.
 
 Loading a prepared selection checks that it was prepared from the same source (repository, revision and path): a name
-is not identity. Collections of files (RoboTwin and DOMINO task/config ZIPs, RoboCerebra cases) read the files present
-locally, `include=` selects some by path or glob, and a downloaded selection takes exactly one archive path there:
+is not identity. Collections of files or directories (RoboTwin and DOMINO task/configuration directories, RoboCerebra
+cases) read those present locally, `include=` selects some by path or glob, and a downloaded selection takes exactly
+one there:
 
 ```python
-epishelf.load("robotwin2/official/all", include=["adjust_bottle/*.zip"])
+epishelf.load("robotwin2/official/all", include=["adjust_bottle/*"])
 epishelf.download(
     "robotwin2/official/all",
     episodes=[0],
     local_dir="data/adjust",
-    include=["adjust_bottle/aloha-agilex_clean_50.zip"],
+    include=["adjust_bottle/aloha-agilex_clean_50"],
 )
 ```
 
@@ -120,8 +121,8 @@ records them in `dataset.spec["excluded"]` (and conversion receipts carry it); `
 a verified recipe (Cortex).
 
 `RobotDataset.open(path)` reads a local dataset without the catalog: a LeRobot v2/v3 root, a BRCD dataset, a CALVIN
-recording directory or an HDF5 file are detected; give `backend=` for others (`robotwin` for a native ZIP or extracted
-tree, `cortex` for annotation JSONL, `robotwin-files` / `hdf5-files` for a directory of archives). A prepared
+recording directory or an HDF5 file are detected; give `backend=` for others (`robotwin` for an unpacked RoboTwin
+directory, `cortex` for annotation JSONL, `robotwin-files` / `hdf5-files` for a directory of those). A prepared
 destination opens with its recorded backend and options. `episodes=` selects episodes, `layers=` the annotation layers
 stored with a BRCD dataset (default `("source",)`), and other keywords are the reader's options
 ([formats](formats.md#sources-read-as-published)).
@@ -327,7 +328,7 @@ from epishelf import Mixture
 
 suites = epishelf.release("libero/ipec-no-noops").select(["spatial", "object"])  # local mirrors
 libero = suites["spatial"] | suites["object"]
-clean = ["*/aloha-agilex_clean_50.zip"]  # the clean demonstrations: the standard training set
+clean = ["*/aloha-agilex_clean_50"]  # the clean demonstrations: the standard training set
 robotwin = epishelf.select(["robotwin2/official/all"], include=clean)["robotwin2/official/all"]
 views = {  # each component keeps its own streams and chunk length
     "libero": libero.dataset().view(anchor="action", offsets={"action": range(16)}, boundary="clamp"),

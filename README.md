@@ -73,7 +73,7 @@ Other benchmarks read the same way, with their own stream names:
 
 ```python
 address = "robotwin2/official/all"
-archive = ["adjust_bottle/aloha-agilex_clean_50.zip"]
+archive = ["adjust_bottle/aloha-agilex_clean_50"]
 epishelf.download(address, episodes=[0], local_dir="data/robotwin", include=archive)
 robotwin = epishelf.load(address, path="data/robotwin")
 view = robotwin.view(anchor="joint_action/vector", offsets={"joint_action/vector": range(50)}, boundary="clamp")
@@ -122,7 +122,7 @@ Releases of any families mix by explicit weights; the manifest records what was 
 ```python
 from epishelf import Mixture
 
-clean = ["*/aloha-agilex_clean_50.zip"]  # the clean demonstrations: the standard training set
+clean = ["*/aloha-agilex_clean_50"]  # the clean demonstrations: the standard training set
 robotwin = epishelf.select(["robotwin2/official/all"], include=clean)["robotwin2/official/all"]
 views = {  # each component keeps its own streams and chunk length
     "libero": train.dataset().view(anchor="action", offsets={"action": range(16)}),
