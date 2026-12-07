@@ -5,7 +5,7 @@
 # [tool.uv.sources]
 # epishelf = { path = "../..", editable = true }
 # ///
-"""EgoSuite MCAP episodes converted by scripts/convert/egosuite.py against the same files read with the mcap library
+"""EgoSuite MCAP episodes converted by examples/convert/egosuite.py against the same files read with the mcap library
 and PyAV alone.
 
     uv run scripts/checks/egosuite.py --root DATA_ROOT --collection EgoStandard/mcap
@@ -39,7 +39,7 @@ from mcap_protobuf.decoder import DecoderFactory
 from epishelf import RobotDataset
 from epishelf.convert import RECEIPT
 
-CONVERT = PROJECT / "scripts/convert/egosuite.py"
+CONVERT = PROJECT / "examples/convert/egosuite.py"
 VIDEO = "/sensor/camera/head_left/video"
 RATE, SIZE, ENCODING = 20, (364, 480), "mp4/h264:crf=20:gop=10"
 BAD = "/annotation/bad_frame/pose/hand"

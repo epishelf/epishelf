@@ -117,9 +117,11 @@ buffer and may be read-only; copy before mutating returned values.
 
 ### Converting a dataset to BRCD
 
-Some layouts read slowly by step: a RoboTwin ZIP buffers a whole episode's HDF5 to read one step, CALVIN keeps one file
-per frame. Converting writes the opened episodes as a BRCD dataset (per-step rows), which reads fast both by episode
-and flat. It runs only when asked for; no reader converts on its own:
+Some layouts read slowly by step: RoboTwin keeps camera frames as JPEGs inside each episode's HDF5, CALVIN one file
+per frame, MolmoBot-Data its values as JSON rows. Converting writes the opened episodes as a BRCD dataset (per-step
+rows), which reads fast both by episode and flat. A format with no reader here (MCAP and other logs) is converted by
+your own code: the [examples](../examples/README.md) show how. Conversion runs only when asked for; no reader
+converts on its own:
 
 ```
 epishelf convert <address or path> <destination> [--backend B] [--stream S ...] [--rate HZ] [--encoding E]

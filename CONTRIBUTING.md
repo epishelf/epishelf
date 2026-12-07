@@ -13,8 +13,8 @@ repository.
   `tests/builders.py`; `-m "not slow"` skips multi-process conversion and wall-clock budgets.
 - `docs/`: catalog, usage, formats, design, one page per family (`docs/families/`) and per recipe
   (`docs/recipes/`).
-- `scripts/`: real-data checks (`checks/`), benchmarks (`bench/`), conversions (`convert/`) and maintenance
-  (`maintenance/`); see its index.
+- `scripts/`: real-data checks (`checks/`), benchmarks (`bench/`) and maintenance (`maintenance/`); see its index.
+- `examples/`: code to copy, not library code: conversions of formats Epishelf does not read (`convert/`).
 - `reports/`: the reports checks and documented numbers cite, not training data.
 - `artifacts/`, `data/`, `.venv/`: ignored local working data/environments.
 
@@ -77,7 +77,8 @@ to release commit hashes; Dependabot checks for action updates monthly. Ruff use
 First classify the source by the [design's three cases](docs/design.md#formats-packaging-and-readers): files
 addressable as published get a reader; packaging around them (tar, ZIP, zstd, gzip) is unpacked by `download` (an
 `Unpack` on the `Source`, an entry of `UNPACKERS` in `acquire.py`) and the reader reads the unpacked files; recording
-and logging formats get a conversion, not a reader. Never write a reader for a container.
+and logging formats get no reader: a conversion of one is an example under `examples/convert/`, not library code.
+Never write a reader for a container.
 
 Subclass `Reader` (`core.py`): `__len__` and `__getitem__`, plus only the capabilities the layout answers without
 opening episodes. Add one row to `BACKENDS` in `dataset.py` (and a rule to `DETECT` if a path identifies the layout);

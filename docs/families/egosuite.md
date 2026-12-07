@@ -19,7 +19,7 @@ converts a local copy to a BRCD dataset at the rate and size a trainer reads:
 
 ```bash
 hf buckets sync hf://buckets/LightwheelAI/EgoStandard/EgoStandard/mcap EgoStandard/mcap  # or `hf buckets cp` per file
-uv run scripts/convert/egosuite.py EgoStandard/mcap egostandard-20hz --rate 20 --size 364 480 --workers 8
+uv run examples/convert/egosuite.py EgoStandard/mcap egostandard-20hz --rate 20 --size 364 480 --workers 8
 ```
 
 ```python
