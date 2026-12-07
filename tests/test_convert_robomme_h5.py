@@ -1,0 +1,104 @@
+"""examples/convert/robomme_h5.py on a small file in RoboMME's layout: one HDF5 group per step."""
+
+import importlib.util
+import json
+from pathlib import Path
+
+import h5py
+import numpy as np
+import pyarrow as pa
+import pytest
+
+from epishelf import DataError, RobotDataset
+
+SCRIPT = Path(__file__).parents[1] / "examples/convert/robomme_h5.py"
+_spec = importlib.util.spec_from_file_location("convert_robomme_h5", SCRIPT)
+script = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(script)
+
+SUBGOALS = ["reach", "reach", "press", "press", "press"]
+
+
+def _write(path, episodes=(5, 3)):
+    rng = np.random.default_rng(0)
+    with h5py.File(path, "w") as f:
+        for e, steps in enumerate(episodes):
+            setup = f.create_group(f"episode_{e}/setup")
+            setup["seed"], setup["difficulty"] = 2000 + e, b"easy"
+            setup["task_goal"] = np.array([b"press the button", b"push the button"], dtype=object)
+            setup["front_camera_intrinsic"] = np.eye(3, dtype=np.float32)
+            for i in range(steps):
+                step = f.create_group(f"episode_{e}/timestep_{i}")
+                step["obs/front_rgb"] = rng.integers(0, 255, (16, 16, 3), dtype=np.uint8)
+                step["obs/front_depth"] = rng.integers(0, 3000, (16, 16, 1), dtype=np.int16)
+                step["obs/joint_state"] = rng.normal(size=7).astype(np.float32)
+                step["action/joint_action"] = rng.normal(size=8)
+                step["action/raw/quat"] = rng.normal(size=4).astype(np.float32 if i < 2 else np.float64)
+                step["info/is_video_demo"] = i < 2
+                step["info/simple_subgoal"] = SUBGOALS[i].encode()
+
+
+def _convert(tmp_path, *arguments):
+    source = tmp_path / "h5"
+    source.mkdir(exist_ok=True)
+    if not any(source.iterdir()):
+        _write(source / "record_dataset_PressButton.h5")
+    out = tmp_path / f"out{len(list(tmp_path.iterdir()))}"
+    script.main([str(source), str(out), "--encoding", "mkv/ffv1:gop=1", *arguments])
+    return source / "record_dataset_PressButton.h5", RobotDataset.open(out)
+
+
+def test_every_field_is_converted_under_its_path(tmp_path):
+    path, converted = _convert(tmp_path)
+    assert [converted[e].id for e in range(len(converted))] == ["PressButton/episode_0", "PressButton/episode_1"]
+    episode = converted[0]
+    with h5py.File(path) as f:
+        for key in (
+            "obs/front_rgb",
+            "obs/joint_state",
+            "action/joint_action",
+            "action/raw/quat",
+            "info/is_video_demo",
+        ):
+            source = np.stack([f[f"episode_0/timestep_{i}/{key}"][()] for i in range(5)])
+            read = np.stack(episode[key].read_many(range(5)))
+            assert read.dtype == source.dtype  # raw/quat: float32 on the first steps, float64 as a stream
+            np.testing.assert_array_equal(read, source)
+    assert {name: episode[name].spec.kind for name in ("obs/front_rgb", "obs/joint_state", "action/raw/quat")} == {
+        "obs/front_rgb": "image",
+        "obs/joint_state": "state",
+        "action/raw/quat": "action",
+    }
+    assert episode["action/raw/quat"].spec.semantics["source_dtypes"] == ["float32", "float64"]
+    runs = [(r.start, r.stop, r.payload["text"]) for r in episode["info/simple_subgoal"].records]
+    assert runs == [(0, 2, "reach"), (2, 5, "press")]
+    assert episode["annotation.tasks"].records[0].payload["tasks"] == ["press the button", "push the button"]
+    assert "obs/front_depth" not in episode.streams
+    receipt = json.loads((Path(converted.spec["path"]) / "epishelf-conversion.json").read_text())
+    assert receipt["source"]["not_converted"] == ["obs/front_depth"]
+    row = pa.ipc.open_stream(Path(converted.spec["path"]) / "episodes.arrow").read_all().to_pylist()[1]
+    assert (row["seed"], row["difficulty"], row["env_id"]) == (2001, "easy", "PressButton")
+
+
+def test_depth_and_an_episode_selection(tmp_path):
+    path, converted = _convert(tmp_path, "--depth", "--episodes", "PressButton/episode_1")
+    assert len(converted) == 1 and converted[0].id == "PressButton/episode_1"
+    depth = converted[0]["obs/front_depth"]
+    assert (depth.spec.units, depth.spec.dtype, depth.spec.shape) == ("mm", "int16", (16, 16, 1))
+    with h5py.File(path) as f:
+        np.testing.assert_array_equal(depth[2], f["episode_1/timestep_2/obs/front_depth"][()])
+
+
+def test_a_step_with_other_fields_is_an_error(tmp_path):
+    source = tmp_path / "h5"
+    source.mkdir()
+    _write(source / "record_dataset_PressButton.h5")
+    with h5py.File(source / "record_dataset_PressButton.h5", "a") as f:
+        f["episode_0/timestep_3/obs/extra"] = 1.0
+    with pytest.raises(DataError, match="timestep_3 does not hold the fields of timestep_0"):
+        script.RoboMME(source)[0]
+    with h5py.File(source / "record_dataset_PressButton.h5", "a") as f:
+        del f["episode_1/timestep_1/obs/joint_state"]
+        f["episode_1/timestep_1/obs/joint_state"] = np.arange(7)  # integers among floats: no dtype holds both
+    with pytest.raises(DataError, match=r"obs/joint_state is \['float32', 'int64'\] on different steps"):
+        script.RoboMME(source)[1]
