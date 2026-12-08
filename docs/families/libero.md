@@ -10,8 +10,8 @@ published in several conversions. For the LIBERO-Plus training corpus see [LIBER
 ## Start here
 
 Start with `epishelf`: IPEC's no-op-filtered four-suite export (`ipec-no-noops`, the data of the StarVLA and VLAct
-recipes) in BRCD, the same episodes, values and videos in eight files per suite instead of about 1,300, downloaded and
-read faster ([comparison](../../reports/brcd-releases.json)). Choose another release when reproducing a recipe that
+recipes) in BRCD, the same episodes, values and videos in eight files per suite instead of about 1,300, downloaded faster and
+read at least as fast ([comparison](../../reports/brcd-releases.json)). Choose another release when reproducing a recipe that
 names it; the recommendation does not make the releases equivalent.
 
 ```python

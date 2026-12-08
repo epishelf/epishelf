@@ -10,8 +10,8 @@ aloha-agilex demonstrations. [DOMINO](domino.md) publishes its data in the same 
 ## Start here
 
 Start with `epishelf`: the benchmark's fixed training set, the 50 clean aloha-agilex demonstrations of each task, as
-`starvla-clean` holds them (LeRobot v2.1, 4.0 GB) in one BRCD dataset of 11 files instead of 10,404, downloaded and read
-faster ([comparison](../../reports/brcd-releases.json)); an episode's task is in its ID. It holds the same 2,500
+`starvla-clean` holds them (LeRobot v2.1, 4.0 GB) in one BRCD dataset of 11 files instead of 10,404, downloaded faster and
+read at least as fast ([comparison](../../reports/brcd-releases.json)); an episode's task is in its ID. It holds the same 2,500
 episodes as the authors' clean archives: their joint vectors rounded to float32 ([comparison](#releases)), with
 `action[t]` the next step's joint vector. Take the native data
 (`official`) for the other embodiments, the domain-randomized demonstrations, every instruction of an episode or the

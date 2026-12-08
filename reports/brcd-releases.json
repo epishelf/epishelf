@@ -1,13 +1,13 @@
 {
   "script": "scripts/checks/brcd_releases.py",
-  "commit": "c71bc42811cdc78eaf43514bc8f700f80d785dea",
+  "commit": "f9175fc236f30a95604f6edcbb4ae2f969c0c5ca",
   "environment": {
     "epishelf": "0.3.0",
     "where": "one CPU-only job on an H100 node, 32 CPUs, data on a network filesystem"
   },
   "purpose": "Whether each maintained fine-tuning release's BRCD conversion on the Hub (libero/epishelf, robotwin2/epishelf, robodojo/epishelf) holds the same training windows and downloads and reads faster",
   "method": {
-    "reads": "RANDOM_ACCESS=1 SAMPLES=4000: 4,000 random training windows (16-step action chunk, every camera's current frame, the state) read by 1 process, then by 16 spawned processes; each process opens the dataset first and only its reads are timed; first and second pass. Windows compared: 100.",
+    "reads": "RANDOM_ACCESS=1 SAMPLES=4000: 4,000 random training windows (16-step action chunk, every camera's current frame, the state) read by 1 process, then by 16 spawned processes that each open the dataset, read once, and wait at a barrier; throughput is all reads over the span from the first timed read's start to the last one's end; first and second pass. Windows compared: 100.",
     "downloads": "Whole downloads to an empty directory with 16 parallel files: hf download of each source repository at its pinned revision (LIBERO: the four IPEC repositories, summed), and of the BRCD repository. RoboDojo's source time is the conversion job's own hf download of the same folder, with 32 parallel files.",
     "selected_episodes": "epishelf download <release>/<collection> --episodes, then every stream at the first, middle and last step and every record compared with the whole converted dataset."
   },
@@ -30,14 +30,14 @@
       "brcd_files": 8,
       "brcd_bytes": 638098281,
       "samples_per_second": {
-        "source_w1_first": 93.5,
-        "source_w1_second": 91.6,
-        "source_w16_first": 1748.8,
-        "source_w16_second": 1837.3,
-        "brcd_w1_first": 206.4,
-        "brcd_w1_second": 209.4,
-        "brcd_w16_first": 2724.5,
-        "brcd_w16_second": 2737.6
+        "source_w1_first": 83.1,
+        "source_w1_second": 95.7,
+        "source_w16_first": 1545.6,
+        "source_w16_second": 1547.8,
+        "brcd_w1_first": 182.3,
+        "brcd_w1_second": 211.3,
+        "brcd_w16_first": 2090.1,
+        "brcd_w16_second": 2096.6
       }
     },
     "download_seconds": {
@@ -73,14 +73,14 @@
       "brcd_files": 10,
       "brcd_bytes": 4055957110,
       "samples_per_second": {
-        "source_w1_first": 18.9,
+        "source_w1_first": 17.5,
         "source_w1_second": 18.4,
-        "source_w16_first": 991.7,
-        "source_w16_second": 944.3,
-        "brcd_w1_first": 72.8,
-        "brcd_w1_second": 86.6,
-        "brcd_w16_first": 1087.2,
-        "brcd_w16_second": 1066.4
+        "source_w16_first": 761.9,
+        "source_w16_second": 772.5,
+        "brcd_w1_first": 62.0,
+        "brcd_w1_second": 85.5,
+        "brcd_w16_first": 781.1,
+        "brcd_w16_second": 771.2
       }
     },
     "download_seconds": {
@@ -117,14 +117,14 @@
       "brcd_files": 38,
       "brcd_bytes": 63480733220,
       "samples_per_second": {
-        "source_w1_first": 26.8,
-        "source_w1_second": 27.7,
-        "source_w16_first": 592.2,
-        "source_w16_second": 613.3,
-        "brcd_w1_first": 48.0,
-        "brcd_w1_second": 51.5,
-        "brcd_w16_first": 707.5,
-        "brcd_w16_second": 711.9
+        "source_w1_first": 24.1,
+        "source_w1_second": 28.0,
+        "source_w16_first": 493.7,
+        "source_w16_second": 492.4,
+        "brcd_w1_first": 33.3,
+        "brcd_w1_second": 50.9,
+        "brcd_w16_first": 517.9,
+        "brcd_w16_second": 518.8
       }
     },
     "download_seconds": {

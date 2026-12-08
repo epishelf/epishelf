@@ -12,7 +12,7 @@ LeRobot exports and native HDF5 trajectories.
 ## Start here
 
 Start with `epishelf`: the official joint-space LeRobot v2.1 export (`official-joint-v21`) in BRCD, 39 files instead
-of 14,004, downloaded and read faster ([comparison](../../reports/brcd-releases.json)). In the sampled episodes the
+of 14,004, downloaded faster and read at least as fast ([comparison](../../reports/brcd-releases.json)). In the sampled episodes the
 v2.1 export's state, action and all three cameras match the native HDF5 trajectory step for step. `official-joint-v30` holds the same episodes and
 values, but in the sampled episodes some of its camera streams run **one frame ahead of the state** for most of the
 episode ([frame alignment](#frame-alignment)); several leaderboard entries name it, so use it when reproducing them and
