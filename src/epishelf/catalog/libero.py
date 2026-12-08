@@ -20,6 +20,13 @@ _IPEC = {
 }
 _MOLMOACT2_DOC = "https://huggingface.co/datasets/allenai/MolmoAct2-LIBERO-Dataset"
 _EPISHELF = ("epishelf/libero-brcd", "bc1f569520d2b5d447b9d460d741124be89245c1")
+_IPEC_GOAL_82 = (
+    82,
+    "steps 104-105 of observation.images.wrist_image cannot be decoded (the dav1d decoder rejects an AV1 packet as "
+    "invalid data), as in the NVIDIA export's goal episode 82: "
+    "https://huggingface.co/datasets/IPEC-COMMUNITY/libero_goal_no_noops_1.0.0_lerobot/blob/"
+    "222cf888ed360fad0a5f983748c1cc40743d43e7/videos/chunk-000/observation.images.wrist_image/episode_000082.mp4",
+)
 
 FAMILY = Family(
     "libero",
@@ -55,7 +62,12 @@ FAMILY = Family(
             "and source-frame correspondence are not verified.",
             f"{STARVLA}/examples/simBenchmarks/LIBERO/README.md",
             {
-                suite: Source("lerobot", f"IPEC-COMMUNITY/libero_{suite}_no_noops_1.0.0_lerobot", revision)
+                suite: Source(
+                    "lerobot",
+                    f"IPEC-COMMUNITY/libero_{suite}_no_noops_1.0.0_lerobot",
+                    revision,
+                    exclusions=(_IPEC_GOAL_82,) if suite == "goal" else (),
+                )
                 for suite, revision in _IPEC.items()
             },
             transforms=(
@@ -83,7 +95,17 @@ FAMILY = Family(
             "Epishelf's BRCD conversion of ipec-no-noops, one dataset per suite: the same episodes, values and AV1 "
             "videos (copied byte for byte), eight files per suite in place of about 1,300.",
             hub(*_EPISHELF),
-            {suite: Source("brcd", *_EPISHELF, suite) for suite in _IPEC},
+            {
+                suite: Source(
+                    "brcd",
+                    *_EPISHELF,
+                    suite,
+                    exclusions=((82, f"the source's episode, its video copied: {_IPEC_GOAL_82[1]}"),)
+                    if suite == "goal"
+                    else (),
+                )
+                for suite in _IPEC
+            },
             transforms=(
                 Transformation(
                     "brcd_conversion",
