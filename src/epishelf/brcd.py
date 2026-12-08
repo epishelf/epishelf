@@ -612,7 +612,13 @@ class BRCDReader(Reader):
 
     # --- video ---
 
-    def _video_ref(self, row: int, stream: Mapping[str, JSON]) -> BlobMedia | Path:
+    def video_references(self, position: int) -> dict[str, str]:
+        """{stream: its video reference as the table holds it} for the episode at `position`, without opening media
+        (per-step frame columns are not videos and are left out)."""
+        row = self.rows[index_of(position, len(self))]
+        return {name: self._video_cell(row, stream) for name, stream in self.streams.items() if "ref" in stream}
+
+    def _video_cell(self, row: int, stream: Mapping[str, JSON]) -> str:
         cell = (
             self.episodes.column(stream["ref"])[row].as_py()
             if self.steps
@@ -620,7 +626,10 @@ class BRCDReader(Reader):
         )
         if not isinstance(cell, str):
             raise DataError(f"video reference must be a string, found {type(cell).__name__}")
-        return self._media(cell)
+        return cell
+
+    def _video_ref(self, row: int, stream: Mapping[str, JSON]) -> BlobMedia | Path:
+        return self._media(self._video_cell(row, stream))
 
     def _media(self, ref: str) -> BlobMedia | Path:
         if ref.startswith("zip://"):

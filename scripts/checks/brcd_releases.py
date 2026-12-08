@@ -1,7 +1,6 @@
 """A maintained release as published against its BRCD conversion on the Hub: file count and size, training-sample
 throughput (random windows of a 16-step action chunk with the current frame of every camera and the state; 1 and N
-worker processes; both readers in random-access mode; only the reads timed, after each process has opened the
-dataset), and equality of 100 sampled windows.
+worker processes; both readers in random-access mode; only the reads timed, from the moment every process has opened the dataset), and equality of 100 sampled windows.
 
     RANDOM_ACCESS=1 SAMPLES=4000 python scripts/checks/brcd_releases.py '{"name": "libero-10",
         "source": "libero/ipec-no-noops|10", "root": ROOT, "source_dirs": [ROOT/hf/IPEC-COMMUNITY/...],
@@ -54,23 +53,29 @@ def make_view(dataset):
 
 
 def _work(args):
-    """Open, then time only the reads: process start and dataset opening are not training throughput."""
-    kind, where, root, indices = args
+    """Open and warm up, wait until every process has, then time the reads on a clock shared by the processes."""
+    kind, where, root, indices, barrier = args
     view = make_view(open_any(kind, where, root))
     view[int(indices[0])]  # the first read opens files
-    started = time.perf_counter()
+    if barrier is not None:
+        barrier.wait()
+    started = time.time()
     for i in indices[1:]:
         view[int(i)]
-    return len(indices) - 1, time.perf_counter() - started
+    return len(indices) - 1, started, time.time()
 
 
 def throughput(kind, where, root, indices, workers):
+    """Samples per second: all reads over the span from the first timed read's start to the last one's end."""
     if workers == 1:
-        n, seconds = _work((kind, where, root, indices))
-        return round(n / seconds, 1)
-    with get_context("spawn").Pool(workers) as pool:
-        done = pool.map(_work, [(kind, where, root, part) for part in np.array_split(indices, workers)])
-    return round(sum(n for n, _ in done) / max(s for _, s in done), 1)
+        n, started, ended = _work((kind, where, root, indices, None))
+        return round(n / (ended - started), 1)
+    context = get_context("spawn")
+    with context.Manager() as manager, context.Pool(workers) as pool:
+        barrier = manager.Barrier(workers)
+        parts = [(kind, where, root, part, barrier) for part in np.array_split(indices, workers)]
+        done = pool.map(_work, parts, chunksize=1)
+    return round(sum(n for n, _, _ in done) / (max(e for _, _, e in done) - min(s for _, s, _ in done)), 1)
 
 
 def disk(paths):

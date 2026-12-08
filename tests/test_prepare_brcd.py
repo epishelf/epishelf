@@ -74,3 +74,24 @@ def test_positions_outside_the_table_are_refused(tmp_path, monkeypatch):
     _hub(tmp_path, monkeypatch)
     with pytest.raises(DataError, match="outside 0..2"):
         prepared("libero/epishelf/goal", tmp_path / "local", episodes=[3], max_bytes=1 << 30)
+
+
+def test_the_receipt_covers_mapping_tables_and_packs(tmp_path, monkeypatch):
+    _hub(tmp_path, monkeypatch)
+    path = prepared("libero/epishelf/goal", tmp_path / "local", episodes=[1], max_bytes=1 << 30)
+    files = json.loads((path / "epishelf-selection.json").read_text())["files"]
+    assert {"goal/mapping.json", "goal/episodes.arrow", "goal/steps.arrow", "goal/media/pack-0000.zip"} <= set(files)
+    with (path / "media/pack-0000.zip").open("r+b") as pack:  # damage the local pack
+        pack.seek(40)
+        pack.write(b"\\0" * 8)
+    with pytest.raises(DataError):
+        prepared("libero/epishelf/goal", tmp_path / "local", episodes=[1], max_bytes=1 << 30)
+
+
+def test_both_byte_limits_hold(tmp_path, monkeypatch):
+    upstream, _ = _hub(tmp_path, monkeypatch)
+    tables = sum((upstream / n).stat().st_size for n in ("mapping.json", "episodes.arrow", "steps.arrow"))
+    with pytest.raises(DataError, match="byte budget"):
+        prepared("libero/epishelf/goal", tmp_path / "a", episodes=[0], max_bytes=tables // 2)
+    with pytest.raises(DataError):
+        prepared("libero/epishelf/goal", tmp_path / "b", episodes=[0], max_bytes=1 << 30, max_source_read_bytes=64)
