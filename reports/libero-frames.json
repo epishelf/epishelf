@@ -1,0 +1,104 @@
+{
+ "script": "scripts/checks/libero_frames.py",
+ "argv": [
+  "--ipec-root",
+  "<DATA_ROOT>",
+  "--epishelf-root",
+  "<DATA_ROOT>",
+  "--workers",
+  "60",
+  "--report",
+  "reports/libero-frames.json"
+ ],
+ "commit": "35bc343c656cef4a80baf2d011f1acfb7158e50e",
+ "environment": {
+  "epishelf": "0.3.3",
+  "pyav": "18.1.1",
+  "pyarrow": "26.0.1"
+ },
+ "purpose": "Whether every frame of the LIBERO no-noops exports decodes: IPEC's LeRobot export and its BRCD copy",
+ "results": [
+  {
+   "release": "libero/ipec-no-noops",
+   "suite": "spatial",
+   "episodes": 432,
+   "frames_decoded": 105940,
+   "failed": []
+  },
+  {
+   "release": "libero/ipec-no-noops",
+   "suite": "object",
+   "episodes": 454,
+   "frames_decoded": 133968,
+   "failed": []
+  },
+  {
+   "release": "libero/ipec-no-noops",
+   "suite": "goal",
+   "episodes": 428,
+   "frames_decoded": 104082,
+   "failed": [
+    {
+     "episode": "82",
+     "camera": "observation.images.wrist_image",
+     "step": 104,
+     "error": "chunk-000/observation.images.wrist_image/episode_000082.mp4: decoding failed (send packet: Invalid data found when processing input); check timestamps and media"
+    },
+    {
+     "episode": "82",
+     "camera": "observation.images.wrist_image",
+     "step": 105,
+     "error": "chunk-000/observation.images.wrist_image/episode_000082.mp4: decoding failed (send packet: Invalid data found when processing input); check timestamps and media"
+    }
+   ]
+  },
+  {
+   "release": "libero/ipec-no-noops",
+   "suite": "10",
+   "episodes": 379,
+   "frames_decoded": 202938,
+   "failed": []
+  },
+  {
+   "release": "libero/epishelf",
+   "suite": "spatial",
+   "episodes": 432,
+   "frames_decoded": 105940,
+   "failed": []
+  },
+  {
+   "release": "libero/epishelf",
+   "suite": "object",
+   "episodes": 454,
+   "frames_decoded": 133968,
+   "failed": []
+  },
+  {
+   "release": "libero/epishelf",
+   "suite": "goal",
+   "episodes": 428,
+   "frames_decoded": 104082,
+   "failed": [
+    {
+     "episode": "82",
+     "camera": "observation.images.wrist_image",
+     "step": 104,
+     "error": "2/observation.images.wrist_image.mp4::media/pack-0000.zip'): decoding failed (send packet: Invalid data found when processing input); check timestamps and media"
+    },
+    {
+     "episode": "82",
+     "camera": "observation.images.wrist_image",
+     "step": 105,
+     "error": "2/observation.images.wrist_image.mp4::media/pack-0000.zip'): decoding failed (send packet: Invalid data found when processing input); check timestamps and media"
+    }
+   ]
+  },
+  {
+   "release": "libero/epishelf",
+   "suite": "10",
+   "episodes": 379,
+   "frames_decoded": 202938,
+   "failed": []
+  }
+ ]
+}

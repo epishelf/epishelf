@@ -95,3 +95,20 @@ def test_both_byte_limits_hold(tmp_path, monkeypatch):
         prepared("libero/epishelf/goal", tmp_path / "a", episodes=[0], max_bytes=tables // 2)
     with pytest.raises(DataError):
         prepared("libero/epishelf/goal", tmp_path / "b", episodes=[0], max_bytes=1 << 30, max_source_read_bytes=64)
+
+
+def test_a_selection_with_an_excluded_episode_loads_the_others(tmp_path, monkeypatch):
+    import dataclasses
+
+    import epishelf
+
+    _hub(tmp_path, monkeypatch)
+    release = epishelf.release("libero/epishelf")
+    goal = release.source("goal")
+    monkeypatch.setitem(
+        release.sources, "goal", dataclasses.replace(goal, exclusions=(("recording-1", "undecodable: test"),))
+    )
+    path = prepared("libero/epishelf/goal", tmp_path / "local", episodes=[0, 1], max_bytes=1 << 30)
+    dataset = release.load("goal", path=path)
+    assert [dataset[i].id for i in range(len(dataset))] == [RobotDataset.open(tmp_path / "upstream")[0].id]
+    assert dataset.spec["excluded"][0]["episode"] == "recording-1"

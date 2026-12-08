@@ -17,9 +17,15 @@ _MOLMOACT2_EXPORT = Check(
 )
 
 _BRCD = "reports/brcd-releases.json"
+_FRAMES = Check(
+    "Every frame of both cameras of every episode of the four suites decoded (546,930 camera frames, the excluded "
+    "episode included): only goal episode 82's wrist-camera steps 104-105 fail, so that episode is excluded.",
+    "reports/libero-frames.json",
+)
 
 CHECKS = {
     "libero/epishelf": (
+        _FRAMES,
         Check(
             "Each suite's conversion read back against ipec-no-noops (first, middle and last step of every stream of "
             "every episode; the receipt in the repository). 100 random training windows of `10` equal to "
@@ -101,9 +107,10 @@ CHECKS = {
         ),
     ),
     "libero/ipec-no-noops": (
+        _FRAMES,
         Check(
-            "Episode 0 prepared under 64 MiB; an action element read and stream keys enumerated. Other suites, media "
-            "and source-frame equivalence are unchecked.",
+            "Episode 0 prepared under 64 MiB; an action element read and stream keys enumerated. Values of other "
+            "suites and source-frame equivalence are unchecked.",
             None,
             ("spatial",),
         ),

@@ -200,8 +200,8 @@ family page lists its checks in full; [reports](../reports/README.md) says what 
 | Release | Evidence | Checks | Reports | Maintained |
 | --- | --- | --- | --- | --- |
 | [libero/nvidia](families/libero.md#checks) | sampled | 2 | [libero-nvidia-video-scan](../reports/libero-nvidia-video-scan.json), [local-smoke](../reports/local-smoke.json) | — |
-| [libero/ipec-no-noops](families/libero.md#checks) | sampled | 1 | — | — |
-| [libero/epishelf](families/libero.md#checks) | sampled | 1 | [brcd-releases](../reports/brcd-releases.json) | yes |
+| [libero/ipec-no-noops](families/libero.md#checks) | sampled | 2 | [libero-frames](../reports/libero-frames.json) | — |
+| [libero/epishelf](families/libero.md#checks) | sampled | 2 | [brcd-releases](../reports/brcd-releases.json), [libero-frames](../reports/libero-frames.json) | yes |
 | [libero/lerobot-video](families/libero.md#checks) | reader | 0 | — | — |
 | [libero/huggingfacevla-images](families/libero.md#checks) | reader | 0 | — | — |
 | [libero/molmoact2](families/libero.md#checks) | sampled | 1 | [molmoact2-sources](../reports/molmoact2-sources.json) | — |
