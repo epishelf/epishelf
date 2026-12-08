@@ -25,7 +25,7 @@ dataset = epishelf.load("robomme/epishelf/all")
 <!-- generated:releases -->
 | Release | Format | Collections | Source | Evidence | Maintained |
 | --- | --- | --- | --- | --- | --- |
-| `epishelf` | brcd | `all` | [epishelf/robomme-brcd](https://huggingface.co/datasets/epishelf/robomme-brcd/tree/d59f7cf2f59275f0f63b81c1a9c4f3e58afaacc5) | [sampled](#checks) | — |
+| `epishelf` | brcd | `all` | [epishelf/robomme-brcd](https://huggingface.co/datasets/epishelf/robomme-brcd/tree/c6ec3d1c134e511b4d7b6d1f2fb256a11bbffa6a) | [sampled](#checks) | — |
 | `official-lerobot` | lerobot-v2.1 | `all` | [Yinpei/robomme_data_lerobot](https://huggingface.co/datasets/Yinpei/robomme_data_lerobot/tree/1510653cccb4d9e5165fb3141c06d88053decc20) | reader | — |
 | `official-h5` | hdf5 | — | [document](https://huggingface.co/datasets/Yinpei/robomme_data_h5/tree/a5e4e25ffe8af34f64944f9533d06455ce5f8337) | reference only | — |
 

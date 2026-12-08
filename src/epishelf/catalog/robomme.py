@@ -3,7 +3,7 @@ from .model import Family, Release, Source, Transformation
 
 _LEROBOT = ("Yinpei/robomme_data_lerobot", "1510653cccb4d9e5165fb3141c06d88053decc20")
 _H5 = ("Yinpei/robomme_data_h5", "a5e4e25ffe8af34f64944f9533d06455ce5f8337")
-_EPISHELF = ("epishelf/robomme-brcd", "d59f7cf2f59275f0f63b81c1a9c4f3e58afaacc5")
+_EPISHELF = ("epishelf/robomme-brcd", "c6ec3d1c134e511b4d7b6d1f2fb256a11bbffa6a")
 _FORMAT = (
     "https://github.com/RoboMME/robomme_benchmark/blob/18060a611d7bf6f19939eb068d957e7c845fcc69/doc/h5_data_format.md"
 )
