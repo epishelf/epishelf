@@ -17,6 +17,7 @@ TASKS = (  # the 50 RoboTwin 2.0 benchmark tasks
 _ROBOTWIN = ("TianxingChen/RoboTwin2.0", "c15cc97be71e35244b6605d2d84c187f8565cc4d")
 _STARVLA_CLEAN = ("StarVLA/RoboTwin-Clean", "070d3b86d7db06f924702a82725dba0f4d89a433")
 _STARVLA_ALL = ("StarVLA/RoboTwin-Randomized", "188c8b372b8945621726a70f4a9399047a922009")
+_EPISHELF = ("epishelf/robotwin2-brcd", "75eae07de7fbd9cd7dadecea94ccb0a387130d78")
 _STARVLA_CONVERTER = Transformation(
     "starvla_lerobot_conversion",
     "lossy",
@@ -62,6 +63,28 @@ FAMILY = Family(
             transforms=(_STARVLA_CONVERTER,),
             coverage="50 tasks x 50 aloha-agilex clean demonstrations, one dataset per task: the benchmark's fixed "
             "training set. One instruction per episode, where the authors' archives hold several.",
+        ),
+        Release(
+            "epishelf",
+            "brcd",
+            "Epishelf's BRCD conversion of starvla-clean: its 2,500 episodes in one dataset, values and videos (copied "
+            "byte for byte) unchanged, ten files in place of 10,404; an episode's task is in its ID "
+            "(StarVLA/RoboTwin-Clean::<task>@<revision>/<episode>).",
+            hub(*_EPISHELF),
+            {"all": Source("brcd", *_EPISHELF)},
+            transforms=(
+                Transformation(
+                    "brcd_conversion",
+                    "lossless",
+                    "the union of starvla-clean's 50 tasks converted with epishelf, --encoding copy: every stream and "
+                    "record, videos copied",
+                    parent="robotwin2/starvla-clean",
+                    evidence=hub(*_EPISHELF, "README.md"),
+                ),
+            ),
+            coverage="50 tasks x 50 aloha-agilex clean demonstrations in one dataset: the benchmark's fixed training "
+            "set, as in starvla-clean.",
+            derived_from=f"robotwin2/starvla-clean@{_STARVLA_CLEAN[1]}",
         ),
         Release(
             "starvla-all",

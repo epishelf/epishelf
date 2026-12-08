@@ -21,13 +21,13 @@ if TYPE_CHECKING:
     from .model import Recipe, Release, Stage
 
 FINE_TUNING = (
-    "libero/ipec-no-noops",
+    "libero/epishelf",
     "calvin/official",
-    "robotwin2/starvla-clean",
+    "robotwin2/epishelf",
     "robocasa/davian-h50",
     "robocasa365/ember",
     "robocasa-gr1/nvidia",
-    "robodojo/official-joint-v21",
+    "robodojo/epishelf",
     "behavior/official-2026",
     "pusht/lerobot",
 )

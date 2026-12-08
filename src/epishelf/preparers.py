@@ -452,6 +452,98 @@ _MEDIA: dict[str, _MediaPreparer] = {
 }  # MEDIA_KINDS
 
 
+def prepare_brcd(
+    source: Source,
+    destination: Path,
+    episodes: Sequence[int],
+    max_bytes: int,
+    *,
+    root: PathLike | None = None,
+    max_source_read_bytes: int | None = None,
+) -> Path:
+    """Selected episodes of a pinned BRCD Hub dataset: its mapping, tables and annotation layers whole (checked against
+    the Hub's content hashes), and the selected episodes' videos, range-read from the remote packs into local packs of
+    the same names, so every reference in the tables stays valid. `episodes` are positions in the episode table.
+    `max_bytes` bounds everything downloaded; `max_source_read_bytes`, when given, bounds what is read from packs."""
+    from huggingface_hub import hf_hub_url
+
+    from .acquire import hub_folder
+    from .brcd import BRCDReader
+
+    if source.revision is None:
+        raise DataError(f"{source.key}: no pinned Hub episode preparation")
+    prefix, revision = source.prefix, source.revision
+    destination = Path(destination)
+    dataset_root = destination / source.path if source.path else destination
+    listed = hub_folder(source.repo, revision, source.path)
+    if prefix + "mapping.json" not in listed:
+        raise DataError(f"{source.key}: no mapping.json at the pinned revision")
+    used = listed[prefix + "mapping.json"].size or 0
+    if used > max_bytes:
+        raise DataError("Selected BRCD episodes exceed the byte budget")
+    download_files(source.repo, revision, [prefix + "mapping.json"], destination, max_bytes=max_bytes)
+    mapping = json.loads((dataset_root / "mapping.json").read_text())
+    if any("frames" in s for s in mapping["streams"].values()):
+        raise DataError(f"{source.key}: per-step frame files are not prepared by episode; download the release")
+    tables = [mapping["episodes"]["table"], *([mapping["steps"]["table"]] if mapping.get("steps") else [])]
+    wanted = [prefix + t for t in tables]
+    wanted += [n for n in listed if n.startswith(prefix + "layers/") or n == prefix + "epishelf-conversion.json"]
+    names = [n for n in listed if any(n == w or n.startswith(w.rstrip("/") + "/") for w in wanted)]  # file or folder
+    size = sum(listed[n].size or 0 for n in names)
+    if used + size > max_bytes:
+        raise DataError("Selected BRCD episodes exceed the byte budget")
+    download_files(source.repo, revision, names, destination, max_bytes=max_bytes - used)
+    used += size
+    reader = BRCDReader(dataset_root)  # the tables as the reader reads them; no media is opened
+    if any(not 0 <= e < len(reader) for e in episodes):
+        raise DataError(f"{source.key}: episode positions outside 0..{len(reader) - 1}")
+    by_pack: dict[str, list[str]] = {}
+    for e in episodes:
+        for name, ref in reader.video_references(e).items():
+            if not ref.startswith("zip://"):
+                raise DataError(f"{source.key}: episode {e}'s {name} video is not a pack member")
+            member, pack = ref.removeprefix("zip://").split("::", 1)
+            by_pack.setdefault(pack, []).append(member)
+    allowance = max_bytes - used if max_source_read_bytes is None else min(max_bytes - used, max_source_read_bytes)
+    hashes: dict[str, str] = {}
+    packs: list[str] = []
+    for pack, members in sorted(by_pack.items()):
+        remote = HTTPRangeFile(
+            hf_hub_url(source.repo, prefix + pack, repo_type="dataset", revision=revision),
+            max_read_bytes=max(allowance, 0),
+            read_ahead_bytes=min(1024**2, max(allowance, 0)),
+        )
+        target = safe_target(dataset_root, pack)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        partial = target.with_name(target.name + ".partial")
+        with zipfile.ZipFile(remote) as archive, zipfile.ZipFile(partial, "w", zipfile.ZIP_STORED) as out:
+            infos = sorted((archive.getinfo(m) for m in dict.fromkeys(members)), key=lambda i: i.header_offset)
+            if sum(i.file_size for i in infos) > allowance:
+                raise DataError("Selected BRCD episodes exceed the byte budget")
+            for info in infos:
+                data = archive.read(info)  # its CRC is checked
+                out.writestr(zipfile.ZipInfo(info.filename, info.date_time), data, zipfile.ZIP_STORED)
+                hashes[f"{pack}::{info.filename}"] = hashlib.sha256(data).hexdigest()
+        partial.replace(target)
+        packs.append(prefix + pack)
+        used += remote.bytes_read
+        allowance -= remote.bytes_read
+    atomic_json(
+        dataset_root / SELECTION,
+        {
+            "source": source.identity,
+            "episodes": [reader.ids[e] for e in episodes],
+            "positions": list(episodes),
+            "files": [prefix + "mapping.json", *names, *packs],  # relative to the destination; the receipt hashes them
+            "coverage": "partial",
+            "download_bytes": used,
+            "integrity": "mapping and tables: the Hub's content hash; videos: ZIP CRC, range-read from the pinned packs",
+            "member_hashes": hashes,
+        },
+    )
+    return dataset_root
+
+
 def prepare_calvin(
     source: Source,
     destination: Path,

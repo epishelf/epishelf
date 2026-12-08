@@ -1,0 +1,138 @@
+{
+  "script": "scripts/checks/brcd_releases.py",
+  "commit": "f9175fc236f30a95604f6edcbb4ae2f969c0c5ca",
+  "environment": {
+    "epishelf": "0.3.0",
+    "where": "one CPU-only job on an H100 node, 32 CPUs, data on a network filesystem"
+  },
+  "purpose": "Whether each maintained fine-tuning release's BRCD conversion on the Hub (libero/epishelf, robotwin2/epishelf, robodojo/epishelf) holds the same training windows and downloads and reads faster",
+  "method": {
+    "reads": "RANDOM_ACCESS=1 SAMPLES=4000: 4,000 random training windows (16-step action chunk, every camera's current frame, the state) read by 1 process, then by 16 spawned processes that each open the dataset, read once, and wait at a barrier; throughput is all reads over the span from the first timed read's start to the last one's end; first and second pass. Windows compared: 100.",
+    "downloads": "Whole downloads to an empty directory with 16 parallel files: hf download of each source repository at its pinned revision (LIBERO: the four IPEC repositories, summed), and of the BRCD repository. RoboDojo's source time is the conversion job's own hf download of the same folder, with 32 parallel files.",
+    "selected_episodes": "epishelf download <release>/<collection> --episodes, then every stream at the first, middle and last step and every record compared with the whole converted dataset."
+  },
+  "libero": {
+    "release": "libero/epishelf",
+    "source": "libero/ipec-no-noops",
+    "reads_10": {
+      "episodes": [
+        379,
+        379
+      ],
+      "samples": [
+        101469,
+        101469
+      ],
+      "samples_read": 4000,
+      "windows_equal": "100/100",
+      "source_files": 1142,
+      "source_bytes": 635889078,
+      "brcd_files": 8,
+      "brcd_bytes": 638098281,
+      "samples_per_second": {
+        "source_w1_first": 83.1,
+        "source_w1_second": 95.7,
+        "source_w16_first": 1545.6,
+        "source_w16_second": 1547.8,
+        "brcd_w1_first": 182.3,
+        "brcd_w1_second": 211.3,
+        "brcd_w16_first": 2090.1,
+        "brcd_w16_second": 2096.6
+      }
+    },
+    "download_seconds": {
+      "source": 1590,
+      "source_files": 5099,
+      "brcd": 52,
+      "brcd_files": 34
+    },
+    "selected_episodes": {
+      "collection": "goal",
+      "episodes": "0:2",
+      "equal": true,
+      "download_bytes": 8600000.0,
+      "seconds": 25
+    }
+  },
+  "robotwin2": {
+    "release": "robotwin2/epishelf",
+    "source": "robotwin2/starvla-clean",
+    "reads": {
+      "episodes": [
+        2500,
+        2500
+      ],
+      "samples": [
+        549787,
+        549787
+      ],
+      "samples_read": 4000,
+      "windows_equal": "100/100",
+      "source_files": 10404,
+      "source_bytes": 4021934537,
+      "brcd_files": 10,
+      "brcd_bytes": 4055957110,
+      "samples_per_second": {
+        "source_w1_first": 17.5,
+        "source_w1_second": 18.4,
+        "source_w16_first": 761.9,
+        "source_w16_second": 772.5,
+        "brcd_w1_first": 62.0,
+        "brcd_w1_second": 85.5,
+        "brcd_w16_first": 781.1,
+        "brcd_w16_second": 771.2
+      }
+    },
+    "download_seconds": {
+      "source": 2134,
+      "source_files": 10404,
+      "brcd": 98,
+      "brcd_files": 11
+    },
+    "selected_episodes": {
+      "collection": "all",
+      "episodes": "1200:1203",
+      "equal": true,
+      "download_bytes": 111000000.0,
+      "seconds": 53,
+      "note": "steps.arrow (99 MB) is downloaded whole"
+    }
+  },
+  "robodojo": {
+    "release": "robodojo/epishelf",
+    "source": "robodojo/official-joint-v21",
+    "reads": {
+      "episodes": [
+        3500,
+        3500
+      ],
+      "samples": [
+        1856102,
+        1856102
+      ],
+      "samples_read": 4000,
+      "windows_equal": "100/100",
+      "source_files": 14004,
+      "source_bytes": 63438509943,
+      "brcd_files": 38,
+      "brcd_bytes": 63480733220,
+      "samples_per_second": {
+        "source_w1_first": 24.1,
+        "source_w1_second": 28.0,
+        "source_w16_first": 493.7,
+        "source_w16_second": 492.4,
+        "brcd_w1_first": 33.3,
+        "brcd_w1_second": 50.9,
+        "brcd_w16_first": 517.9,
+        "brcd_w16_second": 518.8
+      }
+    },
+    "download_seconds": {
+      "source": 3668,
+      "source_files": 14004,
+      "brcd": 881,
+      "brcd_files": 39
+    }
+  },
+  "conversion_read_back": "each conversion's receipt (epishelf-conversion.json in the Hub repository): the first, middle and last step of every stream of every episode equal to the source"
+}

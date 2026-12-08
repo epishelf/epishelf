@@ -181,7 +181,11 @@ def test_release_counts_reject_invalid_totals(tmp_path, monkeypatch, totals):
 def test_robodojo_releases_pin_one_hub_folder_each():
     robodojo = families["robodojo"]
     readable = {name for name, release in robodojo.releases.items() if release.readable}
-    assert readable == {"official-joint-v30", "official-ee", "official-joint-v21"}
+    assert readable == {"official-joint-v30", "official-ee", "official-joint-v21", "epishelf"}
+    assert (
+        robodojo.release("epishelf").derived_from
+        == "robodojo/official-joint-v21@7289160159f99f9a65d3dc56921b053e14676326"
+    )
     for name, folder in {
         "official-joint-v30": "RoboDojo_lerobot_v30_video",
         "official-ee": "RoboDojo_ee_lerobot_v30_video",
@@ -439,7 +443,7 @@ def test_the_maintained_set_resolves_and_is_sampled():
     assert recipes["molmoact2"].maintained_stages == ("pre-post-train",) and recipes["vlact"].maintained_stages == ()
     assert "droid/molmoact2" in staged and not epishelf.release("libero/molmoact2").maintained  # a fine-tune stage
     assert epishelf.release("droid/molmoact2").inspect()["maintained"] == ["pre-training: molmoact2/pre-post-train"]
-    assert epishelf.release("libero/ipec-no-noops").inspect()["maintained"] == ["fine-tuning"]
+    assert epishelf.release("libero/epishelf").inspect()["maintained"] == ["fine-tuning"]
     assert epishelf.release("libero/nvidia").inspect()["maintained"] == []
 
 

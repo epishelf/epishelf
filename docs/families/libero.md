@@ -9,13 +9,15 @@ published in several conversions. For the LIBERO-Plus training corpus see [LIBER
 
 ## Start here
 
-Start with IPEC's no-op-filtered four-suite export, the data of the StarVLA and VLAct recipes. Choose another
-release when reproducing a recipe that names it; the recommendation does not make the releases equivalent.
+Start with `epishelf`: IPEC's no-op-filtered four-suite export (`ipec-no-noops`, the data of the StarVLA and VLAct
+recipes) in BRCD, the same episodes, values and videos in eight files per suite instead of about 1,300, downloaded faster and
+read at least as fast ([comparison](../../reports/brcd-releases.json)). Choose another release when reproducing a recipe that
+names it; the recommendation does not make the releases equivalent.
 
 ```python
 import epishelf
 
-release = epishelf.families["libero"].release("ipec-no-noops")
+release = epishelf.families["libero"].release("epishelf")
 path = "data/libero-spatial"
 release.download(["spatial"], local_dir=path, episodes=[0, 1])  # or a local mirror: release.load("spatial")
 dataset = release.load("spatial", path=path)
@@ -42,7 +44,8 @@ tasks it was trained on. The four-suite fine-tuning setup below is
 | Release | Format | Collections | Source | Evidence | Maintained |
 | --- | --- | --- | --- | --- | --- |
 | `nvidia` | lerobot-v3.0 | `spatial`, `object`, `goal`, `90`, `10` | [nvidia/LIBERO_LeRobot_v3](https://huggingface.co/datasets/nvidia/LIBERO_LeRobot_v3/tree/e5907374380b8f96511957e6ba5582be52a1e179) | [sampled](#checks) | — |
-| `ipec-no-noops` | lerobot-v2.1 | `spatial`, `object`, `goal`, `10` | 4 repositories ([document](https://github.com/starVLA/starVLA/blob/4507931a625c844404c4a76128fb116536d8ca7c/examples/simBenchmarks/LIBERO/README.md)) | [sampled](#checks) | fine-tuning |
+| `ipec-no-noops` | lerobot-v2.1 | `spatial`, `object`, `goal`, `10` | 4 repositories ([document](https://github.com/starVLA/starVLA/blob/4507931a625c844404c4a76128fb116536d8ca7c/examples/simBenchmarks/LIBERO/README.md)) | [sampled](#checks) | — |
+| `epishelf` | brcd | `spatial`, `object`, `goal`, `10` | [epishelf/libero-brcd](https://huggingface.co/datasets/epishelf/libero-brcd/tree/bc1f569520d2b5d447b9d460d741124be89245c1) | [sampled](#checks) | fine-tuning |
 | `lerobot-video` | lerobot-v3.0 | `all` | [lerobot/libero](https://huggingface.co/datasets/lerobot/libero/tree/a1aaacb7f6cd6ee5fb43120f673cebb0cfea7dd4) | reader | — |
 | `huggingfacevla-images` | lerobot-v3.0 | `all` | [HuggingFaceVLA/libero](https://huggingface.co/datasets/HuggingFaceVLA/libero/tree/86958911c0f959db2bbbdb107eb3e17c5f9c798e) | reader | — |
 | `molmoact2` | lerobot-v3.0 | `all` | [allenai/MolmoAct2-LIBERO-Dataset](https://huggingface.co/datasets/allenai/MolmoAct2-LIBERO-Dataset/tree/fe3ead447f44c0ea950396360b304cc2fb6be8f8) | [sampled](#checks) | — |
@@ -50,6 +53,7 @@ tasks it was trained on. The four-suite fine-tuning setup below is
 
 - `nvidia`: NVIDIA's LeRobot v3.0 conversion of the LIBERO demonstrations, one folder per suite.
 - `ipec-no-noops`: IPEC-COMMUNITY's no-op-filtered LeRobot v2.1 release, one repository per suite; the exact no-op predicate and source-frame correspondence are not verified.
+- `epishelf`: Epishelf's BRCD conversion of ipec-no-noops, one dataset per suite: the same episodes, values and AV1 videos (copied byte for byte), eight files per suite in place of about 1,300.
 - `lerobot-video`: LeRobot's four-suite, 40-task video release; video encoding is lossy and not source-equivalent to other exports.
 - `huggingfacevla-images`: HuggingFaceVLA's four-suite LeRobot v3.0 image release; source equivalence is declared by LeRobot, not checked here.
 - `molmoact2`: Spatial, Object, Goal and Long in one repository, images in Parquet. Ai2's MolmoAct2 training export, LeRobot v3.0; language_annotations/ (re-annotated instructions) is not read.
@@ -101,6 +105,7 @@ data releases.
 - `nvidia`: Selected streams of episodes 0 and 1 of every suite read; the suites stay distinct. [Report](../../reports/local-smoke.json).
 - `nvidia` (`spatial`, `object`, `goal`, `10`): Every video packet of Spatial, Object, Goal and 10 decodes except Goal episode 82's wrist camera (step 105), which the release excludes; `90` was not scanned. [Report](../../reports/libero-nvidia-video-scan.json).
 - `ipec-no-noops` (`spatial`): Episode 0 prepared under 64 MiB; an action element read and stream keys enumerated. Other suites, media and source-frame equivalence are unchecked.
+- `epishelf`: Each suite's conversion read back against ipec-no-noops (first, middle and last step of every stream of every episode; the receipt in the repository). 100 random training windows of `10` equal to ipec-no-noops'; whole download and a selected-episode download (`goal` 0:2) from the Hub, read and compared with the whole dataset. Read throughput and download time against ipec-no-noops. [Report](../../reports/brcd-releases.json).
 - `molmoact2`: One or two episodes prepared and read; numeric values equal the source Parquet. language_annotations/ is not read. [Report](../../reports/molmoact2-sources.json).
 - Reader scope only, nothing sampled: `lerobot-video`, `huggingfacevla-images`.
 <!-- /generated:checks -->

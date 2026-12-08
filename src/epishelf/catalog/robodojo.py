@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+from ._papers import hub
 from .model import Family, Release, ReportedResult, Source, Transformation
 
 _REPO = ("RoboDojo-Benchmark/RoboDojo", "7289160159f99f9a65d3dc56921b053e14676326")
+_EPISHELF = ("epishelf/robodojo-brcd", "6526c5d2535e6cedf4228ea9fc48d8bdd31f35a8")
 _XPL = "https://github.com/XPolicyLab/XPolicyLab/blob/5b0674017b9c1525fd8a9d7c25f2b76cae64e945"
 _HF = f"https://huggingface.co/datasets/{_REPO[0]}/tree/{_REPO[1]}/data"
 _DOWNLOAD = (
@@ -128,6 +130,29 @@ FAMILY = Family(
                     "4.8 score (leaderboard, checked 2026-10-05)",
                 ),
             ),
+        ),
+        Release(
+            "epishelf",
+            "brcd",
+            "Epishelf's BRCD conversion of official-joint-v21: the same 3,500 episodes, values and AV1 videos (copied "
+            "byte for byte), 39 files in place of 14,004.",
+            hub(*_EPISHELF),
+            {"all": Source("brcd", *_EPISHELF)},
+            transforms=(
+                Transformation(
+                    "brcd_conversion",
+                    "lossless",
+                    "epishelf convert robodojo/official-joint-v21/all --encoding copy: every stream and record, videos "
+                    "copied",
+                    parent="robodojo/official-joint-v21",
+                    evidence=hub(*_EPISHELF, "README.md"),
+                ),
+            ),
+            coverage="3,500 episodes of 35 task directories, as in official-joint-v21.",
+            published_task_ids=_TASKS,
+            benchmark_task_counts=_SCORED,
+            omissions=(_EVAL_ONLY, _FRAMES, _NO_HDF5_FIELDS),
+            derived_from=f"robodojo/official-joint-v21@{_REPO[1]}",
         ),
         _lerobot(
             "official-ee",
