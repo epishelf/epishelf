@@ -16,7 +16,42 @@ _MOLMOACT2_EXPORT = Check(
     _MOLMOACT2,
 )
 
+_BRCD = "reports/brcd-releases.json"
+
 CHECKS = {
+    "libero/epishelf": (
+        Check(
+            "Each suite's conversion read back against ipec-no-noops (first, middle and last step of every stream of "
+            "every episode; the receipt in the repository). 100 random training windows of `10` equal to "
+            "ipec-no-noops'; whole download and a selected-episode download (`goal` 0:2) from the Hub, read and "
+            "compared with the whole dataset. Read throughput and download time against ipec-no-noops.",
+            _BRCD,
+        ),
+    ),
+    "robotwin2/epishelf": (
+        Check(
+            "The conversion read back against starvla-clean (first, middle and last step of every stream of every "
+            "episode); 100 random training windows equal to starvla-clean's; whole download and episodes "
+            "1200-1202 downloaded from the Hub, read and compared. Read throughput and download time against "
+            "starvla-clean.",
+            _BRCD,
+        ),
+    ),
+    "robodojo/epishelf": (
+        Check(
+            "The conversion read back against official-joint-v21 (first, middle and last step of every stream of every "
+            "episode); 100 random training windows equal to official-joint-v21's. Read throughput and download time "
+            "against official-joint-v21.",
+            _BRCD,
+        ),
+    ),
+    "robomme/epishelf": (
+        Check(
+            "The conversion read back against official-lerobot: values, records and texts equal at the first, middle "
+            "and last step of every stream of every episode; H.264 frames' lowest PSNR 29.6 dB (front) and 27.1 dB "
+            "(wrist), recorded in the repository's epishelf-conversion.json.",
+        ),
+    ),
     "molmobot/allenai": (
         Check(
             "The 2-4 smallest houses of four val splits and 2 of each of RBY1Pick train parts 0 and 2 downloaded "

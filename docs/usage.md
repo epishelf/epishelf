@@ -58,7 +58,7 @@ Given a release (`family/release`) or a collection, `download` puts every file u
 commit, and its companions, in the local mirror, so `load` and `select` open it with no further argument:
 
 ```python
-epishelf.download("libero/ipec-no-noops")  # four suites, 1.9 GB
+epishelf.download("libero/epishelf")  # four suites, 1.9 GB
 ```
 
 ```sh
@@ -80,19 +80,20 @@ there instead:
 import epishelf
 
 dataset = epishelf.load("libero/nvidia/goal")  # the local mirror, as a RobotDataset
-release = epishelf.release("libero/ipec-no-noops")
+release = epishelf.release("libero/epishelf")
 release.download(["spatial"], episodes=[0, 1], local_dir="data/spatial")
 dataset = release.load("spatial", path="data/spatial")
 episode = dataset[0]
 ```
 
 ```sh
-epishelf download libero/ipec-no-noops/spatial --episodes 0:2 --local-dir data/spatial
+epishelf download libero/epishelf/spatial --episodes 0:2 --local-dir data/spatial
 epishelf check data/spatial
 ```
 
 Preparation downloads the selected source episodes and the metadata they need, checks every file against the pinned
-repository and publishes a marker; the result reopens offline. LeRobot preparation looks up exactly the files a
+repository and publishes a marker; the result reopens offline. A BRCD source's tables are downloaded whole and only the
+selected episodes' videos are read from its packs, by range requests. LeRobot preparation looks up exactly the files a
 selection needs, so it reaches episodes past the 100,000 files a repository listing returns; a chunk directory published as one uncompressed tar
 (RoboInter) is downloaded whole and only the selected episodes extracted. Reusing a destination verifies sizes and
 SHA-256 receipts; a different selection needs a different destination. Writer locks and markers keep incomplete
@@ -323,16 +324,12 @@ consumed position beside `manifest()`. Streaming and without-replacement mixture
 it does not checkpoint the trainer or optimizer.
 
 ```python
-import functools
-import operator
-
 import epishelf
 from epishelf import Mixture
 
-suites = epishelf.release("libero/ipec-no-noops").select(["spatial", "object"])  # local mirrors
+suites = epishelf.release("libero/epishelf").select(["spatial", "object"])  # local mirrors
 libero = suites["spatial"] | suites["object"]
-tasks = epishelf.release("robotwin2/starvla-clean").select()  # the clean demonstrations: the standard training set
-robotwin = functools.reduce(operator.or_, tasks.values())  # all 50 tasks
+robotwin = epishelf.release("robotwin2/epishelf").select()["all"]  # the standard training set, all 50 tasks
 views = {  # each component keeps its own streams and chunk length
     "libero": libero.dataset().view(anchor="action", offsets={"action": range(16)}, boundary="clamp"),
     "robotwin": robotwin.dataset().view(anchor="action", offsets={"action": range(50)}, boundary="clamp"),

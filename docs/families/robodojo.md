@@ -11,9 +11,9 @@ LeRobot exports and native HDF5 trajectories.
 
 ## Start here
 
-Start with `official-joint-v21`, the official joint-space LeRobot v2.1 export. In the sampled episodes its state,
-action and all three cameras match the native HDF5 trajectory step for step, and it stores one file per episode (about
-9 MB of video), so a bounded selection downloads only what it names. `official-joint-v30` holds the same episodes and
+Start with `epishelf`: the official joint-space LeRobot v2.1 export (`official-joint-v21`) in BRCD, 39 files instead
+of 14,004, downloaded and read faster ([comparison](../../reports/brcd-releases.json)). In the sampled episodes the
+v2.1 export's state, action and all three cameras match the native HDF5 trajectory step for step. `official-joint-v30` holds the same episodes and
 values, but in the sampled episodes some of its camera streams run **one frame ahead of the state** for most of the
 episode ([frame alignment](#frame-alignment)); several leaderboard entries name it, so use it when reproducing them and
 know what it pairs. Choose `official-ee` for an end-effector policy: its state and action are the HDF5 end-effector
@@ -22,8 +22,8 @@ poses and gripper, but its converter and pose frame are unpublished, and it show
 ```python
 import epishelf
 
-release = epishelf.families["robodojo"].release("official-joint-v21")
-path = "data/robodojo-v21"
+release = epishelf.families["robodojo"].release("epishelf")
+path = "data/robodojo"
 release.download(["all"], local_dir=path, episodes=[0, 100], max_bytes=64 * 1024**2)
 dataset = release.load("all", path=path)
 episode = dataset[0]
@@ -49,7 +49,8 @@ episode needs a budget near 1 GB.
 | Release | Format | Collections | Source | Evidence | Maintained |
 | --- | --- | --- | --- | --- | --- |
 | `official-joint-v30` | lerobot-v3.0 | `all` | [RoboDojo-Benchmark/RoboDojo](https://huggingface.co/datasets/RoboDojo-Benchmark/RoboDojo/tree/7289160159f99f9a65d3dc56921b053e14676326/data/RoboDojo_lerobot_v30_video) | [sampled](#checks) | — |
-| `official-joint-v21` | lerobot-v2.1 | `all` | [RoboDojo-Benchmark/RoboDojo](https://huggingface.co/datasets/RoboDojo-Benchmark/RoboDojo/tree/7289160159f99f9a65d3dc56921b053e14676326/data/RoboDojo_lerobot_v21_video) | [sampled](#checks) | fine-tuning |
+| `official-joint-v21` | lerobot-v2.1 | `all` | [RoboDojo-Benchmark/RoboDojo](https://huggingface.co/datasets/RoboDojo-Benchmark/RoboDojo/tree/7289160159f99f9a65d3dc56921b053e14676326/data/RoboDojo_lerobot_v21_video) | [sampled](#checks) | — |
+| `epishelf` | brcd | `all` | [epishelf/robodojo-brcd](https://huggingface.co/datasets/epishelf/robodojo-brcd/tree/6526c5d2535e6cedf4228ea9fc48d8bdd31f35a8) | [sampled](#checks) | fine-tuning |
 | `official-ee` | lerobot-v3.0 | `all` | [RoboDojo-Benchmark/RoboDojo](https://huggingface.co/datasets/RoboDojo-Benchmark/RoboDojo/tree/7289160159f99f9a65d3dc56921b053e14676326/data/RoboDojo_ee_lerobot_v30_video) | [sampled](#checks) | — |
 | `official-hdf5` | hdf5 | — | [document](https://huggingface.co/datasets/RoboDojo-Benchmark/RoboDojo/tree/7289160159f99f9a65d3dc56921b053e14676326/data/RoboDojo) | reference only | — |
 | `official-depth` | hdf5 | — | [document](https://huggingface.co/datasets/RoboDojo-Benchmark/RoboDojo/commit/dd25f96dcaff15be721168c8a067c3a3589f09b4) | reference only | — |
@@ -57,6 +58,7 @@ episode needs a budget near 1 GB.
 
 - `official-joint-v30`: Official LeRobot v3.0 export: 14-D joint and gripper state/action, three 640x480 AV1 cameras at 25 fps.
 - `official-joint-v21`: Official LeRobot v2.1 export, one file per episode: 14-D joint and gripper state/action, three 640x480 AV1 cameras at 25 fps; encoded separately from official-joint-v30.
+- `epishelf`: Epishelf's BRCD conversion of official-joint-v21: the same 3,500 episodes, values and AV1 videos (copied byte for byte), 39 files in place of 14,004.
 - `official-ee`: LeRobot v3.0 end-effector export: 16-D pose and gripper state/action (frame unstated), three 640x480 AV1 cameras at 25 fps.
 - `official-hdf5`: Native per-episode HDF5 trajectories (XPolicyLab trajectory format).
 - `official-depth`: HDF5 trajectories with depth observations; the publisher removed them from the repository on 2026-12-01.
@@ -198,5 +200,6 @@ evaluations, not to a data release; these entries also differ in history inputs,
 <!-- generated:checks -->
 - `official-joint-v30`: Episodes 0 and 1 prepared and read. Against the native HDF5 trajectory of episode 0, two of three cameras run one frame ahead of the state for most of the episode; against official-joint-v21, one camera of episode 1 does. [Report](../../reports/robodojo-prepared.json).
 - `official-joint-v21`: Episodes 0, 1, 100 and 3,499 prepared within byte budgets and read (cameras, values against the source Parquet, task records, 30-step windows); `action[t] = state[t+1]`, and episode 0's cameras align with its native HDF5 trajectory. [Report](../../reports/robodojo-prepared.json).
+- `epishelf`: The conversion read back against official-joint-v21 (first, middle and last step of every stream of every episode); 100 random training windows equal to official-joint-v21's. Read throughput and download time against official-joint-v21. [Report](../../reports/brcd-releases.json).
 - `official-ee`: Episodes 0 and 1 prepared and read; episode 0's cameras align with its native HDF5 trajectory, while one camera of episode 1 runs one frame ahead against official-joint-v21. [Report](../../reports/robodojo-prepared.json).
 <!-- /generated:checks -->

@@ -5,7 +5,7 @@
 [![PyPI](https://img.shields.io/pypi/v/epishelf?logo=pypi&logoColor=white&cacheSeconds=3600)](https://pypi.org/project/epishelf/)
 [![CI](https://github.com/epishelf/epishelf/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/epishelf/epishelf/actions/workflows/ci.yml)
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache_2.0-blue)](LICENSE)
-[![Datasets: 14 maintained · 62 catalogued](https://img.shields.io/badge/datasets-14%20maintained%20%C2%B7%2062%20catalogued-087E8B)](docs/catalog.md)
+[![Datasets: 14 maintained · 68 catalogued](https://img.shields.io/badge/datasets-14%20maintained%20%C2%B7%2068%20catalogued-087E8B)](docs/catalog.md)
 <!-- /generated:badges -->
 
 **Robot datasets. One episode interface.**
@@ -52,14 +52,14 @@ page](docs/catalog.md) says which release to start with and which published resu
 
 ```bash
 epishelf list libero      # its releases: publisher, format, transforms
-epishelf download libero/ipec-no-noops/spatial --episodes 0:2 --local-dir data/spatial
+epishelf download libero/epishelf/spatial --episodes 0:2 --local-dir data/spatial
 ```
 
 ```python
 import epishelf
 from epishelf import collate_samples
 
-dataset = epishelf.load("libero/ipec-no-noops/spatial", path="data/spatial")
+dataset = epishelf.load("libero/epishelf/spatial", path="data/spatial")
 view = dataset.view(
     anchor="action",
     offsets={"action": range(16), "observation.images.image": [0], "observation.state": [0]},
@@ -102,14 +102,14 @@ Collections combine with set operations and metadata filters before any media is
 which `epishelf download` fills:
 
 ```bash
-epishelf download libero/ipec-no-noops  # 1.9 GB
+epishelf download libero/epishelf  # 1.9 GB
 ```
 
 ```python
 import epishelf
 from epishelf import RobotDataset
 
-suites = epishelf.release("libero/ipec-no-noops").select(["spatial", "object", "goal", "10"])  # local mirrors
+suites = epishelf.release("libero/epishelf").select(["spatial", "object", "goal", "10"])  # local mirrors
 train = suites["spatial"] | suites["object"] | suites["goal"] | suites["10"]
 train -= suites["goal"].contains("tasks", "open the top drawer of the cabinet")  # metadata only
 view = train.dataset().view(anchor="action", offsets={"action": range(16)}, boundary="clamp")
@@ -120,13 +120,9 @@ mine = RobotDataset.open("path/to/dataset")  # LeRobot v2/v3, BRCD, CALVIN or HD
 Releases of any families mix by explicit weights; the manifest records what was trained on:
 
 ```python
-import functools
-import operator
-
 from epishelf import Mixture
 
-tasks = epishelf.release("robotwin2/starvla-clean").select()  # the clean demonstrations: the standard training set
-robotwin = functools.reduce(operator.or_, tasks.values())  # all 50 tasks
+robotwin = epishelf.release("robotwin2/epishelf").select()["all"]  # the standard training set, all 50 tasks
 views = {  # each component keeps its own streams and chunk length
     "libero": train.dataset().view(anchor="action", offsets={"action": range(16)}),
     "robotwin": robotwin.dataset().view(anchor="action", offsets={"action": range(50)}),
@@ -173,13 +169,13 @@ Data to fine-tune a policy on, commonly for a benchmark.
 
 | Dataset | Release | Format | Domain |
 | --- | --- | --- | --- |
-| [LIBERO](docs/families/libero.md) | `ipec-no-noops` | lerobot-v2.1 | sim |
+| [LIBERO](docs/families/libero.md) | `epishelf` | brcd | sim |
 | [CALVIN](docs/families/calvin.md) | `official` | calvin-npz | sim |
-| [RoboTwin 2.0](docs/families/robotwin2.md) | `starvla-clean` | lerobot-v2.1 | sim |
+| [RoboTwin 2.0](docs/families/robotwin2.md) | `epishelf` | brcd | sim |
 | [RoboCasa](docs/families/robocasa.md) | `davian-h50` | lerobot-v3.0 | sim |
 | [RoboCasa365](docs/families/robocasa365.md) | `ember` | lerobot-v3.0 | sim |
 | [RoboCasa-GR1 tabletop](docs/families/robocasa-gr1.md) | `nvidia` | lerobot-v2.0 | sim |
-| [RoboDojo](docs/families/robodojo.md) | `official-joint-v21` | lerobot-v2.1 | sim |
+| [RoboDojo](docs/families/robodojo.md) | `epishelf` | brcd | sim |
 | [BEHAVIOR](docs/families/behavior.md) | `official-2026` | lerobot-v3.0 | sim |
 | [Push-T](docs/families/pusht.md) | `lerobot` | lerobot-v3.0 | sim |
 
@@ -191,7 +187,7 @@ Data to pre-train on: a corpus, or a published checkpoint's mixture.
 | --- | --- |
 | [MolmoAct2: Pre- and post-training](docs/recipes/molmoact2.md) | [`bimanual-yam/molmoact2`](docs/families/bimanual-yam.md), [`so100/molmoact2`](docs/families/so100.md), [`droid/molmoact2`](docs/families/droid.md), [`molmoact/molmoact2`](docs/families/molmoact.md), [`oxe/molmoact2`](docs/families/oxe.md) |
 
-The [catalog](docs/catalog.md) also records 48 more releases (34 families in all) and 2 more recipes as they were when added: documented the same way, read the same way where a reader exists, and not followed.
+The [catalog](docs/catalog.md) also records 54 more releases (35 families in all) and 2 more recipes as they were when added: documented the same way, read the same way where a reader exists, and not followed.
 <!-- /generated:maintained -->
 
 ## Documentation

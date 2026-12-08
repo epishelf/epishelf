@@ -85,13 +85,13 @@ Data to fine-tune a policy on, commonly for a benchmark.
 
 | Dataset | Release | Format | Domain |
 | --- | --- | --- | --- |
-| [LIBERO](families/libero.md) | `ipec-no-noops` | lerobot-v2.1 | sim |
+| [LIBERO](families/libero.md) | `epishelf` | brcd | sim |
 | [CALVIN](families/calvin.md) | `official` | calvin-npz | sim |
-| [RoboTwin 2.0](families/robotwin2.md) | `starvla-clean` | lerobot-v2.1 | sim |
+| [RoboTwin 2.0](families/robotwin2.md) | `epishelf` | brcd | sim |
 | [RoboCasa](families/robocasa.md) | `davian-h50` | lerobot-v3.0 | sim |
 | [RoboCasa365](families/robocasa365.md) | `ember` | lerobot-v3.0 | sim |
 | [RoboCasa-GR1 tabletop](families/robocasa-gr1.md) | `nvidia` | lerobot-v2.0 | sim |
-| [RoboDojo](families/robodojo.md) | `official-joint-v21` | lerobot-v2.1 | sim |
+| [RoboDojo](families/robodojo.md) | `epishelf` | brcd | sim |
 | [BEHAVIOR](families/behavior.md) | `official-2026` | lerobot-v3.0 | sim |
 | [Push-T](families/pusht.md) | `lerobot` | lerobot-v3.0 | sim |
 
@@ -107,7 +107,7 @@ Data to pre-train on: a corpus, or a published checkpoint's mixture.
 ## Families
 
 <!-- generated:catalog -->
-34 families, 64 releases (49 with a reader), 3,908 pinned sources. Maintained releases are in bold.
+35 families, 68 releases (52 with a reader), 3,911 pinned sources. Maintained releases are in bold.
 
 ### Benchmark training data
 
@@ -115,12 +115,12 @@ Data for training policies evaluated on a closed-loop benchmark.
 
 | Family | Domain | Releases | Data |
 | --- | --- | --- | --- |
-| [LIBERO](families/libero.md) | sim | `nvidia`, **`ipec-no-noops`**, `epishelf`, `lerobot-video`, `huggingfacevla-images`, `molmoact2`, `official` | Four-suite demonstrations in several conversions |
+| [LIBERO](families/libero.md) | sim | `nvidia`, `ipec-no-noops`, **`epishelf`**, `lerobot-video`, `huggingfacevla-images`, `molmoact2`, `official` | Four-suite demonstrations in several conversions |
 | [LIBERO-Plus](families/libero-plus.md) | sim | `official`, `lerobot` | Additional LIBERO-Plus training corpus |
 | [CALVIN](families/calvin.md) | sim | **`official`** | D→D, ABC→D and ABCD→D recordings with language |
-| [RoboTwin 2.0](families/robotwin2.md) | sim | `official`, `lerobot-unified`, **`starvla-clean`**, `epishelf`, `starvla-all` | Task/config demonstrations across robot embodiments; StarVLA's clean/randomized LeRobot exports |
+| [RoboTwin 2.0](families/robotwin2.md) | sim | `official`, `lerobot-unified`, `starvla-clean`, **`epishelf`**, `starvla-all` | Task/config demonstrations across robot embodiments; StarVLA's clean/randomized LeRobot exports |
 | [DOMINO](families/domino.md) | sim | `official` | Dynamic-object task/config demonstrations in RoboTwin's native layout |
-| [RoboDojo](families/robodojo.md) | sim | `official-joint-v30`, **`official-joint-v21`**, `official-ee`, `official-hdf5`, `official-depth`, `official-real` | Dual-arm joint and end-effector LeRobot exports, 35 task directories |
+| [RoboDojo](families/robodojo.md) | sim | `official-joint-v30`, `official-joint-v21`, **`epishelf`**, `official-ee`, `official-hdf5`, `official-depth`, `official-real` | Dual-arm joint and end-effector LeRobot exports, 35 task directories |
 | [RoboCasa](families/robocasa.md) | sim | **`davian-h50`**, `davian-mg3000` | H50 and MG_3000 exports |
 | [RoboCasa365](families/robocasa365.md) | sim | **`ember`**, `official` | Pretraining and target-task exports |
 | [RoboCasa-GR1 tabletop](families/robocasa-gr1.md) | sim | **`nvidia`** | 24 GR-1 humanoid tabletop tasks from the GR00T simulation data |
@@ -128,6 +128,7 @@ Data for training policies evaluated on a closed-loop benchmark.
 | [BEHAVIOR](families/behavior.md) | sim | **`official-2026`** | 2026 challenge demonstrations with RGB and depth |
 | [RoboCerebra](families/robocerebra.md) | sim | `official` | Native scene/case state and action recordings |
 | [RoboChallenge](families/robochallenge.md) | real | `table30`, `table30v2` | UR5 demonstrations from six Table30 and three Table30v2 task repositories |
+| [RoboMME](families/robomme.md) | sim | `epishelf`, `official-lerobot`, `official-h5` | Memory-dependent Franka Panda manipulation, 16 tasks x 100 demonstrations |
 | [ManiSkill](families/maniskill.md) | sim | `official` | PickCube motion-planning state/action export |
 | [RLBench](families/rlbench.md) | sim | `daixianjie` | Named LeRobot training export |
 | [Push-T](families/pusht.md) | sim | **`lerobot`** | Image/state/action demonstrations |
@@ -199,8 +200,8 @@ family page lists its checks in full; [reports](../reports/README.md) says what 
 | Release | Evidence | Checks | Reports | Maintained |
 | --- | --- | --- | --- | --- |
 | [libero/nvidia](families/libero.md#checks) | sampled | 2 | [libero-nvidia-video-scan](../reports/libero-nvidia-video-scan.json), [local-smoke](../reports/local-smoke.json) | — |
-| [libero/ipec-no-noops](families/libero.md#checks) | sampled | 1 | — | yes |
-| [libero/epishelf](families/libero.md#checks) | reader | 0 | — | — |
+| [libero/ipec-no-noops](families/libero.md#checks) | sampled | 1 | — | — |
+| [libero/epishelf](families/libero.md#checks) | sampled | 1 | [brcd-releases](../reports/brcd-releases.json) | yes |
 | [libero/lerobot-video](families/libero.md#checks) | reader | 0 | — | — |
 | [libero/huggingfacevla-images](families/libero.md#checks) | reader | 0 | — | — |
 | [libero/molmoact2](families/libero.md#checks) | sampled | 1 | [molmoact2-sources](../reports/molmoact2-sources.json) | — |
@@ -210,12 +211,13 @@ family page lists its checks in full; [reports](../reports/README.md) says what 
 | [calvin/official](families/calvin.md#checks) | sampled | 1 | [calvin-complete-recording](../reports/calvin-complete-recording.json) | yes |
 | [robotwin2/official](families/robotwin2.md#checks) | sampled | 2 | [robotwin-task-selectors](../reports/robotwin-task-selectors.json) | — |
 | [robotwin2/lerobot-unified](families/robotwin2.md#checks) | reader | 0 | — | — |
-| [robotwin2/starvla-clean](families/robotwin2.md#checks) | sampled | 2 | [robotwin-starvla-clean](../reports/robotwin-starvla-clean.json), [vlact-sources](../reports/vlact-sources.json) | yes |
-| [robotwin2/epishelf](families/robotwin2.md#checks) | reader | 0 | — | — |
+| [robotwin2/starvla-clean](families/robotwin2.md#checks) | sampled | 2 | [robotwin-starvla-clean](../reports/robotwin-starvla-clean.json), [vlact-sources](../reports/vlact-sources.json) | — |
+| [robotwin2/epishelf](families/robotwin2.md#checks) | sampled | 1 | [brcd-releases](../reports/brcd-releases.json) | yes |
 | [robotwin2/starvla-all](families/robotwin2.md#checks) | sampled | 1 | [vlact-sources](../reports/vlact-sources.json) | — |
 | [domino/official](families/domino.md#checks) | sampled | 1 | [vlact-sources](../reports/vlact-sources.json) | — |
 | [robodojo/official-joint-v30](families/robodojo.md#checks) | sampled | 1 | [robodojo-prepared](../reports/robodojo-prepared.json) | — |
-| [robodojo/official-joint-v21](families/robodojo.md#checks) | sampled | 1 | [robodojo-prepared](../reports/robodojo-prepared.json) | yes |
+| [robodojo/official-joint-v21](families/robodojo.md#checks) | sampled | 1 | [robodojo-prepared](../reports/robodojo-prepared.json) | — |
+| [robodojo/epishelf](families/robodojo.md#checks) | sampled | 1 | [brcd-releases](../reports/brcd-releases.json) | yes |
 | [robodojo/official-ee](families/robodojo.md#checks) | sampled | 1 | [robodojo-prepared](../reports/robodojo-prepared.json) | — |
 | [robodojo/official-hdf5](families/robodojo.md#checks) | reference only | 0 | — | — |
 | [robodojo/official-depth](families/robodojo.md#checks) | reference only | 0 | — | — |
@@ -231,6 +233,9 @@ family page lists its checks in full; [reports](../reports/README.md) says what 
 | [robocerebra/official](families/robocerebra.md#checks) | sampled | 1 | [preparation-lifecycle](../reports/preparation-lifecycle.json) | — |
 | [robochallenge/table30](families/robochallenge.md#checks) | sampled | 1 | [robochallenge-sources](../reports/robochallenge-sources.json) | — |
 | [robochallenge/table30v2](families/robochallenge.md#checks) | sampled | 1 | [robochallenge-sources](../reports/robochallenge-sources.json) | — |
+| [robomme/epishelf](families/robomme.md#checks) | sampled | 1 | — | — |
+| [robomme/official-lerobot](families/robomme.md#checks) | reader | 0 | — | — |
+| [robomme/official-h5](families/robomme.md#checks) | reference only | 0 | — | — |
 | [maniskill/official](families/maniskill.md#checks) | sampled | 1 | [profile-regression](../reports/profile-regression.json) | — |
 | [rlbench/daixianjie](families/rlbench.md#checks) | sampled | 1 | [remaining-smoke](../reports/remaining-smoke.json) | — |
 | [pusht/lerobot](families/pusht.md#checks) | sampled | 1 | [pusht-prepared](../reports/pusht-prepared.json) | yes |

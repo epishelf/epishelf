@@ -9,9 +9,11 @@ aloha-agilex demonstrations. [DOMINO](domino.md) publishes its data in the same 
 
 ## Start here
 
-Start with `starvla-clean`: the benchmark's fixed training set, the 50 clean aloha-agilex demonstrations of each
-task, as LeRobot v2.1 (4.0 GB). It holds the same 2,500 episodes as the authors' clean archives: their joint vectors
-rounded to float32 ([comparison](#releases)), with `action[t]` the next step's joint vector. Take the native data
+Start with `epishelf`: the benchmark's fixed training set, the 50 clean aloha-agilex demonstrations of each task, as
+`starvla-clean` holds them (LeRobot v2.1, 4.0 GB) in one BRCD dataset of 11 files instead of 10,404, downloaded and read
+faster ([comparison](../../reports/brcd-releases.json)); an episode's task is in its ID. It holds the same 2,500
+episodes as the authors' clean archives: their joint vectors rounded to float32 ([comparison](#releases)), with
+`action[t]` the next step's joint vector. Take the native data
 (`official`) for the other embodiments, the domain-randomized demonstrations, every instruction of an episode or the
 original camera JPEGs; `download` unpacks its ZIP archives into `<task>/<configuration>/` directories. Choose
 `lerobot-unified` only when matching a recipe that names it.
@@ -19,8 +21,8 @@ original camera JPEGs; `download` unpacks its ZIP archives into `<task>/<configu
 ```python
 import epishelf
 
-epishelf.download("robotwin2/starvla-clean")
-task = epishelf.load("robotwin2/starvla-clean/adjust_bottle")  # 50 episodes; one collection per task
+epishelf.download("robotwin2/epishelf")
+dataset = epishelf.load("robotwin2/epishelf/all")  # 2,500 episodes; starvla-clean has one collection per task
 ```
 
 The native data:
@@ -63,8 +65,8 @@ step fewer. The reader here opens the `aloha-agilex_clean_50.zip` layout, not `d
 | --- | --- | --- | --- | --- | --- |
 | `official` | robotwin-native | `all` | [TianxingChen/RoboTwin2.0](https://huggingface.co/datasets/TianxingChen/RoboTwin2.0/tree/c15cc97be71e35244b6605d2d84c187f8565cc4d/dataset) | [sampled](#checks) | — |
 | `lerobot-unified` | lerobot-v3.0 | `all` | [lerobot/robotwin_unified](https://huggingface.co/datasets/lerobot/robotwin_unified/tree/1287871839fae2296bc27b88a5457c3e1eba8e1f) | reader | — |
-| `starvla-clean` | lerobot-v2.1 | 50: `adjust_bottle`, `beat_block_hammer`, `blocks_ranking_rgb`, `blocks_ranking_size`, `click_alarmclock`, … | [StarVLA/RoboTwin-Clean](https://huggingface.co/datasets/StarVLA/RoboTwin-Clean/tree/070d3b86d7db06f924702a82725dba0f4d89a433) | [sampled](#checks) | fine-tuning |
-| `epishelf` | brcd | `all` | [epishelf/robotwin2-brcd](https://huggingface.co/datasets/epishelf/robotwin2-brcd/tree/75eae07de7fbd9cd7dadecea94ccb0a387130d78) | reader | — |
+| `starvla-clean` | lerobot-v2.1 | 50: `adjust_bottle`, `beat_block_hammer`, `blocks_ranking_rgb`, `blocks_ranking_size`, `click_alarmclock`, … | [StarVLA/RoboTwin-Clean](https://huggingface.co/datasets/StarVLA/RoboTwin-Clean/tree/070d3b86d7db06f924702a82725dba0f4d89a433) | [sampled](#checks) | — |
+| `epishelf` | brcd | `all` | [epishelf/robotwin2-brcd](https://huggingface.co/datasets/epishelf/robotwin2-brcd/tree/75eae07de7fbd9cd7dadecea94ccb0a387130d78) | [sampled](#checks) | fine-tuning |
 | `starvla-all` | lerobot-v2.1 | 100: `clean/adjust_bottle`, `clean/beat_block_hammer`, `clean/blocks_ranking_rgb`, `clean/blocks_ranking_size`, `clean/click_alarmclock`, … | [StarVLA/RoboTwin-Randomized](https://huggingface.co/datasets/StarVLA/RoboTwin-Randomized/tree/188c8b372b8945621726a70f4a9399047a922009) | [sampled](#checks) | — |
 
 - `official`: The authors' native data: per-episode HDF5 files and instructions, published as one ZIP per task and configuration (`<task>/<embodiment>_<clean|randomized>_<count>.zip`) and unpacked by `download` into `<task>/<configuration>/`. Source JPEGs decode to RGB; controller semantics stay native.
@@ -153,6 +155,7 @@ score reproduction.
 - `official`: All 510 archive paths of the pinned revision (50 tasks) parse into task, config, embodiment and split.
 - `starvla-clean` (`adjust_bottle`): All 50 `adjust_bottle` episodes mapped onto the 50 native episodes of the pinned archive: a permutation, one native step fewer each; `action[t]` is the native vector at `t + 1`. [Report](../../reports/vlact-sources.json).
 - `starvla-clean`: Every task against the authors' clean aloha-agilex archive: all 2,500 episodes pair one to one with the 2,500 native ones by joint vectors (native float64 rounded to float32); `observation.state[t]` is the native vector at `t` and `action[t]` at `t + 1`, one native step fewer per episode (549,787 of 552,287 steps); each instruction is one of the native episode's. Frames are 480x640 against the archives' 240x320: reduced to that size, 900 sampled frames differ by at most 3.0 of 255 on average. [Report](../../reports/robotwin-starvla-clean.json).
+- `epishelf`: The conversion read back against starvla-clean (first, middle and last step of every stream of every episode); 100 random training windows equal to starvla-clean's; whole download and episodes 1200-1202 downloaded from the Hub, read and compared. Read throughput and download time against starvla-clean. [Report](../../reports/brcd-releases.json).
 - `starvla-all` (`randomized/turn_switch`): `randomized/turn_switch` episodes 0 and 499 read. [Report](../../reports/vlact-sources.json).
-- Reader scope only, nothing sampled: `lerobot-unified`, `epishelf`.
+- Reader scope only, nothing sampled: `lerobot-unified`.
 <!-- /generated:checks -->
