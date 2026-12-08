@@ -25,12 +25,12 @@ dataset = epishelf.load("robomme/epishelf/all")
 <!-- generated:releases -->
 | Release | Format | Collections | Source | Evidence | Maintained |
 | --- | --- | --- | --- | --- | --- |
-| `epishelf` | brcd | `all` | [epishelf/robomme-brcd](https://huggingface.co/datasets/epishelf/robomme-brcd/tree/c6ec3d1c134e511b4d7b6d1f2fb256a11bbffa6a) | [sampled](#checks) | — |
+| `epishelf` | brcd | `all` | [epishelf/robomme-brcd](https://huggingface.co/datasets/epishelf/robomme-brcd/tree/5448c721a9b6da6564b94bf62bbfbdb3922ff126) | [sampled](#checks) | — |
 | `official-lerobot` | lerobot-v2.1 | `all` | [Yinpei/robomme_data_lerobot](https://huggingface.co/datasets/Yinpei/robomme_data_lerobot/tree/1510653cccb4d9e5165fb3141c06d88053decc20) | reader | — |
 | `official-h5` | hdf5 | — | [document](https://huggingface.co/datasets/Yinpei/robomme_data_h5/tree/a5e4e25ffe8af34f64944f9533d06455ce5f8337) | reference only | — |
 
-- `epishelf`: Epishelf's BRCD conversion of official-lerobot: the same 1,600 episodes and values, frames encoded as H.264 (5.7 GB in place of 130 GB), the four subgoal texts as records over the steps they hold.
-- `official-lerobot`: The authors' LeRobot v2.1 export: two 256x256 cameras as PNG images in the Parquet files (no videos), 8-D joint state and action at 10 fps, four per-step subgoal texts, is_demo and exec_start_idx.
+- `epishelf`: Epishelf's BRCD conversion of official-lerobot: the same 1,600 episodes and values at the environments' 20 Hz, frames encoded as H.264 (5.7 GB in place of 130 GB), the four subgoal texts as records over the steps they hold.
+- `official-lerobot`: The authors' LeRobot v2.1 export: two 256x256 cameras as PNG images in the Parquet files (no videos), 8-D joint state and action, four per-step subgoal texts, is_demo and exec_start_idx. Its info.json says fps 10; the environments step at 20 Hz.
 - `official-h5`: The authors' HDF5 files, one per task, each tar.xz-compressed: one HDF5 group per step with every field (cameras, depth, joint and end-effector state and actions, subgoals). No reader: examples/convert/robomme_h5.py converts them.
 <!-- /generated:releases -->
 
