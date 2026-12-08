@@ -22,7 +22,7 @@ from .resources import ResourceLimits, configure_resources, resource_stats
 from .sampling import EpochSampler, Mixture
 from .time import Alignment, ClockMap, TimeIndex
 
-__version__ = "0.3.1"
+__version__ = "0.3.2"
 __all__ = [
     "Alignment",
     "ClockMap",
