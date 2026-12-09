@@ -747,6 +747,9 @@ def test_source_exclusions_are_dropped_on_load_and_recorded(tmp_path, monkeypatc
     release = epishelf.release("libero/nvidia")
     goal = release.source("goal")
     assert [e for e, _ in goal.exclusions] == [82] and "huggingface.co" in goal.exclusions[0][1]
+    for other in ("libero/ipec-no-noops", "libero/epishelf"):  # the same episode, undecodable in IPEC's export too
+        assert [e for e, _ in epishelf.release(other).source("goal").exclusions] == [82]
+        assert not any(epishelf.release(other).source(s).exclusions for s in ("spatial", "object", "10"))
     reason = "undecodable packet: https://example.org/evidence@rev"
     monkeypatch.setitem(release.sources, "goal", dataclasses.replace(goal, exclusions=((1, reason),)))
     source = lerobot_v3(tmp_path / "source", lengths=(3, 2, 4), rate=10)

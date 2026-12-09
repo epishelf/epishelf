@@ -417,7 +417,8 @@ class Release:
             excluded = [{"address": address, "episode": e, "reason": r} for e, r in source.exclusions if str(e) in ids]
             if excluded:
                 dropped = {str(x["episode"]) for x in excluded}
-                options["episodes"] = [int(i) for i in ids if i not in dropped]
+                # numeric IDs as numbers (LeRobot readers take episode indices), others as they are (BRCD's text IDs)
+                options["episodes"] = [int(i) if str(i).isdigit() else i for i in ids if i not in dropped]
                 dataset = self._open(local, source, marker, options)
         identity = marker["source"] if marker else source.identity  # a prepared archive names its own file
         dataset.spec.update(address=address, source=identity, **({"excluded": excluded} if excluded else {}))

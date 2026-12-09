@@ -177,7 +177,7 @@ class RobotDataset:
         if selected is not None:
             available = selected["episodes"]
             episodes = list(available if episodes is None else episodes)
-            if not set(episodes).issubset(available):
+            if not {str(e) for e in episodes} <= {str(a) for a in available}:  # BRCD IDs are text, LeRobot's numbers
                 raise DataError("Requested episodes exceed the published partial selection")
         if backend == "auto":
             detected = next((name for name, matches in DETECT if matches(path)), None)

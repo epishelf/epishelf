@@ -104,7 +104,9 @@ data releases.
 <!-- generated:checks -->
 - `nvidia`: Selected streams of episodes 0 and 1 of every suite read; the suites stay distinct. [Report](../../reports/local-smoke.json).
 - `nvidia` (`spatial`, `object`, `goal`, `10`): Every video packet of Spatial, Object, Goal and 10 decodes except Goal episode 82's wrist camera (step 105), which the release excludes; `90` was not scanned. [Report](../../reports/libero-nvidia-video-scan.json).
-- `ipec-no-noops` (`spatial`): Episode 0 prepared under 64 MiB; an action element read and stream keys enumerated. Other suites, media and source-frame equivalence are unchecked.
+- `ipec-no-noops`: Every frame of both cameras of every episode of the four suites decoded (546,930 camera frames, the excluded episode included): only goal episode 82's wrist-camera steps 104-105 fail, so that episode is excluded. [Report](../../reports/libero-frames.json).
+- `ipec-no-noops` (`spatial`): Episode 0 prepared under 64 MiB; an action element read and stream keys enumerated. Values of other suites and source-frame equivalence are unchecked.
+- `epishelf`: Every frame of both cameras of every episode of the four suites decoded (546,930 camera frames, the excluded episode included): only goal episode 82's wrist-camera steps 104-105 fail, so that episode is excluded. [Report](../../reports/libero-frames.json).
 - `epishelf`: Each suite's conversion read back against ipec-no-noops (first, middle and last step of every stream of every episode; the receipt in the repository). 100 random training windows of `10` equal to ipec-no-noops'; whole download and a selected-episode download (`goal` 0:2) from the Hub, read and compared with the whole dataset. Read throughput and download time against ipec-no-noops. [Report](../../reports/brcd-releases.json).
 - `molmoact2`: One or two episodes prepared and read; numeric values equal the source Parquet. language_annotations/ is not read. [Report](../../reports/molmoact2-sources.json).
 - Reader scope only, nothing sampled: `lerobot-video`, `huggingfacevla-images`.
