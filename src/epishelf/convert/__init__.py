@@ -259,17 +259,18 @@ def _finish(
     for column in first["refs"]:
         episodes[column] = [ref for r in results for ref in r["refs"][column]]
     maps: dict[str, pa.ChunkedArray] = {}
-    for column in first.get("maps", []):  # memory-mapped from each unit's table, not held in the results
-        chunks = [c for r in results for c in _unit_maps(unit_dirs, r["unit"]).column(column).chunks]
-        maps[column] = pa.chunked_array(chunks, pa.large_string())
+    if first.get("maps"):  # read from each unit's table (once per unit), not held in the results
+        tables = [_unit_maps(unit_dirs, r["unit"]) for r in results]
+        for column in first["maps"]:
+            maps[column] = pa.chunked_array([c for t in tables for c in t.column(column).chunks], pa.large_string())
     if plan["qualified"]:
         episodes["source_episode_id"] = [i for r in results for i in r["source_ids"]]
     metadata = plan["metadata"]
     collisions = metadata.keys() & (episodes.keys() | varying.keys())
     if collisions:
         raise DataError(f"Episode metadata conflicts with generated columns: {sorted(collisions)}")
-    # fixed batches: bounded memory, and bytes that do not depend on how the episodes were split into units
-    write_arrow(target / "episodes.arrow", pa.table({**episodes, **maps, **varying, **metadata}), rows=EPISODE_BATCH)
+    # one batch: bytes that do not depend on how the episodes were split into units (compact maps keep it small)
+    write_arrow(target / "episodes.arrow", pa.table({**episodes, **maps, **varying, **metadata}).combine_chunks())
     (target / MAPPING).write_text(json.dumps(mapping, indent=2))
     _check_structure(target, episodes)
     if plan["records"]:
@@ -381,14 +382,12 @@ def _check_structure(target: Path, episodes: Mapping[str, Sequence[JSON]]) -> No
         raise DataError(f"The steps table holds {len(steps)} rows for {total} steps")
 
 
-EPISODE_BATCH = 65536  # episode-table rows per record batch
-
-
 def _unit_maps(unit_dirs: Path, unit: int) -> pa.Table:
-    """A committed unit's frame maps, memory-mapped (written as the episodes table is, its buffers are not copied)."""
+    """A committed unit's frame maps, read into memory (no mapping kept open per unit)."""
     from .unit import FRAME_MAPS
 
-    return pa.ipc.open_stream(pa.memory_map(str(unit_dirs / f"{unit:05d}" / FRAME_MAPS))).read_all()
+    with pa.OSFile(str(unit_dirs / f"{unit:05d}" / FRAME_MAPS)) as f:
+        return pa.ipc.open_stream(f).read_all()
 
 
 def _image_column(encoding: Encoding, name: str) -> str:

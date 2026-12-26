@@ -87,12 +87,7 @@ def publish_file(target: PathLike, blocks: Iterable[bytes], *, differs: str) -> 
     return digest.hexdigest(), size
 
 
-def write_arrow(path: PathLike, table: pa.Table, rows: int | None = None) -> None:
-    """`table` as an Arrow IPC stream file. With `rows`, as record batches of that many rows, each combined from the
-    table's chunks on its own: memory stays bounded and the bytes do not depend on how the table was chunked."""
+def write_arrow(path: PathLike, table: pa.Table) -> None:
+    """`table` as an Arrow IPC stream file."""
     with pa.OSFile(str(path), "wb") as sink, pa.ipc.new_stream(sink, table.schema) as writer:
-        if rows is None:
-            writer.write_table(table)
-            return
-        for start in range(0, max(len(table), 1), rows):
-            writer.write_table(table.slice(start, rows).combine_chunks())
+        writer.write_table(table)
