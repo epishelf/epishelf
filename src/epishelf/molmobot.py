@@ -380,8 +380,8 @@ def _probe(path: Path, length: int, eid: str, name: str) -> dict[str, Any]:
         if len(pts) != length:
             raise DataError(f"{eid}: {name} has {len(pts)} frames for {length} steps")
         return {
-            "width": stream.width,
-            "height": stream.height,
+            "width": stream.codec_context.width,
+            "height": stream.codec_context.height,
             "pix_fmt": stream.codec_context.pix_fmt,
             "pts": np.asarray(pts, np.float64) * float(stream.time_base),  # presentation order
         }

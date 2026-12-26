@@ -149,12 +149,13 @@ def encode_video(
                 added = container.add_stream(codec, rate=1 / time_base)  # the container's rate: the step rate
                 assert isinstance(added, av.VideoStream)  # a video codec gives a video stream
                 stream = added
-                stream.width, stream.height, stream.pix_fmt = frame.shape[1], frame.shape[0], pixel_format
-                stream.options = {**codec_options}
-                stream.codec_context.thread_count = threads
-                stream.codec_context.time_base = 1 / ENCODER_RATE
+                context = stream.codec_context  # PyAV 19 deprecates these on the stream itself
+                context.width, context.height, context.pix_fmt = frame.shape[1], frame.shape[0], pixel_format
+                context.options = {**codec_options}
+                context.thread_count = threads
+                context.time_base = 1 / ENCODER_RATE
                 stream.time_base = time_base
-            elif frame.shape[:2] != (stream.height, stream.width):
+            elif frame.shape[:2] != (stream.codec_context.height, stream.codec_context.width):
                 raise DataError("frame size changes within an episode")
             out = av.VideoFrame.from_ndarray(frame, format="rgb24")
             out.pts, out.time_base = index, 1 / ENCODER_RATE
@@ -162,7 +163,7 @@ def encode_video(
         if stream is None:
             raise DataError("an empty image stream has no video to write")
         _mux(container, stream.encode(), time_base)
-    return stream.height, stream.width
+    return stream.codec_context.height, stream.codec_context.width
 
 
 def _mux(container: OutputContainer, packets: Iterable[Packet], time_base: Fraction) -> None:
