@@ -861,8 +861,10 @@ def test_videos_carry_a_frame_map_that_reads_the_same_frames(tmp_path, spec):
     mapping = json.loads((out / "mapping.json").read_text())
     assert mapping["streams"][name]["frame_map"] == f"framemap.{name}"
     maps = pa.ipc.open_stream(str(out / "episodes.arrow")).read_all().column(f"framemap.{name}").to_pylist()
-    first = json.loads(maps[0])
-    assert first["frames"][0]["key_frame"] == 1 and all(f["duration"] > 0 for f in first["frames"])
+    from epishelf.media import encode
+
+    _, _, durations, keys = encode.unpack_frame_map(maps[0])
+    assert keys[0] and (durations > 0).all() and len(maps[0]) < 200  # constant rate: a few runs, not one per frame
     mapped = RobotDataset.open(out, backend="brcd", mapping=out / "mapping.json")
     del mapping["streams"][name]["frame_map"]  # the same dataset read by timestamp seeking
     (out / "unmapped.json").write_text(json.dumps(mapping))
@@ -893,9 +895,8 @@ def test_frame_maps_follow_presentation_order(tmp_path):
     with av.open(str(path)) as container:
         decode_order = [p.pts for p in container.demux(container.streams.video[0]) if p.size]
     assert decode_order != sorted(decode_order)  # the fixture really reorders
-    frames = json.loads(encode.frame_map(path))["frames"]
-    pts = [f["pts"] for f in frames]
-    assert pts == sorted(pts) and len(set(pts)) == 8 and frames[0]["key_frame"] == 1
+    _, pts, _, keys = encode.unpack_frame_map(encode.frame_map(path))
+    assert pts.tolist() == sorted(pts.tolist()) and len(set(pts.tolist())) == 8 and keys[0]
 
 
 def _write(path, rates_pts, *, bf=0, codec="libx264", tracks=1, default=0):
@@ -934,10 +935,9 @@ def test_frame_maps_use_presentation_gaps_and_the_selected_stream(tmp_path):
     with av.open(str(vfr)) as container:
         decode_order = [p.pts for p in container.demux(container.streams.video[0]) if p.size]
     assert decode_order != sorted(decode_order)  # the fixture really reorders
-    found = json.loads(encode.frame_map(vfr))
-    num, den = found["time_base"]  # the muxer's own time base
-    ms = [round(1000 * f["pts"] * num / den) for f in found["frames"]]
-    gaps = [round(1000 * f["duration"] * num / den) for f in found["frames"][:-1]]
+    (num, den), pts, durations, _ = encode.unpack_frame_map(encode.frame_map(vfr))  # the muxer's own time base
+    ms = [round(1000 * int(p) * num / den) for p in pts]
+    gaps = [round(1000 * int(d) * num / den) for d in durations[:-1]]
     assert ms == [0, 100, 400, 600, 700, 800, 900, 1000] and gaps == [100, 300, 200, 100, 100, 100, 100]
     reader = VideoReader()
     times = [0.0, 0.1, 0.4, 0.6, 0.7, 0.35, 0.65]
@@ -953,8 +953,8 @@ def test_frame_maps_use_presentation_gaps_and_the_selected_stream(tmp_path):
         want = sorted(p.pts for p in container.demux(best) if p.pts is not None and p.size)
         chosen = best.index
     assert chosen == 1  # not the first track: the map must follow the decoder's choice
-    found = json.loads(encode.frame_map(two))
-    assert found["time_base"] == [num, den] and [f["pts"] for f in found["frames"]] == want
+    base, pts, _, _ = encode.unpack_frame_map(encode.frame_map(two))
+    assert base == [num, den] and pts.tolist() == want
     np.testing.assert_array_equal(
         np.stack(reader.frames_played_at(two, [0.1], frame_map=encode.frame_map(two))),
         np.stack(reader.frames_played_at(two, [0.1])),
@@ -974,8 +974,24 @@ def test_videos_without_a_trustworthy_map_get_none(tmp_path):
 def test_episodes_sharing_a_video_store_only_their_span():
     from epishelf.media import encode
 
-    frames = [{"pts": i, "duration": 1, "key_frame": int(i % 4 == 0)} for i in range(20)]
-    full = json.dumps({"time_base": [1, 10], "frames": frames})
-    part = json.loads(encode.episode_map(full, [0.6, 0.9, 1.1]))["frames"]
-    assert [f["pts"] for f in part] == list(range(4, 12))  # from the key frame before 0.6 s through 1.1 s
+    full = encode._pack([1, 10], np.arange(20), 1, np.arange(0, 20, 4))
+    _, pts, durations, keys = encode.unpack_frame_map(encode.episode_map(full, [0.6, 0.9, 1.1]))
+    assert pts.tolist() == list(range(4, 12))  # from the key frame before 0.6 s through 1.1 s
+    assert durations.tolist() == [1] * 8 and np.flatnonzero(keys).tolist() == [0, 4]
     assert encode.episode_map(full, []) is None  # an empty episode reads nothing
+
+
+def test_frame_maps_round_trip_and_feed_both_decoder_forms():
+    from epishelf.media import encode
+
+    pts = np.array([0, 10, 20, 30, 45, 60, 75, 200])
+    keys = np.array([0, 3, 7])
+    stored = encode._pack([1, 30], pts, 25, keys)
+    base, got, durations, flags = encode.unpack_frame_map(stored)
+    assert base == [1, 30] and got.tolist() == pts.tolist() and np.flatnonzero(flags).tolist() == keys.tolist()
+    assert durations.tolist() == [10, 10, 10, 15, 15, 15, 125, 25]
+    arrays = encode.decoder_mappings(stored, arrays=True)
+    frames = json.loads(encode.decoder_mappings(stored, arrays=False))["frames"]
+    assert [f["pts"] for f in frames] == arrays["pts"].tolist() and [
+        f["duration"] for f in frames
+    ] == durations.tolist()

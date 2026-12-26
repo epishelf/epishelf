@@ -4,6 +4,7 @@ workers). Closing frees FFmpeg resources at once."""
 
 from __future__ import annotations
 
+import functools
 from collections.abc import Iterable, Sequence
 from typing import TYPE_CHECKING, Any
 
@@ -33,7 +34,10 @@ class Decoder:
 
         options: dict[str, Any] = {"seek_mode": "timestamp", "dimension_order": "NHWC", "num_ffmpeg_threads": threads}
         if frame_map is not None:
-            options.update(seek_mode="exact", custom_frame_mappings=frame_map)
+            from .encode import decoder_mappings
+
+            mappings = decoder_mappings(frame_map, arrays=_array_mappings())
+            options.update(seek_mode="exact", custom_frame_mappings=mappings)
         if pixel_format is not None:
             options.update(output_format="native", expected_pixel_format=pixel_format)
         if size is not None:  # resized in the decoder: bilinear, antialiased, after RGB conversion
@@ -63,3 +67,16 @@ class Decoder:
 
     def close(self) -> None:
         self.decoder.close()
+
+
+@functools.cache
+def _array_mappings() -> bool:
+    """Whether the installed TensorCodec takes frame mappings as arrays (else ffprobe-style JSON)."""
+    from tensorcodec.decoders._decoder import VideoDecoder
+
+    try:
+        probe = {"pts": [0], "duration": [1], "key_frame": [True]}  # parsed without opening a video
+        VideoDecoder._read_mappings(None, probe)  # ty: ignore[invalid-argument-type]
+    except (ValueError, TypeError, AttributeError):
+        return False
+    return True
