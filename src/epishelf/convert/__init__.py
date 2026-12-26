@@ -397,9 +397,8 @@ def _write_with_maps(
     with pa.OSFile(str(path), "wb") as sink, pa.ipc.new_stream(sink, schema) as writer:
         while done < len(table):
             while have < min(EPISODE_BATCH, len(table) - done):
-                t = _unit_maps(unit_dirs, next(units)["unit"]).select(columns)
-                pending.append(t)
-                have += len(t)
+                pending.append(_unit_maps(unit_dirs, next(units)["unit"]).select(columns))
+                have += len(pending[-1])
             n = min(EPISODE_BATCH, len(table) - done)
             maps = pa.concat_tables(pending)
             part = pa.Table.from_arrays([*table.slice(done, n).columns, *maps.slice(0, n).columns], schema=schema)
@@ -407,6 +406,7 @@ def _write_with_maps(
             rest = maps.slice(n)
             del part, maps  # the written batch's inputs, before the next one fills
             pending, have, done = ([rest] if len(rest) else []), have - n, done + n
+            del rest
         if not len(table):
             writer.write_table(schema.empty_table())
 

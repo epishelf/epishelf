@@ -1014,14 +1014,20 @@ def test_matroska_millisecond_rounding_stays_compact():
         {"time_base": [1, 30], "last_duration": 10**30},
         {"time_base": [], "last_duration": 1},
         {"time_base": [1, 30], "last_duration": 1, "keys": [-1]},
+        {"time_base": [10**350, 30], "last_duration": 1},
+        {"time_base": [1, 30], "last_duration": 1, "keys": []},
+        {"time_base": [1, 30], "last_duration": 1, "pts": [0, 1, 1, 2]},
     ],
 )
 def test_malformed_frame_maps_raise_data_errors(bad):
     from epishelf.media import encode
 
     good = json.loads(encode._pack([1, 30], np.arange(4), 1, np.array([0, 2])))
-    data = good | {k: v for k, v in bad.items() if k != "keys"}
+    data = good | {k: v for k, v in bad.items() if k not in ("keys", "pts")}
     if "keys" in bad:
-        data["keys"] = encode._deltas(np.array(bad["keys"]))
+        data["keys"] = encode._deltas(np.array(bad["keys"], np.int64))
+    if "pts" in bad:
+        data["pts"] = encode._deltas(np.array(bad["pts"]))
+    data.pop("pts_raw", None)
     with pytest.raises(DataError, match="malformed frame map"):
         encode.unpack_frame_map(json.dumps(data))

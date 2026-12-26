@@ -225,14 +225,16 @@ def unpack_frame_map(frame_map: str) -> tuple[list[int], np.ndarray, np.ndarray,
     try:
         data = json.loads(frame_map)
         pts = _undeltas(data["pts"])
-        durations = np.append(np.diff(pts), min(int(data["last_duration"]), 2**62)).astype(np.int64)
+        durations = np.append(np.diff(pts), min(max(int(data["last_duration"]), 0), 2**62)).astype(np.int64)
         positions = _undeltas(data["keys"])
         base = [int(v) for v in data["time_base"]]
         last = int(data["last_duration"])
-        if len(base) != 2 or base[0] <= 0 or base[1] <= 0 or not 0 < last < 2**62:
+        if len(base) != 2 or not all(0 < v < 2**62 for v in base) or not 0 < last < 2**62:
             raise ValueError("time base or last duration out of range")
-        if len(positions) and (positions.min() < 0 or positions.max() >= len(pts)):
-            raise ValueError("key-frame positions outside the frames")
+        if not len(positions) or positions.min() < 0 or positions.max() >= len(pts) or positions[0] != 0:
+            raise ValueError("key frames missing, outside the frames, or not first")
+        if len(pts) > 1 and np.any(np.diff(pts) <= 0):
+            raise ValueError("frame PTS not strictly increasing")
         keys = np.zeros(len(pts), bool)
         keys[positions] = True
     except (ValueError, KeyError, TypeError, IndexError, OverflowError, zlib.error, binascii.Error) as exc:
