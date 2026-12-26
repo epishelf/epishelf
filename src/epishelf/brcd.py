@@ -276,6 +276,8 @@ class BRCDReader(Reader):
         for name, s in self.streams.items():
             if set(s) - _STREAM:
                 raise DataError(f"stream {name}: unknown fields {sorted(set(s) - _STREAM)}")
+            if "frame_map" in s and s.get("kind") != "image":
+                raise DataError(f"stream {name}: only an image stream's video has a frame map")
             if s.get("kind") not in STREAM_KINDS:
                 raise DataError(f"stream {name}: kind must be one of {sorted(STREAM_KINDS)}")
             if s["kind"] == "image":
@@ -352,7 +354,7 @@ class BRCDReader(Reader):
             if not self.steps:
                 episodes.add(s["column"])
             elif s["kind"] == "image":
-                episodes |= {s["ref"]} if "ref" in s else set()
+                episodes |= {s[k] for k in ("ref", "frame_map") if k in s}
                 steps |= {s[k] for k in ("pts", "frames") if k in s}
             else:
                 steps.add(s["column"])
@@ -628,7 +630,7 @@ class BRCDReader(Reader):
         if "frame_map" not in stream:
             return None
         value = self.episodes.column(stream["frame_map"])[row].as_py()
-        if not isinstance(value, str):
+        if value is not None and not isinstance(value, str):  # null: a video no trustworthy map was made for
             raise DataError(f"{stream['frame_map']}: a frame map is JSON text")
         return value
 

@@ -202,6 +202,7 @@ def _plan(
         "encoding": str(encoding),
         "threads": threads if encoding.codec == "h264" else None,  # only x264's bytes depend on it
         "encoder": encode.REVISION if encoding.video and encoding.codec != "copy" else None,
+        "frame_maps": encode.FRAME_MAP if encoding.video else None,  # units written without maps are not resumed
         "unit_episodes": unit_episodes,
         "verify": verify,
     }
@@ -394,7 +395,7 @@ def _metadata_columns(rows: Sequence[Row] | None) -> dict[str, pa.Array]:
     keys = sorted(
         k
         for k in {k for row in rows for k in row}
-        if k not in {"id", "start", "length"} and not k.startswith(("video.", "framemap."))
+        if k not in {"id", "start", "length"} and not k.startswith("video.")
     )
     columns: dict[str, pa.Array] = {}
     for key in keys:

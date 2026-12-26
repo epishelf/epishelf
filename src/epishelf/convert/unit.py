@@ -40,7 +40,7 @@ if TYPE_CHECKING:
 
     Column = tuple[tuple[int, ...], np.dtype]  # a value stream's sample shape and dtype
     # one PNG reference per step, or a video's (reference, stored PTS, frame map)
-    Frames = list[str] | tuple[str, list[float], str]
+    Frames = list[str] | tuple[str, list[float], str | None]
     Blob = list[JSON]  # [member key, staged relative path, size, placement group]
 
     class Plan(TypedDict):
@@ -96,7 +96,7 @@ if TYPE_CHECKING:
         ids: list[str]
         source_ids: list[str]
         lengths: list[int]
-        refs: dict[str, list[str]]
+        refs: dict[str, list[str | None]]  # video references; frame maps (null: none)
         semantics: dict[str, list[dict[str, JSON]]]
         specs: dict[str, dict[str, JSON]]
         columns: dict[str, list[JSON]]
@@ -194,7 +194,7 @@ def _unit(dataset: RobotDataset, task: UnitTask) -> UnitResult:
     semantics: dict[str, list[dict[str, JSON]]] = {n: [] for n in names}
     frame_shapes: dict[str, set[tuple[int, ...]]] = {}
     columns: dict[str, Column] = {n: (tuple(shape), np.dtype(dtype)) for n, (shape, dtype) in task["columns"].items()}
-    refs: dict[str, list[str]] = (
+    refs: dict[str, list[str | None]] = (
         {} if encoding.frames else {f"{c}.{n}": [] for n in sorted(images) for c in ("video", "framemap")}
     )
     unit_records: dict[str, dict[str, Sequence[Record]]] = {n: {} for n in records}  # stream -> output ID -> records
@@ -202,7 +202,7 @@ def _unit(dataset: RobotDataset, task: UnitTask) -> UnitResult:
     source_ids: list[str] = []
     lengths: list[int] = []
     seen: set[str] = set()
-    copied: dict[str, tuple[str, list[float], str]] = {}
+    copied: dict[str, tuple[str, list[float], str | None]] = {}
     encode_rate = float(rate) if rate is not None else 1.0  # blob timing: frame i at i / encode_rate
     packs = _Blobs(stage)
     with ExitStack() as resources:
@@ -492,7 +492,7 @@ def _images(
     work: Path,
     rate: float,
     encoding: Encoding,
-    copied: dict[str, tuple[str, list[float], str]],
+    copied: dict[str, tuple[str, list[float], str | None]],
     threads: int,
 ) -> tuple[Frames, tuple[int, ...] | None]:
     """An RGB image stream of one episode -> its blobs. Returns ((reference, stored PTS, frame map) of a video, or one
@@ -538,8 +538,8 @@ def _images(
 
 
 def _copy(
-    stream: Stream, length: int, packs: _Blobs, prefix: str, copied: dict[str, tuple[str, list[float], str]]
-) -> tuple[tuple[str, list[float], str], tuple[int, ...]]:
+    stream: Stream, length: int, packs: _Blobs, prefix: str, copied: dict[str, tuple[str, list[float], str | None]]
+) -> tuple[tuple[str, list[float], str | None], tuple[int, ...]]:
     """The source's video, added to the packs once (episodes may share it) with each step's stored PTS and its frame
     map."""
     from ..media import VideoReader

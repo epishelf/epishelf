@@ -1,5 +1,6 @@
 import json
 import sys
+from fractions import Fraction
 
 import numpy as np
 import pyarrow as pa
@@ -892,3 +893,71 @@ def test_frame_maps_follow_presentation_order(tmp_path):
     frames = json.loads(encode.frame_map(path))["frames"]
     pts = [f["pts"] for f in frames]
     assert pts == sorted(pts) and len(set(pts)) == 8 and frames[0]["key_frame"] == 1
+
+
+def _write(path, rates_pts, *, bf=0, codec="libx264", tracks=1, default=0):
+    import av
+
+    with av.open(str(path), "w") as container:
+        streams = []
+        for t in range(tracks):
+            stream = container.add_stream(
+                codec, rate=10, options={"bf": str(bf), "g": "4"} if codec == "libx264" else {}
+            )
+            stream.width, stream.height = 16 + 16 * t, 16
+            stream.pix_fmt = "yuv420p" if codec == "libx264" else "yuv444p"
+            stream.time_base = Fraction(1, 1000)
+            streams.append(stream)
+        if tracks > 1:
+            streams[default].disposition = av.stream.Disposition.default
+        for i, pts in enumerate(rates_pts):
+            for t, stream in enumerate(streams):
+                frame = av.VideoFrame.from_ndarray(np.full((16, 16 + 16 * t, 3), 20 * i, np.uint8), format="rgb24")
+                frame.pts, frame.time_base = pts, Fraction(1, 1000)
+                for packet in stream.encode(frame):
+                    container.mux(packet)
+        for stream in streams:
+            for packet in stream.encode():
+                container.mux(packet)
+
+
+def test_frame_maps_use_presentation_gaps_and_the_selected_stream(tmp_path):
+    import av
+
+    from epishelf.media import VideoReader, encode
+
+    vfr = tmp_path / "vfr.mp4"
+    _write(vfr, [0, 100, 400, 600, 700], bf=2)  # reordered and irregular
+    found = json.loads(encode.frame_map(vfr))
+    num, den = found["time_base"]  # the muxer's own time base
+    ms = [round(1000 * f["pts"] * num / den) for f in found["frames"]]
+    gaps = [round(1000 * f["duration"] * num / den) for f in found["frames"][:-1]]
+    assert ms == [0, 100, 400, 600, 700] and gaps == [100, 300, 200, 100]
+    reader = VideoReader()
+    times = [0.0, 0.1, 0.4, 0.6, 0.7, 0.35, 0.65]
+    plain, plain_pts = reader.frames_played_at(vfr, times, with_pts=True)
+    mapped, mapped_pts = reader.frames_played_at(vfr, times, with_pts=True, frame_map=encode.frame_map(vfr))
+    assert plain_pts == mapped_pts
+    np.testing.assert_array_equal(np.stack(plain), np.stack(mapped))
+    two = tmp_path / "two.mp4"
+    _write(two, [0, 100, 200], tracks=2, default=1)
+    with av.open(str(two)) as container:
+        best = container.streams.best("video")
+        base = [best.time_base.numerator, best.time_base.denominator]
+    assert json.loads(encode.frame_map(two))["time_base"] == base
+    np.testing.assert_array_equal(
+        np.stack(reader.frames_played_at(two, [0.1], frame_map=encode.frame_map(two))),
+        np.stack(reader.frames_played_at(two, [0.1])),
+    )
+    reader.close()
+
+
+def test_videos_without_a_trustworthy_map_get_none(tmp_path):
+    from epishelf.media import encode
+
+    one = tmp_path / "one.mkv"
+    _write(one, [0], codec="ffv1")
+    if json.loads(encode.frame_map(one) or "null") is not None:  # a container that states the last duration
+        assert json.loads(encode.frame_map(one))["frames"][0]["duration"] > 0
+    else:
+        assert encode.frame_map(one) is None

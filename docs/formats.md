@@ -329,7 +329,8 @@ rules. Decoding is [TensorCodec](https://github.com/epishelf/tensorcodec)'s, thr
 timestamp, or exactly on a dataset's frame map, one FFmpeg thread per decoder (DataLoader workers supply the
 parallelism; `VideoReader(threads=0)` lets FFmpeg choose). A BRCD dataset written without frame maps (by earlier versions)
 reads the same frames but costs more to decode (on 640 px H.264 at GOP 2, about 30% more CPU per sparse read);
-converting it again with `encoding="copy"` keeps its video bytes and adds the maps. Readers ask for frames by one of two
+converting it again with `encoding="copy"` keeps its video bytes and adds the maps (pass its `rate` again: the copy
+states a time index only when given one, and it does not carry a `time_ns` column over). Readers ask for frames by one of two
 rules:
 
 - `frames_played_at(media, seconds)`: the frame displayed at each time, by actual PTS (half-open display intervals;
