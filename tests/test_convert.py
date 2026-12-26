@@ -864,7 +864,7 @@ def test_videos_carry_a_frame_map_that_reads_the_same_frames(tmp_path, spec):
     from epishelf.media import encode
 
     _, _, durations, keys = encode.unpack_frame_map(maps[0])
-    assert keys[0] and (durations > 0).all() and len(maps[0]) < 200  # constant rate: a few runs, not one per frame
+    assert keys[0] and (durations > 0).all() and len(maps[0]) < 300  # compressed differences, not one entry per frame
     mapped = RobotDataset.open(out, backend="brcd", mapping=out / "mapping.json")
     del mapping["streams"][name]["frame_map"]  # the same dataset read by timestamp seeking
     (out / "unmapped.json").write_text(json.dumps(mapping))
@@ -995,3 +995,14 @@ def test_frame_maps_round_trip_and_feed_both_decoder_forms():
     assert [f["pts"] for f in frames] == arrays["pts"].tolist() and [
         f["duration"] for f in frames
     ] == durations.tolist()
+
+
+def test_matroska_millisecond_rounding_stays_compact():
+    from epishelf.media import encode
+
+    n = 108_000  # one hour at 30 fps, PTS rounded to milliseconds: 33/33/34 ms gaps
+    pts = np.round(np.arange(n) * 1000 / 30).astype(np.int64)
+    stored = encode._pack([1, 1000], pts, 33, np.arange(0, n, 2))
+    assert len(stored) < 8000  # about 3.7 KB for the hour (one entry per frame would be about 5 MB)
+    _, got, durations, keys = encode.unpack_frame_map(stored)
+    assert got.tolist() == pts.tolist() and int(durations[-1]) == 33 and keys[::2].all() and not keys[1::2].any()

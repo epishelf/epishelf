@@ -526,12 +526,11 @@ def _images(
         path = work / f"encode.{encoding.container}"
         try:
             height, width = encode.encode_video(encoding, frames, path, rate, threads=threads)
-            pts = encode.stored_pts(path)
+            pts, frame_map = encode.timing(path)  # one pass over the packets
             if len(pts) != length:
                 raise DataError(f"the video holds {len(pts)} frames, not {length}")
             if length > 1 and min(np.diff(pts)) <= 0:  # reads select by time: every frame needs its own
                 raise DataError(f"{encoding.container} stores frames {rate} Hz apart at one time; choose mp4")
-            frame_map = encode.frame_map(path)
             ref = packs.add_file(f"{prefix}.{encoding.container}", path, group=prefix.split("/", 1)[0])
             return (ref, pts, frame_map), (
                 height,
@@ -566,9 +565,7 @@ def _copy(
         reader = VideoReader()
         try:
             with reader.open_media(media) as handle:
-                stored = encode.stored_pts(handle)
-                handle.seek(0)
-                frame_map = encode.frame_map(handle)
+                stored, frame_map = encode.timing(handle)  # one pass over the packets
                 handle.seek(0)
                 suffix = Path(key.split("::")[0] if "::" in key else key).suffix or ".video"
                 ref = packs.add_file(f"{prefix}{suffix}", handle, group=prefix.split("/", 1)[0])

@@ -12,8 +12,10 @@ its full form (every default written out), which conversions record.
 
 from __future__ import annotations
 
+import base64
 import io
 import json
+import zlib
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from fractions import Fraction
@@ -189,36 +191,29 @@ def stored_pts(source: PathLike | MediaFile) -> list[float]:
         return [float(p * time_base) for p in pts]
 
 
-FRAME_MAP = 4  # the frame-map format and the units' map tables; conversions record it, so units from another one are not resumed
+FRAME_MAP = 5  # the frame-map format and the units' map tables; conversions record it, so units from another one are not resumed
 SEEKABLE = {"mov", "mp4", "matroska", "webm"}  # containers whose index exact seeking can rely on
 
 
-def _runs(values: np.ndarray) -> list[list[int]]:
-    """Integers as arithmetic runs [first, step, count] (a constant-rate video's PTS are one run)."""
-    runs: list[list[int]] = []
-    i = 0
-    while i < len(values):
-        if i + 1 == len(values):
-            runs.append([int(values[i]), 0, 1])
-            break
-        step = int(values[i + 1] - values[i])
-        j = i + 1
-        while j + 1 < len(values) and values[j + 1] - values[j] == step:
-            j += 1
-        runs.append([int(values[i]), step, j - i + 1])
-        i = j + 1
-    return runs
+def _deltas(values: np.ndarray) -> str:
+    """Integers as their first value and successive differences, int64 little-endian, zlib-compressed, base64: a
+    constant or periodic sequence (constant-rate PTS, Matroska's 33/34 ms, key frames every GOP) takes a few bytes."""
+    d = np.diff(np.asarray(values, np.int64), prepend=np.int64(0)).astype("<i8")
+    return base64.b64encode(zlib.compress(d.tobytes(), 9)).decode()
 
 
-def _expand(runs: Sequence[Sequence[int]]) -> np.ndarray:
-    if not runs:
-        return np.zeros(0, np.int64)
-    return np.concatenate([first + step * np.arange(count, dtype=np.int64) for first, step, count in runs])
+def _undeltas(text: str) -> np.ndarray:
+    return np.cumsum(np.frombuffer(zlib.decompress(base64.b64decode(text)), "<i8")).astype(np.int64)
 
 
 def _pack(time_base: Sequence[int], pts: np.ndarray, last_duration: int, keys: np.ndarray) -> str:
     return json.dumps(
-        {"time_base": list(time_base), "pts": _runs(pts), "last_duration": int(last_duration), "keys": _runs(keys)},
+        {
+            "time_base": list(time_base),
+            "pts": _deltas(pts),
+            "last_duration": int(last_duration),
+            "keys": _deltas(keys),
+        },
         separators=(",", ":"),
     )
 
@@ -227,10 +222,10 @@ def unpack_frame_map(frame_map: str) -> tuple[list[int], np.ndarray, np.ndarray,
     """A stored frame map as (time base, PTS, durations, key-frame flags): each frame lasts until the next one, the
     last for its stored duration."""
     data = json.loads(frame_map)
-    pts = _expand(data["pts"])
+    pts = _undeltas(data["pts"])
     durations = np.append(np.diff(pts), data["last_duration"]).astype(np.int64)
     keys = np.zeros(len(pts), bool)
-    keys[_expand(data["keys"])] = True
+    keys[_undeltas(data["keys"])] = True
     return list(data["time_base"]), pts, durations, keys
 
 
@@ -276,33 +271,36 @@ def episode_map(frame_map: str | None, seconds: Sequence[float]) -> str | None:
 
 
 def frame_map(source: PathLike | MediaFile) -> str | None:
-    """The video's frame map, as compact JSON: its stream time base, the frames' integer PTS in presentation order
-    (as arithmetic runs), the last frame's duration (each other frame lasts until the next) and the key frames (runs
-    of positions); `decoder_mappings` gives TensorCodec's and TorchCodec's `custom_frame_mappings` from it. Read from
-    the packets of the stream a decoder selects, without decoding. None when no trustworthy map exists (a container
-    without a seek index, no time base, a first frame that is not a key frame, repeated PTS, an unknown last
-    duration): readers then seek by timestamp as before."""
+    """The video's frame map (`timing`'s second part)."""
+    return timing(source)[1]
+
+
+def timing(source: PathLike | MediaFile) -> tuple[list[float], str | None]:
+    """In one pass over the packets of the stream a decoder selects, without decoding: `stored_pts` (every frame's
+    presentation time in seconds) and the video's frame map, as compact JSON: its time base, the frames' integer PTS
+    in presentation order and the key frames' positions (each zlib-compressed differences), and the last frame's
+    duration (each other frame lasts until the next); `decoder_mappings` gives TensorCodec's and TorchCodec's
+    `custom_frame_mappings` from it. The map is None when none is trustworthy (a container without a seek index, a
+    first frame that is not a key frame, repeated PTS, an unknown last duration): readers then seek by timestamp."""
     import av
 
     with av.open(source if hasattr(source, "read") else str(source), "r") as container:
-        if not set(container.format.name.split(",")) & SEEKABLE:  # e.g. MPEG-TS: no per-frame index to seek on
-            return None
         stream = container.streams.best("video")  # FFmpeg's choice, as the decoder makes it
         if stream is None or stream.time_base is None:
-            return None
+            raise DataError("the file holds no video stream with a time base")
         time_base = stream.time_base
-        packets = sorted(
-            (p.pts, p.duration or 0, bool(p.is_keyframe))
-            for p in container.demux(stream)
-            if p.pts is not None and p.size and not p.is_discard
-        )
-    if not packets or not packets[0][2]:
-        return None
-    pts = np.array([p[0] for p in packets], np.int64)
-    if np.any(np.diff(pts) <= 0) or packets[-1][1] <= 0:
-        return None
-    keys = np.flatnonzero([p[2] for p in packets])
-    return _pack([time_base.numerator, time_base.denominator], pts, packets[-1][1], keys)
+        seekable = bool(set(container.format.name.split(",")) & SEEKABLE)  # e.g. not MPEG-TS
+        packets = sorted((p.pts, p.duration or 0, bool(p.is_keyframe), bool(p.size) and not p.is_discard)
+                         for p in container.demux(stream) if p.pts is not None)  # fmt: skip
+    stored = [float(p[0] * time_base) for p in packets]
+    frames = [p for p in packets if p[3]]  # what a decoder presents: no empty or discarded packets
+    if not seekable or not frames or not frames[0][2]:
+        return stored, None
+    pts = np.array([p[0] for p in frames], np.int64)
+    if np.any(np.diff(pts) <= 0) or frames[-1][1] <= 0:
+        return stored, None
+    keys = np.flatnonzero([p[2] for p in frames])
+    return stored, _pack([time_base.numerator, time_base.denominator], pts, frames[-1][1], keys)
 
 
 def match_pts(
