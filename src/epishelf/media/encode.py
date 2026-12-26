@@ -227,13 +227,17 @@ def unpack_frame_map(frame_map: str) -> tuple[list[int], np.ndarray, np.ndarray,
         pts = _undeltas(data["pts"])
         durations = np.append(np.diff(pts), min(max(int(data["last_duration"]), 0), 2**62)).astype(np.int64)
         positions = _undeltas(data["keys"])
-        base = [int(v) for v in data["time_base"]]
-        last = int(data["last_duration"])
+        raw_base, raw_last = data["time_base"], data["last_duration"]
+        if not isinstance(raw_base, list) or not all(type(v) is int for v in raw_base) or type(raw_last) is not int:
+            raise ValueError("time base and last duration must be JSON integers")
+        base, last = list(raw_base), raw_last
         if len(base) != 2 or not all(0 < v < 2**62 for v in base) or not 0 < last < 2**62:
             raise ValueError("time base or last duration out of range")
         if not len(positions) or positions.min() < 0 or positions.max() >= len(pts) or positions[0] != 0:
             raise ValueError("key frames missing, outside the frames, or not first")
-        if len(pts) > 1 and np.any(np.diff(pts) <= 0):
+        if len(pts) and int(pts.max()) - int(pts.min()) >= 2**62:
+            raise ValueError("frame PTS span beyond what durations can hold")
+        if len(pts) > 1 and np.any(pts[1:] <= pts[:-1]):  # compared directly: a difference could wrap
             raise ValueError("frame PTS not strictly increasing")
         keys = np.zeros(len(pts), bool)
         keys[positions] = True
