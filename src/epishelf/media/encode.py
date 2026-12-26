@@ -12,6 +12,7 @@ its full form (every default written out), which conversions record.
 
 from __future__ import annotations
 
+import functools
 import io
 import json
 from collections.abc import Iterable, Sequence
@@ -193,22 +194,33 @@ FRAME_MAP = 2  # the frame-map format; conversions record it, so units from anot
 SEEKABLE = {"mov", "mp4", "matroska", "webm"}  # containers whose index exact seeking can rely on
 
 
-def episode_map(frame_map: str | None, seconds: Sequence[float]) -> str | None:
-    """The part of a video's frame map one episode reads: from the key frame at or before its first frame through its
-    last one (episodes sharing a video each store only their own span)."""
-    if frame_map is None or not len(seconds):
-        return frame_map
+@functools.lru_cache(maxsize=4)
+def _parsed_map(frame_map: str) -> tuple[list[int], list[dict], np.ndarray, np.ndarray]:
+    """A frame map's time base, frames, frame times (s) and key-frame positions (episodes sharing a video reuse it)."""
     data = json.loads(frame_map)
     num, den = data["time_base"]
     frames = data["frames"]
-    times = np.array([f["pts"] * num / den for f in frames])
-    lo = int(np.abs(times - min(seconds)).argmin())
-    hi = int(np.abs(times - max(seconds)).argmin())
-    while lo > 0 and not frames[lo]["key_frame"]:
-        lo -= 1
-    if not frames[lo]["key_frame"]:
+    times = np.array([f["pts"] for f in frames], np.float64) * num / den
+    keys = np.flatnonzero([f["key_frame"] for f in frames])
+    return [num, den], frames, times, keys
+
+
+def episode_map(frame_map: str | None, seconds: Sequence[float]) -> str | None:
+    """The part of a video's frame map one episode reads: from the key frame at or before its first frame through its
+    last one (episodes sharing a video each store only their own span; an empty episode stores none)."""
+    if frame_map is None or not len(seconds):
         return None
-    return json.dumps({"time_base": [num, den], "frames": frames[lo : hi + 1]}, separators=(",", ":"))
+    base, frames, times, keys = _parsed_map(frame_map)
+
+    def nearest(t: float) -> int:
+        i = int(np.searchsorted(times, t))
+        return i if i < len(times) and (i == 0 or times[i] - t <= t - times[i - 1]) else i - 1
+
+    lo, hi = nearest(min(seconds)), nearest(max(seconds))
+    k = int(np.searchsorted(keys, lo, side="right")) - 1
+    if k < 0:
+        return None
+    return json.dumps({"time_base": base, "frames": frames[int(keys[k]) : hi + 1]}, separators=(",", ":"))
 
 
 def frame_map(source: PathLike | MediaFile) -> str | None:

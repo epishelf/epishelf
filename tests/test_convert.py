@@ -882,14 +882,17 @@ def test_frame_maps_follow_presentation_order(tmp_path):
 
     path = tmp_path / "b.mp4"
     with av.open(str(path), "w") as container:  # B-frames: decode order differs from presentation order
-        stream = container.add_stream("libx264", rate=10, options={"bf": "2", "g": "4"})
+        stream = container.add_stream("libx264", rate=10, options={"x264-params": "bframes=2:b-adapt=0:scenecut=0"})
         stream.width, stream.height, stream.pix_fmt = 16, 16, "yuv420p"
         for i in range(8):
-            frame = av.VideoFrame.from_ndarray(np.full((16, 16, 3), 30 * i, np.uint8), format="rgb24")
-            for packet in stream.encode(frame):
+            pixels = np.random.default_rng(i).integers(0, 256, (16, 16, 3), dtype=np.uint8)
+            for packet in stream.encode(av.VideoFrame.from_ndarray(pixels, format="rgb24")):
                 container.mux(packet)
         for packet in stream.encode():
             container.mux(packet)
+    with av.open(str(path)) as container:
+        decode_order = [p.pts for p in container.demux(container.streams.video[0]) if p.size]
+    assert decode_order != sorted(decode_order)  # the fixture really reorders
     frames = json.loads(encode.frame_map(path))["frames"]
     pts = [f["pts"] for f in frames]
     assert pts == sorted(pts) and len(set(pts)) == 8 and frames[0]["key_frame"] == 1
@@ -901,9 +904,8 @@ def _write(path, rates_pts, *, bf=0, codec="libx264", tracks=1, default=0):
     with av.open(str(path), "w") as container:
         streams = []
         for t in range(tracks):
-            stream = container.add_stream(
-                codec, rate=10, options={"bf": str(bf), "g": "4"} if codec == "libx264" else {}
-            )
+            options = {"x264-params": f"bframes={bf}:b-adapt=0:scenecut=0:keyint=8"} if codec == "libx264" else {}
+            stream = container.add_stream(codec, rate=10, options=options)
             stream.width, stream.height = 16 + 16 * t, 16
             stream.pix_fmt = "yuv420p" if codec == "libx264" else "yuv444p"
             stream.time_base = Fraction(1, 1000)
@@ -912,7 +914,8 @@ def _write(path, rates_pts, *, bf=0, codec="libx264", tracks=1, default=0):
             streams[default].disposition = av.stream.Disposition.default
         for i, pts in enumerate(rates_pts):
             for t, stream in enumerate(streams):
-                frame = av.VideoFrame.from_ndarray(np.full((16, 16 + 16 * t, 3), 20 * i, np.uint8), format="rgb24")
+                pixels = np.random.default_rng(i).integers(0, 256, (16, 16 + 16 * t, 3), dtype=np.uint8)
+                frame = av.VideoFrame.from_ndarray(pixels, format="rgb24")  # noise: x264 then uses its B-frames
                 frame.pts, frame.time_base = pts * (t + 1), Fraction(1, 1000)  # each track its own times
                 for packet in stream.encode(frame):
                     container.mux(packet)
@@ -927,12 +930,15 @@ def test_frame_maps_use_presentation_gaps_and_the_selected_stream(tmp_path):
     from epishelf.media import VideoReader, encode
 
     vfr = tmp_path / "vfr.mp4"
-    _write(vfr, [0, 100, 400, 600, 700], bf=2)  # reordered and irregular
+    _write(vfr, [0, 100, 400, 600, 700, 800, 900, 1000], bf=2)  # reordered and irregular
+    with av.open(str(vfr)) as container:
+        decode_order = [p.pts for p in container.demux(container.streams.video[0]) if p.size]
+    assert decode_order != sorted(decode_order)  # the fixture really reorders
     found = json.loads(encode.frame_map(vfr))
     num, den = found["time_base"]  # the muxer's own time base
     ms = [round(1000 * f["pts"] * num / den) for f in found["frames"]]
     gaps = [round(1000 * f["duration"] * num / den) for f in found["frames"][:-1]]
-    assert ms == [0, 100, 400, 600, 700] and gaps == [100, 300, 200, 100]
+    assert ms == [0, 100, 400, 600, 700, 800, 900, 1000] and gaps == [100, 300, 200, 100, 100, 100, 100]
     reader = VideoReader()
     times = [0.0, 0.1, 0.4, 0.6, 0.7, 0.35, 0.65]
     plain, plain_pts = reader.frames_played_at(vfr, times, with_pts=True)
@@ -972,3 +978,4 @@ def test_episodes_sharing_a_video_store_only_their_span():
     full = json.dumps({"time_base": [1, 10], "frames": frames})
     part = json.loads(encode.episode_map(full, [0.6, 0.9, 1.1]))["frames"]
     assert [f["pts"] for f in part] == list(range(4, 12))  # from the key frame before 0.6 s through 1.1 s
+    assert encode.episode_map(full, []) is None  # an empty episode reads nothing
