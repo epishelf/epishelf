@@ -386,7 +386,7 @@ def _unit_maps(unit_dirs: Path, unit: int) -> pa.Table:
     """A committed unit's frame maps, read into memory (no mapping kept open per unit)."""
     from .unit import FRAME_MAPS
 
-    with pa.OSFile(str(unit_dirs / f"{unit:05d}" / FRAME_MAPS)) as f:
+    with pa.OSFile(str(unit_dirs / f"{unit:05d}" / FRAME_MAPS), "rb") as f:
         return pa.ipc.open_stream(f).read_all()
 
 
