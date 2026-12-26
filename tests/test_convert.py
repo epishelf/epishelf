@@ -981,7 +981,7 @@ def test_episodes_sharing_a_video_store_only_their_span():
     assert encode.episode_map(full, []) is None  # an empty episode reads nothing
 
 
-def test_frame_maps_round_trip_and_feed_both_decoder_forms():
+def test_frame_maps_round_trip_into_decoder_arrays():
     from epishelf.media import encode
 
     pts = np.array([0, 10, 20, 30, 45, 60, 75, 200])
@@ -990,11 +990,9 @@ def test_frame_maps_round_trip_and_feed_both_decoder_forms():
     base, got, durations, flags = encode.unpack_frame_map(stored)
     assert base == [1, 30] and got.tolist() == pts.tolist() and np.flatnonzero(flags).tolist() == keys.tolist()
     assert durations.tolist() == [10, 10, 10, 15, 15, 15, 125, 25]
-    arrays = encode.decoder_mappings(stored, arrays=True)
-    frames = json.loads(encode.decoder_mappings(stored, arrays=False))["frames"]
-    assert [f["pts"] for f in frames] == arrays["pts"].tolist() and [
-        f["duration"] for f in frames
-    ] == durations.tolist()
+    arrays = encode.decoder_mappings(stored)
+    assert arrays["pts"].tolist() == pts.tolist() and arrays["duration"].tolist() == durations.tolist()
+    assert np.flatnonzero(arrays["key_frame"]).tolist() == keys.tolist()
 
 
 def test_matroska_millisecond_rounding_stays_compact():

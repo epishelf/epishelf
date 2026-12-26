@@ -15,7 +15,7 @@ dependencies = [
     "numpy",
     "pyarrow",
     "mediaref>=2.1",  # TensorCodec decoders, native output included
-    "tensorcodec>=0.4.1",  # AV1 (dav1d), decoder-side resizing, image codecs
+    "tensorcodec>=0.4.2",  # AV1 (dav1d), decoder-side resizing, image codecs, array frame mappings
     "av",  # Encoding in convert and source-header checks in preparation; decoding is TensorCodec's.
     "blobpack>=0.2.1",  # Blob Pack members of BRCD datasets (0.2.1: PackSet random_access).
     "h5py",
@@ -53,7 +53,7 @@ replacement = '](https://github.com/epishelf/epishelf/blob/v$HFPR_VERSION/\1)'
 packages = ["src/epishelf"]
 
 [tool.uv]
-exclude-newer = "2026-12-05T04:00:00Z"
+exclude-newer = "2026-12-27T00:00:00Z"
 
 [tool.uv.sources]
 # Dev only: the organisation's fork, with fixes for ChunkedArray indexing and chunk, fill_null, path-like Parquet paths and pa.array(ndarray).
