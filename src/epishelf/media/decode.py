@@ -1,9 +1,10 @@
 """One open video, decoded by TensorCodec through MediaRef: frames by playback time, seeking by timestamp (no upfront
-packet scan; overshooting seeks retry earlier), one FFmpeg thread unless asked (parallelism comes from DataLoader
+packet scan; overshooting seeks retry earlier) or, given the video's frame map, exactly on that map, one FFmpeg thread unless asked (parallelism comes from DataLoader
 workers). Closing frees FFmpeg resources at once."""
 
 from __future__ import annotations
 
+import functools
 from collections.abc import Iterable, Sequence
 from typing import TYPE_CHECKING, Any
 
@@ -20,11 +21,23 @@ class Decoder:
     native gray values."""
 
     def __init__(
-        self, source: MediaFile, pixel_format: str | None = None, threads: int = 1, size: Sequence[int] | None = None
+        self,
+        source: MediaFile,
+        pixel_format: str | None = None,
+        threads: int = 1,
+        size: Sequence[int] | None = None,
+        frame_map: str | None = None,
     ) -> None:
+        """`frame_map` (`encode.frame_map`'s JSON for this very video): exact seeking on that map, without the
+        decoder's own packet scan or the lookahead timestamp seeking needs."""
         from mediaref.video_decoder import TensorCodecVideoDecoder
 
         options: dict[str, Any] = {"seek_mode": "timestamp", "dimension_order": "NHWC", "num_ffmpeg_threads": threads}
+        if frame_map is not None:
+            from .encode import decoder_mappings
+
+            mappings = decoder_mappings(frame_map, arrays=_array_mappings())
+            options.update(seek_mode="exact", custom_frame_mappings=mappings)
         if pixel_format is not None:
             options.update(output_format="native", expected_pixel_format=pixel_format)
         if size is not None:  # resized in the decoder: bilinear, antialiased, after RGB conversion
@@ -54,3 +67,16 @@ class Decoder:
 
     def close(self) -> None:
         self.decoder.close()
+
+
+@functools.cache
+def _array_mappings() -> bool:
+    """Whether the installed TensorCodec takes frame mappings as arrays (else ffprobe-style JSON)."""
+    from tensorcodec.decoders._decoder import VideoDecoder
+
+    try:
+        probe = {"pts": [0], "duration": [1], "key_frame": [True]}  # parsed without opening a video
+        VideoDecoder._read_mappings(None, probe)  # ty: ignore[invalid-argument-type]
+    except (ValueError, TypeError, AttributeError):
+        return False
+    return True

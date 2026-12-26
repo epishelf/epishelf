@@ -88,8 +88,14 @@ dataset = RobotDataset.open("data/egostandard", mapping=mapping)  # without mapp
   without a rate gets its own, so ordinal views never align them by position.
 - **Video**: one blob per episode (a reference column per step layout, a `ref` field per episode layout); step *i* is
   the frame whose presentation time lies within 0.1 ms of *i* / rate. Per step, a `pts` steps column may give each
-  step's presentation time in seconds instead (episodes may then share one video). Without a step table, a stream's
-  length is `length` or the container header's frame count.
+  step's presentation time in seconds instead (episodes may then share one video). With `pts`, a `frame_map` episode
+  column may hold each episode's frame map, JSON `{"time_base": [num, den], "pts": deltas, "last_duration": int,
+  "keys": deltas}`: the stream's integer PTS in presentation order and the key frames' positions, each stored as its
+  first value and successive differences, int64 little-endian, zlib-compressed and base64-encoded; every frame lasts
+  until the next one, the last for `last_duration`. A null cell means no map.
+  Readers expand it to the decoder's `custom_frame_mappings` and seek exactly on it, without a scan or the lookahead
+  timestamp seeking needs. Without a step table, a
+  stream's length is `length` or the container header's frame count.
 - **Frames**: per step, an image stream may instead name a `frames` steps column holding one image reference per step
   (PNG, JPEG or another Pillow format; RGB only).
 - **Values**: `dtype` and `shape` default to the column's Arrow type (a fixed-size list fixes the shape). With a shape
@@ -160,7 +166,8 @@ metadata.
 - **Values** go to an Arrow steps table with their dtype and shape, depth included.
 - **RGB images** go to Blob Packs as `encoding` says (below). A video holds one episode of one stream; the times its
   container stored for its frames go to a `pts.<stream>` steps column, and reads ask for exactly those (Matroska rounds
-  *i* / rate to milliseconds). PNG frames are referenced from a `frames.<stream>` steps column.
+  *i* / rate to milliseconds); its frame map, read from its packets, goes to a `framemap.<stream>` episode column. PNG
+  frames are referenced from a `frames.<stream>` steps column.
 - **Time**: with `rate`, the mapping states a time index *i* / rate; without it, each source time index stays in the
   steps table's `time_ns` column and no time index is claimed.
 - **Metadata**: the reader's metadata-only episode index (a collection's, when converting one) becomes episode-table
@@ -323,8 +330,12 @@ population is the joined episodes); write its records with `write_layer` to pers
 Media handling lives in `epishelf.media`; `media.reader.VideoReader` owns the per-process decoders and the selection
 rules. Decoding is [TensorCodec](https://github.com/epishelf/tensorcodec)'s, through
 [MediaRef](https://github.com/open-world-agents/MediaRef) (`mediaref`): FFmpeg bundled, no PyTorch, seeking by
-timestamp, one FFmpeg thread per decoder (DataLoader workers supply the parallelism; `VideoReader(threads=0)` lets
-FFmpeg choose). Readers ask for frames by one of two rules:
+timestamp, or exactly on a dataset's frame map, one FFmpeg thread per decoder (DataLoader workers supply the
+parallelism; `VideoReader(threads=0)` lets FFmpeg choose). A BRCD dataset written without frame maps (by earlier versions)
+reads the same frames but costs more to decode (on 640 px H.264 at GOP 2, about 30% more CPU per sparse read);
+converting it again with `encoding="copy"` keeps its video bytes and adds the maps (pass its `rate` again: the copy
+states a time index only when given one, and it does not carry a `time_ns` column over). Readers ask for frames by one of two
+rules:
 
 - `frames_played_at(media, seconds)`: the frame displayed at each time, by actual PTS (half-open display intervals;
   past the last frame is an error).

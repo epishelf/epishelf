@@ -1,5 +1,6 @@
 import json
 import sys
+from fractions import Fraction
 
 import numpy as np
 import pyarrow as pa
@@ -841,3 +842,192 @@ def test_resized_lerobot_range_conversion_preserves_content_and_identity(tmp_pat
         for key, value in metadata[local].items():
             actual = rows[local][key]
             assert (json.loads(actual) if isinstance(value, list) else actual) == value
+
+
+@pytest.mark.parametrize("spec", ["mp4/h264:crf=18:gop=2", "mkv/ffv1", "copy"])
+def test_videos_carry_a_frame_map_that_reads_the_same_frames(tmp_path, spec):
+    import pyarrow as pa
+
+    if spec == "copy":
+        dataset = RobotDataset.open(lerobot_v3(tmp_path / "lerobot", lengths=(4, 3), rate=10))
+        name, out = "cam", tmp_path / "copied"
+        dataset.convert(out, streams=[name], encoding="copy")
+    else:
+        reader = _Reader()
+        reader.size = (H + 1, W + 1)  # even, for 4:2:0
+        dataset = RobotDataset(reader, spec={"backend": "fixture", "path": str(tmp_path / "source")})
+        name, out = "head", tmp_path / "converted"
+        dataset.convert(out, rate=20, streams=[name], encoding=spec)
+    mapping = json.loads((out / "mapping.json").read_text())
+    assert mapping["streams"][name]["frame_map"] == f"framemap.{name}"
+    maps = pa.ipc.open_stream(str(out / "episodes.arrow")).read_all().column(f"framemap.{name}").to_pylist()
+    from epishelf.media import encode
+
+    _, _, durations, keys = encode.unpack_frame_map(maps[0])
+    assert keys[0] and (durations > 0).all() and len(maps[0]) < 300  # compressed differences, not one entry per frame
+    mapped = RobotDataset.open(out, backend="brcd", mapping=out / "mapping.json")
+    del mapping["streams"][name]["frame_map"]  # the same dataset read by timestamp seeking
+    (out / "unmapped.json").write_text(json.dumps(mapping))
+    timed = RobotDataset.open(out, backend="brcd", mapping=out / "unmapped.json")
+    for e in range(len(mapped)):
+        n = len(mapped[e][name])
+        for order in (range(n), [n - 1, 0, n // 2, n - 1]):  # in order, and out of order with a repeat
+            np.testing.assert_array_equal(
+                np.stack(mapped[e][name].read_many(list(order))), np.stack(timed[e][name].read_many(list(order)))
+            )
+
+
+def test_frame_maps_follow_presentation_order(tmp_path):
+    import av
+
+    from epishelf.media import encode
+
+    path = tmp_path / "b.mp4"
+    with av.open(str(path), "w") as container:  # B-frames: decode order differs from presentation order
+        stream = container.add_stream("libx264", rate=10, options={"x264-params": "bframes=2:b-adapt=0:scenecut=0"})
+        stream.width, stream.height, stream.pix_fmt = 16, 16, "yuv420p"
+        for i in range(8):
+            pixels = np.random.default_rng(i).integers(0, 256, (16, 16, 3), dtype=np.uint8)
+            for packet in stream.encode(av.VideoFrame.from_ndarray(pixels, format="rgb24")):
+                container.mux(packet)
+        for packet in stream.encode():
+            container.mux(packet)
+    with av.open(str(path)) as container:
+        decode_order = [p.pts for p in container.demux(container.streams.video[0]) if p.size]
+    assert decode_order != sorted(decode_order)  # the fixture really reorders
+    _, pts, _, keys = encode.unpack_frame_map(encode.frame_map(path))
+    assert pts.tolist() == sorted(pts.tolist()) and len(set(pts.tolist())) == 8 and keys[0]
+
+
+def _write(path, rates_pts, *, bf=0, codec="libx264", tracks=1, default=0):
+    import av
+
+    with av.open(str(path), "w") as container:
+        streams = []
+        for t in range(tracks):
+            options = {"x264-params": f"bframes={bf}:b-adapt=0:scenecut=0:keyint=8"} if codec == "libx264" else {}
+            stream = container.add_stream(codec, rate=10, options=options)
+            stream.width, stream.height = 16 + 16 * t, 16
+            stream.pix_fmt = "yuv420p" if codec == "libx264" else "yuv444p"
+            stream.time_base = Fraction(1, 1000)
+            streams.append(stream)
+        if tracks > 1:
+            streams[default].disposition = av.stream.Disposition.default
+        for i, pts in enumerate(rates_pts):
+            for t, stream in enumerate(streams):
+                pixels = np.random.default_rng(i).integers(0, 256, (16, 16 + 16 * t, 3), dtype=np.uint8)
+                frame = av.VideoFrame.from_ndarray(pixels, format="rgb24")  # noise: x264 then uses its B-frames
+                frame.pts, frame.time_base = pts * (t + 1), Fraction(1, 1000)  # each track its own times
+                for packet in stream.encode(frame):
+                    container.mux(packet)
+        for stream in streams:
+            for packet in stream.encode():
+                container.mux(packet)
+
+
+def test_frame_maps_use_presentation_gaps_and_the_selected_stream(tmp_path):
+    import av
+
+    from epishelf.media import VideoReader, encode
+
+    vfr = tmp_path / "vfr.mp4"
+    _write(vfr, [0, 100, 400, 600, 700, 800, 900, 1000], bf=2)  # reordered and irregular
+    with av.open(str(vfr)) as container:
+        decode_order = [p.pts for p in container.demux(container.streams.video[0]) if p.size]
+    assert decode_order != sorted(decode_order)  # the fixture really reorders
+    (num, den), pts, durations, _ = encode.unpack_frame_map(encode.frame_map(vfr))  # the muxer's own time base
+    ms = [round(1000 * int(p) * num / den) for p in pts]
+    gaps = [round(1000 * int(d) * num / den) for d in durations[:-1]]
+    assert ms == [0, 100, 400, 600, 700, 800, 900, 1000] and gaps == [100, 300, 200, 100, 100, 100, 100]
+    reader = VideoReader()
+    times = [0.0, 0.1, 0.4, 0.6, 0.7, 0.35, 0.65]
+    plain, plain_pts = reader.frames_played_at(vfr, times, with_pts=True)
+    mapped, mapped_pts = reader.frames_played_at(vfr, times, with_pts=True, frame_map=encode.frame_map(vfr))
+    assert plain_pts == mapped_pts
+    np.testing.assert_array_equal(np.stack(plain), np.stack(mapped))
+    two = tmp_path / "two.mp4"
+    _write(two, [0, 100, 200], tracks=2, default=1)
+    with av.open(str(two)) as container:
+        best = container.streams.best("video")
+        num, den = best.time_base.numerator, best.time_base.denominator
+        want = sorted(p.pts for p in container.demux(best) if p.pts is not None and p.size)
+        chosen = best.index
+    assert chosen == 1  # not the first track: the map must follow the decoder's choice
+    base, pts, _, _ = encode.unpack_frame_map(encode.frame_map(two))
+    assert base == [num, den] and pts.tolist() == want
+    np.testing.assert_array_equal(
+        np.stack(reader.frames_played_at(two, [0.1], frame_map=encode.frame_map(two))),
+        np.stack(reader.frames_played_at(two, [0.1])),
+    )
+    reader.close()
+
+
+def test_videos_without_a_trustworthy_map_get_none(tmp_path):
+    from epishelf.media import VideoReader, encode
+
+    ts = tmp_path / "v.ts"  # MPEG-TS: no per-frame index; reads seek by timestamp
+    _write(ts, [0, 100, 200, 300])
+    assert encode.frame_map(ts) is None
+    np.testing.assert_array_equal(VideoReader().frames_played_at(ts, [0.15])[0].shape, (16, 16, 3))
+
+
+def test_episodes_sharing_a_video_store_only_their_span():
+    from epishelf.media import encode
+
+    full = encode._pack([1, 10], np.arange(20), 1, np.arange(0, 20, 4))
+    _, pts, durations, keys = encode.unpack_frame_map(encode.episode_map(full, [0.6, 0.9, 1.1]))
+    assert pts.tolist() == list(range(4, 12))  # from the key frame before 0.6 s through 1.1 s
+    assert durations.tolist() == [1] * 8 and np.flatnonzero(keys).tolist() == [0, 4]
+    assert encode.episode_map(full, []) is None  # an empty episode reads nothing
+
+
+def test_frame_maps_round_trip_and_feed_both_decoder_forms():
+    from epishelf.media import encode
+
+    pts = np.array([0, 10, 20, 30, 45, 60, 75, 200])
+    keys = np.array([0, 3, 7])
+    stored = encode._pack([1, 30], pts, 25, keys)
+    base, got, durations, flags = encode.unpack_frame_map(stored)
+    assert base == [1, 30] and got.tolist() == pts.tolist() and np.flatnonzero(flags).tolist() == keys.tolist()
+    assert durations.tolist() == [10, 10, 10, 15, 15, 15, 125, 25]
+    arrays = encode.decoder_mappings(stored, arrays=True)
+    frames = json.loads(encode.decoder_mappings(stored, arrays=False))["frames"]
+    assert [f["pts"] for f in frames] == arrays["pts"].tolist() and [
+        f["duration"] for f in frames
+    ] == durations.tolist()
+
+
+def test_matroska_millisecond_rounding_stays_compact():
+    from epishelf.media import encode
+
+    n = 108_000  # one hour at 30 fps, PTS rounded to milliseconds: 33/33/34 ms gaps
+    pts = np.round(np.arange(n) * 1000 / 30).astype(np.int64)
+    stored = encode._pack([1, 1000], pts, 33, np.arange(0, n, 2))
+    assert len(stored) < 8000  # about 3.7 KB for the hour (one entry per frame would be about 5 MB)
+    _, got, durations, keys = encode.unpack_frame_map(stored)
+    assert got.tolist() == pts.tolist() and int(durations[-1]) == 33 and keys[::2].all() and not keys[1::2].any()
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {"time_base": [1, 30], "last_duration": 10**30},
+        {"time_base": [], "last_duration": 1},
+        {"time_base": [1, 30], "last_duration": 1, "keys": [-1]},
+        {"time_base": [10**350, 30], "last_duration": 1},
+        {"time_base": [1, 30], "last_duration": 1, "keys": []},
+        {"time_base": [1, 30], "last_duration": 1, "pts": [0, 1, 1, 2]},
+    ],
+)
+def test_malformed_frame_maps_raise_data_errors(bad):
+    from epishelf.media import encode
+
+    good = json.loads(encode._pack([1, 30], np.arange(4), 1, np.array([0, 2])))
+    data = good | {k: v for k, v in bad.items() if k not in ("keys", "pts")}
+    if "keys" in bad:
+        data["keys"] = encode._deltas(np.array(bad["keys"], np.int64))
+    if "pts" in bad:
+        data["pts"] = encode._deltas(np.array(bad["pts"]))
+    data.pop("pts_raw", None)
+    with pytest.raises(DataError, match="malformed frame map"):
+        encode.unpack_frame_map(json.dumps(data))

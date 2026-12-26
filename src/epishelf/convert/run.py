@@ -262,7 +262,10 @@ class _Commit:
         unit = self.receipts / f"{result['unit']:05d}"
         self.staged_bytes += sum(size for _, _, size, _ in result["blobs"])
         refs = {path: self.packs.add_file(key, unit / path, group=group) for key, path, _, group in result["blobs"]}
-        result["refs"] = {column: [refs[p] for p in paths] for column, paths in result["refs"].items()}
+        result["refs"] = {  # blob paths -> pack references; frame maps are text, kept as they are
+            column: [refs[p] for p in paths] if column.startswith("video.") else paths
+            for column, paths in result["refs"].items()
+        }
         with pa.memory_map(str(unit / STEPS)) as source:
             table = pa.ipc.open_stream(source).read_all()
         generated = {f"frames.{n}" for n in self.plan["images"]} if self.plan["encoding"].frames else set()

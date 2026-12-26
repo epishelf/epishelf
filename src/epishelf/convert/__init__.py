@@ -117,7 +117,7 @@ def convert(
             with _executor(dataset, workers, threads) as executor:
                 units = space.units(plan, executor)
                 results, groups_split = space.run(plan, units, executor, progress, started)
-            receipt = _finish(dataset, space.dataset, plan, units, results, groups_split)
+            receipt = _finish(dataset, space.dataset, plan, units, results, groups_split, space.receipts)
             receipt.update(workers=workers, seconds=round(time.monotonic() - started, 3))
             receipt["publish_seconds"] = round(space.publish_seconds, 3)  # copying staged blobs and rows in order
             receipt["staged_media_bytes"] = space.staged_bytes  # held beside the packs until publication
@@ -184,7 +184,10 @@ def _plan(
     metadata = _metadata_columns(rows)
     qualified = _qualified_ids(dataset)
     reserved = (
-        {"id", "start", "length"} | {f"video.{n}" for n in images} | ({"source_episode_id"} if qualified else set())
+        {"id", "start", "length"}
+        | {f"video.{n}" for n in images}
+        | ({f"framemap.{n}" for n in images} if encoding.video else set())
+        | ({"source_episode_id"} if qualified else set())
     )
     if metadata.keys() & reserved:
         raise DataError(f"Episode metadata conflicts with generated columns: {sorted(metadata.keys() & reserved)}")
@@ -203,6 +206,8 @@ def _plan(
         "unit_episodes": unit_episodes,
         "verify": verify,
     }
+    if encoding.video:  # units written without frame maps (or in another format) are not resumed
+        identity["frame_maps"] = encode.FRAME_MAP
     key = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
     return {
         "key": key,
@@ -233,6 +238,7 @@ def _finish(
     units: Sequence[Unit],
     results: Sequence[UnitResult],
     groups_split: int,
+    unit_dirs: Path,
 ) -> dict[str, JSON]:
     """Episode table and mapping from the committed units; a structural check of the whole; the receipt."""
     from .. import __version__
@@ -252,13 +258,18 @@ def _finish(
     }
     for column in first["refs"]:
         episodes[column] = [ref for r in results for ref in r["refs"][column]]
+    map_columns = list(first.get("maps", []))
     if plan["qualified"]:
         episodes["source_episode_id"] = [i for r in results for i in r["source_ids"]]
     metadata = plan["metadata"]
     collisions = metadata.keys() & (episodes.keys() | varying.keys())
     if collisions:
         raise DataError(f"Episode metadata conflicts with generated columns: {sorted(collisions)}")
-    write_arrow(target / "episodes.arrow", pa.table({**episodes, **varying, **metadata}))
+    table = pa.table({**episodes, **varying, **metadata})
+    if map_columns:  # frame maps streamed from the units' tables in fixed batches: bounded memory at any scale
+        _write_with_maps(target / "episodes.arrow", table, map_columns, unit_dirs, results)
+    else:
+        write_arrow(target / "episodes.arrow", table.combine_chunks())
     (target / MAPPING).write_text(json.dumps(mapping, indent=2))
     _check_structure(target, episodes)
     if plan["records"]:
@@ -368,6 +379,44 @@ def _check_structure(target: Path, episodes: Mapping[str, Sequence[JSON]]) -> No
     assert steps is not None  # a conversion writes the per-step layout
     if len(steps) != total:
         raise DataError(f"The steps table holds {len(steps)} rows for {total} steps")
+
+
+EPISODE_BATCH = 65536  # episode-table rows per record batch when frame maps are streamed
+
+
+def _write_with_maps(
+    path: Path, table: pa.Table, columns: list[str], unit_dirs: Path, results: Sequence[UnitResult]
+) -> None:
+    """The episode table with its frame-map columns as Arrow IPC, in batches of EPISODE_BATCH rows. Units' map
+    tables are read one at a time and released once written; every batch is gathered into fresh buffers
+    (``take``), so its bytes depend on neither the unit split nor the buffers it came from."""
+    schema = pa.schema([*table.schema, *(pa.field(c, pa.large_string()) for c in columns)])
+    units = iter(results)
+    pending: list[pa.Table] = []
+    have = done = 0
+    with pa.OSFile(str(path), "wb") as sink, pa.ipc.new_stream(sink, schema) as writer:
+        while done < len(table):
+            while have < min(EPISODE_BATCH, len(table) - done):
+                pending.append(_unit_maps(unit_dirs, next(units)["unit"]).select(columns))
+                have += len(pending[-1])
+            n = min(EPISODE_BATCH, len(table) - done)
+            maps = pa.concat_tables(pending)
+            part = pa.Table.from_arrays([*table.slice(done, n).columns, *maps.slice(0, n).columns], schema=schema)
+            writer.write_table(part.take(pa.array(np.arange(n))))
+            rest = maps.slice(n)
+            del part, maps  # the written batch's inputs, before the next one fills
+            pending, have, done = ([rest] if len(rest) else []), have - n, done + n
+            del rest
+        if not len(table):
+            writer.write_table(schema.empty_table())
+
+
+def _unit_maps(unit_dirs: Path, unit: int) -> pa.Table:
+    """A committed unit's frame maps, read into memory (no mapping kept open per unit)."""
+    from .unit import FRAME_MAPS
+
+    with pa.OSFile(str(unit_dirs / f"{unit:05d}" / FRAME_MAPS), "rb") as f:
+        return pa.ipc.open_stream(f).read_all()
 
 
 def _image_column(encoding: Encoding, name: str) -> str:
