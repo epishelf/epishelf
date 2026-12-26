@@ -185,7 +185,8 @@ def _plan(
     qualified = _qualified_ids(dataset)
     reserved = (
         {"id", "start", "length"}
-        | {f"{c}.{n}" for n in images for c in ("video", "framemap")}
+        | {f"video.{n}" for n in images}
+        | ({f"framemap.{n}" for n in images} if encoding.video else set())
         | ({"source_episode_id"} if qualified else set())
     )
     if metadata.keys() & reserved:

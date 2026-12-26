@@ -913,7 +913,7 @@ def _write(path, rates_pts, *, bf=0, codec="libx264", tracks=1, default=0):
         for i, pts in enumerate(rates_pts):
             for t, stream in enumerate(streams):
                 frame = av.VideoFrame.from_ndarray(np.full((16, 16 + 16 * t, 3), 20 * i, np.uint8), format="rgb24")
-                frame.pts, frame.time_base = pts, Fraction(1, 1000)
+                frame.pts, frame.time_base = pts * (t + 1), Fraction(1, 1000)  # each track its own times
                 for packet in stream.encode(frame):
                     container.mux(packet)
         for stream in streams:
@@ -943,8 +943,12 @@ def test_frame_maps_use_presentation_gaps_and_the_selected_stream(tmp_path):
     _write(two, [0, 100, 200], tracks=2, default=1)
     with av.open(str(two)) as container:
         best = container.streams.best("video")
-        base = [best.time_base.numerator, best.time_base.denominator]
-    assert json.loads(encode.frame_map(two))["time_base"] == base
+        num, den = best.time_base.numerator, best.time_base.denominator
+        want = sorted(p.pts for p in container.demux(best) if p.pts is not None and p.size)
+        chosen = best.index
+    assert chosen == 1  # not the first track: the map must follow the decoder's choice
+    found = json.loads(encode.frame_map(two))
+    assert found["time_base"] == [num, den] and [f["pts"] for f in found["frames"]] == want
     np.testing.assert_array_equal(
         np.stack(reader.frames_played_at(two, [0.1], frame_map=encode.frame_map(two))),
         np.stack(reader.frames_played_at(two, [0.1])),
@@ -953,11 +957,18 @@ def test_frame_maps_use_presentation_gaps_and_the_selected_stream(tmp_path):
 
 
 def test_videos_without_a_trustworthy_map_get_none(tmp_path):
+    from epishelf.media import VideoReader, encode
+
+    ts = tmp_path / "v.ts"  # MPEG-TS: no per-frame index; reads seek by timestamp
+    _write(ts, [0, 100, 200, 300])
+    assert encode.frame_map(ts) is None
+    np.testing.assert_array_equal(VideoReader().frames_played_at(ts, [0.15])[0].shape, (16, 16, 3))
+
+
+def test_episodes_sharing_a_video_store_only_their_span():
     from epishelf.media import encode
 
-    one = tmp_path / "one.mkv"
-    _write(one, [0], codec="ffv1")
-    if json.loads(encode.frame_map(one) or "null") is not None:  # a container that states the last duration
-        assert json.loads(encode.frame_map(one))["frames"][0]["duration"] > 0
-    else:
-        assert encode.frame_map(one) is None
+    frames = [{"pts": i, "duration": 1, "key_frame": int(i % 4 == 0)} for i in range(20)]
+    full = json.dumps({"time_base": [1, 10], "frames": frames})
+    part = json.loads(encode.episode_map(full, [0.6, 0.9, 1.1]))["frames"]
+    assert [f["pts"] for f in part] == list(range(4, 12))  # from the key frame before 0.6 s through 1.1 s

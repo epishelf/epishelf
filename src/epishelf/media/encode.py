@@ -189,7 +189,26 @@ def stored_pts(source: PathLike | MediaFile) -> list[float]:
         return [float(p * time_base) for p in pts]
 
 
-FRAME_MAP = 1  # the frame-map format; conversions record it, so units from another one are not resumed
+FRAME_MAP = 2  # the frame-map format; conversions record it, so units from another one are not resumed
+SEEKABLE = {"mov", "mp4", "matroska", "webm"}  # containers whose index exact seeking can rely on
+
+
+def episode_map(frame_map: str | None, seconds: Sequence[float]) -> str | None:
+    """The part of a video's frame map one episode reads: from the key frame at or before its first frame through its
+    last one (episodes sharing a video each store only their own span)."""
+    if frame_map is None or not len(seconds):
+        return frame_map
+    data = json.loads(frame_map)
+    num, den = data["time_base"]
+    frames = data["frames"]
+    times = np.array([f["pts"] * num / den for f in frames])
+    lo = int(np.abs(times - min(seconds)).argmin())
+    hi = int(np.abs(times - max(seconds)).argmin())
+    while lo > 0 and not frames[lo]["key_frame"]:
+        lo -= 1
+    if not frames[lo]["key_frame"]:
+        return None
+    return json.dumps({"time_base": [num, den], "frames": frames[lo : hi + 1]}, separators=(",", ":"))
 
 
 def frame_map(source: PathLike | MediaFile) -> str | None:
@@ -201,6 +220,8 @@ def frame_map(source: PathLike | MediaFile) -> str | None:
     import av
 
     with av.open(source if hasattr(source, "read") else str(source), "r") as container:
+        if not set(container.format.name.split(",")) & SEEKABLE:  # e.g. MPEG-TS: no per-frame index to seek on
+            return None
         stream = container.streams.best("video")  # FFmpeg's choice, as the decoder makes it
         if stream is None or stream.time_base is None:
             return None

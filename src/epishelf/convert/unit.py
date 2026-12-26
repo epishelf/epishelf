@@ -566,6 +566,7 @@ def _copy(
             reader.close()
     ref, stored, frame_map = copied[key]
     pts = encode.match_pts(stored, seconds, tolerance).tolist()
+    frame_map = encode.episode_map(frame_map, pts)  # the shared video's map, cut to this episode
     shape = np.asarray(stream.read_many([0])[0]).shape if length else stream.spec.shape
     return (ref, pts, frame_map), tuple(shape)
 
