@@ -841,3 +841,54 @@ def test_resized_lerobot_range_conversion_preserves_content_and_identity(tmp_pat
         for key, value in metadata[local].items():
             actual = rows[local][key]
             assert (json.loads(actual) if isinstance(value, list) else actual) == value
+
+
+@pytest.mark.parametrize("spec", ["mp4/h264:crf=18:gop=2", "mkv/ffv1", "copy"])
+def test_videos_carry_a_frame_map_that_reads_the_same_frames(tmp_path, spec):
+    import pyarrow as pa
+
+    if spec == "copy":
+        dataset = RobotDataset.open(lerobot_v3(tmp_path / "lerobot", lengths=(4, 3), rate=10))
+        name, out = "cam", tmp_path / "copied"
+        dataset.convert(out, streams=[name], encoding="copy")
+    else:
+        reader = _Reader()
+        reader.size = (H + 1, W + 1)  # even, for 4:2:0
+        dataset = RobotDataset(reader, spec={"backend": "fixture", "path": str(tmp_path / "source")})
+        name, out = "head", tmp_path / "converted"
+        dataset.convert(out, rate=20, streams=[name], encoding=spec)
+    mapping = json.loads((out / "mapping.json").read_text())
+    assert mapping["streams"][name]["frame_map"] == f"framemap.{name}"
+    maps = pa.ipc.open_stream(str(out / "episodes.arrow")).read_all().column(f"framemap.{name}").to_pylist()
+    first = json.loads(maps[0])
+    assert first["frames"][0]["key_frame"] == 1 and all(f["duration"] > 0 for f in first["frames"])
+    mapped = RobotDataset.open(out, backend="brcd", mapping=out / "mapping.json")
+    del mapping["streams"][name]["frame_map"]  # the same dataset read by timestamp seeking
+    (out / "unmapped.json").write_text(json.dumps(mapping))
+    timed = RobotDataset.open(out, backend="brcd", mapping=out / "unmapped.json")
+    for e in range(len(mapped)):
+        n = len(mapped[e][name])
+        for order in (range(n), [n - 1, 0, n // 2, n - 1]):  # in order, and out of order with a repeat
+            np.testing.assert_array_equal(
+                np.stack(mapped[e][name].read_many(list(order))), np.stack(timed[e][name].read_many(list(order)))
+            )
+
+
+def test_frame_maps_follow_presentation_order(tmp_path):
+    import av
+
+    from epishelf.media import encode
+
+    path = tmp_path / "b.mp4"
+    with av.open(str(path), "w") as container:  # B-frames: decode order differs from presentation order
+        stream = container.add_stream("libx264", rate=10, options={"bf": "2", "g": "4"})
+        stream.width, stream.height, stream.pix_fmt = 16, 16, "yuv420p"
+        for i in range(8):
+            frame = av.VideoFrame.from_ndarray(np.full((16, 16, 3), 30 * i, np.uint8), format="rgb24")
+            for packet in stream.encode(frame):
+                container.mux(packet)
+        for packet in stream.encode():
+            container.mux(packet)
+    frames = json.loads(encode.frame_map(path))["frames"]
+    pts = [f["pts"] for f in frames]
+    assert pts == sorted(pts) and len(set(pts)) == 8 and frames[0]["key_frame"] == 1

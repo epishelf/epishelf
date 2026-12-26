@@ -47,6 +47,7 @@ if TYPE_CHECKING:
 SCHEMA = "epishelf/brcd-mapping@1"
 _TOP = {"schema", "episodes", "steps", "rate", "streams", "provenance"}
 _STREAM = {
+    "frame_map",
     "kind",
     "column",
     "dtype",
@@ -244,7 +245,7 @@ class BRCDReader(Reader):
             if self.steps and stream["kind"] != "image":
                 needed = [(self._steps_table, stream["column"])]
             elif self.steps:
-                needed = [(self.episodes, stream["ref"])] if "ref" in stream else []
+                needed = [(self.episodes, stream[k]) for k in ("ref", "frame_map") if k in stream]
                 needed += [(self._steps_table, stream[k]) for k in ("pts", "frames") if k in stream]
             else:
                 needed = [(self.episodes, stream["column"])]
@@ -284,6 +285,8 @@ class BRCDReader(Reader):
                     raise DataError(f"stream {name}: an image stream is a video (ref[, pts]) or per-step frames")
                 if self.steps is None and "column" not in s:
                     raise DataError(f"stream {name}: a per-episode video needs ref and column")
+                if "frame_map" in s and not ("ref" in s and "pts" in s and self.steps is not None):
+                    raise DataError(f"stream {name}: a frame map belongs to a per-step video with pts")
                 if "ref" in s and "pts" not in s and s.get("rate", d.get("rate")) is None:
                     raise DataError(f"stream {name}: video needs a rate (a number, or per episode a field name)")
             elif "column" not in s:
@@ -415,6 +418,8 @@ class BRCDReader(Reader):
                 continue
             if "ref" in s:
                 digest.update(str(self.episodes.column(s["ref"])[row].as_py()).encode())
+                if "frame_map" in s:  # what the reader seeks on
+                    digest.update(str(self.episodes.column(s["frame_map"])[row].as_py()).encode())
                 if "pts" not in s:  # frame i at i / rate: the rate places every frame
                     digest.update(repr(s.get("rate", self.mapping.get("rate"))).encode())
             for key in ("pts", "frames"):
@@ -553,10 +558,16 @@ class BRCDReader(Reader):
         return out
 
     def _pts_frames(
-        self, media: Media, start: int, name: str, indices: Int64Array, size: Sequence[int] | None = None
+        self,
+        media: Media,
+        start: int,
+        name: str,
+        frame_map: str | None,
+        indices: Int64Array,
+        size: Sequence[int] | None = None,
     ) -> list[np.ndarray]:
         seconds = self._step_cells(start, self.streams[name]["pts"], indices)
-        return self.video.frames_at(media, seconds, tolerance=_PTS_TOLERANCE, size=size)
+        return self.video.frames_at(media, seconds, tolerance=_PTS_TOLERANCE, size=size, frame_map=frame_map)
 
     def _frame_images(self, start: int, name: str, indices: Int64Array) -> list[np.ndarray]:
         refs = self._step_cells(start, self.streams[name]["frames"], indices)
@@ -611,6 +622,15 @@ class BRCDReader(Reader):
         return _numpy(taken, *self._value_spec(name, samples.type))
 
     # --- video ---
+
+    def _frame_map(self, row: int, stream: Mapping[str, JSON]) -> str | None:
+        """The video's frame map (``encode.frame_map``), if the dataset stores one: exact seeking without a scan."""
+        if "frame_map" not in stream:
+            return None
+        value = self.episodes.column(stream["frame_map"])[row].as_py()
+        if not isinstance(value, str):
+            raise DataError(f"{stream['frame_map']}: a frame map is JSON text")
+        return value
 
     def video_references(self, position: int) -> dict[str, str]:
         """{stream: its video reference as the table holds it} for the episode at `position`, without opening media
@@ -683,7 +703,8 @@ class BRCDReader(Reader):
                 if "pts" in s:
                     semantics["normalization"] = "RGB HWC uint8; step i is the frame at the PTS in its pts column"
                     assert start is not None  # pts columns are a per-step layout (validated)
-                    read_many = partial(self._pts_frames, media, start, name)
+                    frame_map = self._frame_map(row, s)
+                    read_many = partial(self._pts_frames, media, start, name, frame_map)
                     encoded = partial(self._encoded_pts, media, start, n, name)
                 else:
                     semantics["normalization"] = (

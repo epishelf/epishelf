@@ -184,7 +184,9 @@ def _plan(
     metadata = _metadata_columns(rows)
     qualified = _qualified_ids(dataset)
     reserved = (
-        {"id", "start", "length"} | {f"video.{n}" for n in images} | ({"source_episode_id"} if qualified else set())
+        {"id", "start", "length"}
+        | {f"{c}.{n}" for n in images for c in ("video", "framemap")}
+        | ({"source_episode_id"} if qualified else set())
     )
     if metadata.keys() & reserved:
         raise DataError(f"Episode metadata conflicts with generated columns: {sorted(metadata.keys() & reserved)}")
@@ -392,7 +394,7 @@ def _metadata_columns(rows: Sequence[Row] | None) -> dict[str, pa.Array]:
     keys = sorted(
         k
         for k in {k for row in rows for k in row}
-        if k not in {"id", "start", "length"} and not k.startswith("video.")
+        if k not in {"id", "start", "length"} and not k.startswith(("video.", "framemap."))
     )
     columns: dict[str, pa.Array] = {}
     for key in keys:

@@ -70,13 +70,13 @@ def test_variable_rate_playback_and_decoder_lifecycle(tmp_path):
     other.write_bytes(path.read_bytes())
     reader.frames_played_at(other, [0])[0]
     assert len(reader._decoders) == 1
-    assert (str(path.resolve()), None, None, 1, False) not in reader._decoders
+    assert (str(path.resolve()), None, None, 1, False, None) not in reader._decoders
     assert decoder[0].decoder._closed
     restored = pickle.loads(pickle.dumps(reader))
     assert not restored._decoders
     np.testing.assert_array_equal(restored.frames_played_at(path, [0.39])[0], values[1])
     reader.frames_played_at(path, [0])[0]
-    assert list(reader._decoders) == [(str(path.resolve()), None, None, 1, False)]
+    assert list(reader._decoders) == [(str(path.resolve()), None, None, 1, False, None)]
     reader.close()
     assert not reader._decoders
 

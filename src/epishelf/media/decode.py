@@ -1,5 +1,5 @@
 """One open video, decoded by TensorCodec through MediaRef: frames by playback time, seeking by timestamp (no upfront
-packet scan; overshooting seeks retry earlier), one FFmpeg thread unless asked (parallelism comes from DataLoader
+packet scan; overshooting seeks retry earlier) or, given the video's frame map, exactly on that map, one FFmpeg thread unless asked (parallelism comes from DataLoader
 workers). Closing frees FFmpeg resources at once."""
 
 from __future__ import annotations
@@ -20,11 +20,20 @@ class Decoder:
     native gray values."""
 
     def __init__(
-        self, source: MediaFile, pixel_format: str | None = None, threads: int = 1, size: Sequence[int] | None = None
+        self,
+        source: MediaFile,
+        pixel_format: str | None = None,
+        threads: int = 1,
+        size: Sequence[int] | None = None,
+        frame_map: str | None = None,
     ) -> None:
+        """`frame_map` (`encode.frame_map`'s JSON for this very video): exact seeking on that map, without the
+        decoder's own packet scan or the lookahead timestamp seeking needs."""
         from mediaref.video_decoder import TensorCodecVideoDecoder
 
         options: dict[str, Any] = {"seek_mode": "timestamp", "dimension_order": "NHWC", "num_ffmpeg_threads": threads}
+        if frame_map is not None:
+            options.update(seek_mode="exact", custom_frame_mappings=frame_map)
         if pixel_format is not None:
             options.update(output_format="native", expected_pixel_format=pixel_format)
         if size is not None:  # resized in the decoder: bilinear, antialiased, after RGB conversion

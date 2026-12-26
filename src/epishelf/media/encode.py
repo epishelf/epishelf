@@ -13,6 +13,7 @@ its full form (every default written out), which conversions record.
 from __future__ import annotations
 
 import io
+import json
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from fractions import Fraction
@@ -184,6 +185,36 @@ def stored_pts(source: PathLike | MediaFile) -> list[float]:
         if time_base is None:
             raise DataError("the video stream has no time base")
         return [float(p * time_base) for p in pts]
+
+
+def frame_map(source: PathLike | MediaFile) -> str:
+    """The video's frame map, as JSON text: its stream time base and, per frame in presentation order, the integer
+    PTS, duration and key-frame flag (TensorCodec's and TorchCodec's `custom_frame_mappings`), read from the packets
+    without decoding. A reader that has it opens the video in exact mode without scanning it."""
+    import av
+
+    with av.open(source if hasattr(source, "read") else str(source), "r") as container:
+        stream = container.streams.video[0]
+        time_base = stream.time_base
+        if time_base is None:
+            raise DataError("the video stream has no time base")
+        packets = sorted(
+            ((p.pts, p.duration or 0, bool(p.is_keyframe)) for p in container.demux(stream) if p.pts is not None),
+        )
+    if not packets:
+        raise DataError("the video holds no frames")
+    frames = []
+    for i, (pts, duration, key) in enumerate(packets):
+        if duration <= 0:  # unknown: the gap to the next frame (the last frame keeps the previous one's)
+            duration = packets[i + 1][0] - pts if i + 1 < len(packets) else (frames[-1]["duration"] if frames else 0)
+        if duration <= 0:
+            raise DataError("a frame's duration is unknown")
+        frames.append({"pts": int(pts), "duration": int(duration), "key_frame": int(key)})
+    if not frames[0]["key_frame"]:
+        raise DataError("the first frame is not a key frame")
+    return json.dumps(
+        {"time_base": [time_base.numerator, time_base.denominator], "frames": frames}, separators=(",", ":")
+    )
 
 
 def match_pts(
