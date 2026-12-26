@@ -117,7 +117,7 @@ def convert(
             with _executor(dataset, workers, threads) as executor:
                 units = space.units(plan, executor)
                 results, groups_split = space.run(plan, units, executor, progress, started)
-            receipt = _finish(dataset, space.dataset, plan, units, results, groups_split)
+            receipt = _finish(dataset, space.dataset, plan, units, results, groups_split, space.receipts)
             receipt.update(workers=workers, seconds=round(time.monotonic() - started, 3))
             receipt["publish_seconds"] = round(space.publish_seconds, 3)  # copying staged blobs and rows in order
             receipt["staged_media_bytes"] = space.staged_bytes  # held beside the packs until publication
@@ -203,10 +203,11 @@ def _plan(
         "encoding": str(encoding),
         "threads": threads if encoding.codec == "h264" else None,  # only x264's bytes depend on it
         "encoder": encode.REVISION if encoding.video and encoding.codec != "copy" else None,
-        "frame_maps": encode.FRAME_MAP if encoding.video else None,  # units written without maps are not resumed
         "unit_episodes": unit_episodes,
         "verify": verify,
     }
+    if encoding.video:  # units written without frame maps (or in another format) are not resumed
+        identity["frame_maps"] = encode.FRAME_MAP
     key = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
     return {
         "key": key,
@@ -237,6 +238,7 @@ def _finish(
     units: Sequence[Unit],
     results: Sequence[UnitResult],
     groups_split: int,
+    unit_dirs: Path,
 ) -> dict[str, JSON]:
     """Episode table and mapping from the committed units; a structural check of the whole; the receipt."""
     from .. import __version__
@@ -256,13 +258,18 @@ def _finish(
     }
     for column in first["refs"]:
         episodes[column] = [ref for r in results for ref in r["refs"][column]]
+    maps: dict[str, pa.Array] = {}
+    for column in first.get("maps", []):  # from each unit's table, not held in the results; one array, so the
+        # table's bytes do not depend on how the episodes were split into units
+        chunks = [c for r in results for c in _unit_maps(unit_dirs, r["unit"]).column(column).chunks]
+        maps[column] = pa.concat_arrays(chunks) if chunks else pa.array([], pa.string())
     if plan["qualified"]:
         episodes["source_episode_id"] = [i for r in results for i in r["source_ids"]]
     metadata = plan["metadata"]
     collisions = metadata.keys() & (episodes.keys() | varying.keys())
     if collisions:
         raise DataError(f"Episode metadata conflicts with generated columns: {sorted(collisions)}")
-    write_arrow(target / "episodes.arrow", pa.table({**episodes, **varying, **metadata}))
+    write_arrow(target / "episodes.arrow", pa.table({**episodes, **maps, **varying, **metadata}))
     (target / MAPPING).write_text(json.dumps(mapping, indent=2))
     _check_structure(target, episodes)
     if plan["records"]:
@@ -372,6 +379,13 @@ def _check_structure(target: Path, episodes: Mapping[str, Sequence[JSON]]) -> No
     assert steps is not None  # a conversion writes the per-step layout
     if len(steps) != total:
         raise DataError(f"The steps table holds {len(steps)} rows for {total} steps")
+
+
+def _unit_maps(unit_dirs: Path, unit: int) -> pa.Table:
+    """A committed unit's frame maps, memory-mapped (written as the episodes table is, its buffers are not copied)."""
+    from .unit import FRAME_MAPS
+
+    return pa.ipc.open_stream(pa.memory_map(str(unit_dirs / f"{unit:05d}" / FRAME_MAPS))).read_all()
 
 
 def _image_column(encoding: Encoding, name: str) -> str:

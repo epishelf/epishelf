@@ -23,6 +23,7 @@ from ..media import encode
 
 SCHEMA = "epishelf/conversion@2"
 STEPS = "steps.arrow"
+FRAME_MAPS = "framemaps.arrow"  # a unit's frame maps, one row per episode
 _READ_CHUNK = 256  # samples per read: bounds memory for long image streams
 _BATCH_ROWS = 1 << 16
 _BATCH_BYTES = 16 << 20  # Arrow payload per pending batch; a single larger row is indivisible
@@ -96,7 +97,8 @@ if TYPE_CHECKING:
         ids: list[str]
         source_ids: list[str]
         lengths: list[int]
-        refs: dict[str, list[str | None]]  # video references; frame maps (null: none)
+        refs: dict[str, list[str]]  # video references
+        maps: list[str]  # frame-map columns, in the unit's FRAME_MAPS table
         semantics: dict[str, list[dict[str, JSON]]]
         specs: dict[str, dict[str, JSON]]
         columns: dict[str, list[JSON]]
@@ -194,15 +196,14 @@ def _unit(dataset: RobotDataset, task: UnitTask) -> UnitResult:
     semantics: dict[str, list[dict[str, JSON]]] = {n: [] for n in names}
     frame_shapes: dict[str, set[tuple[int, ...]]] = {}
     columns: dict[str, Column] = {n: (tuple(shape), np.dtype(dtype)) for n, (shape, dtype) in task["columns"].items()}
-    refs: dict[str, list[str | None]] = (
-        {} if encoding.frames else {f"{c}.{n}": [] for n in sorted(images) for c in ("video", "framemap")}
-    )
+    refs: dict[str, list[str]] = {} if encoding.frames else {f"video.{n}": [] for n in sorted(images)}
+    maps: dict[str, list[str | None]] = {} if encoding.frames else {f"framemap.{n}": [] for n in sorted(images)}
     unit_records: dict[str, dict[str, Sequence[Record]]] = {n: {} for n in records}  # stream -> output ID -> records
     ids: list[str] = []
     source_ids: list[str] = []
     lengths: list[int] = []
     seen: set[str] = set()
-    copied: dict[str, tuple[str, list[float], str | None]] = {}
+    copied: dict[str, tuple[str, list[float], encode.SpanMap | None]] = {}
     encode_rate = float(rate) if rate is not None else 1.0  # blob timing: frame i at i / encode_rate
     packs = _Blobs(stage)
     with ExitStack() as resources:
@@ -239,7 +240,7 @@ def _unit(dataset: RobotDataset, task: UnitTask) -> UnitResult:
                     else:
                         ref, pts, frame_map = cells
                         refs[f"video.{name}"].append(ref)
-                        refs[f"framemap.{name}"].append(frame_map)
+                        maps[f"framemap.{name}"].append(frame_map)
                         table[f"pts.{name}"] = pa.array(pts, pa.float64())
                     shapes = frame_shapes.setdefault(name, set())
                     if size is not None:  # an empty PNG stream has no frame to size
@@ -255,7 +256,9 @@ def _unit(dataset: RobotDataset, task: UnitTask) -> UnitResult:
         schema = writer.schema
         assert schema is not None  # a unit has episodes, and each writes at least one (possibly empty) batch
     starts = np.r_[0, np.cumsum(lengths)[:-1]].astype(np.int64).tolist()
-    episodes = pa.table({"id": ids, "start": pa.array(starts, pa.int64()), "length": lengths, **refs})
+    episodes = pa.table({"id": ids, "start": pa.array(starts, pa.int64()), "length": lengths, **refs, **maps})
+    if maps:  # read back by the coordinator from disk, so it never holds every map in memory
+        write_arrow(stage / FRAME_MAPS, pa.table({c: pa.array(v, pa.string()) for c, v in maps.items()}))
     if records:  # the unit's records as a layer of its own; the coordinator merges them into layers/source
         layers.write_layer_rows(
             stage / "layer", [(i, n, "") for i, n in zip(ids, lengths)], "episode/frame", steps[0], unit_records,
@@ -272,6 +275,7 @@ def _unit(dataset: RobotDataset, task: UnitTask) -> UnitResult:
         "source_ids": source_ids,
         "lengths": lengths,
         "refs": refs,
+        "maps": sorted(maps),
         "semantics": semantics,
         "specs": {n: _spec_fields(s) for n, s in specs.items()},
         "columns": {n: [list(shape), dtype.name] for n, (shape, dtype) in columns.items()},
@@ -492,7 +496,7 @@ def _images(
     work: Path,
     rate: float,
     encoding: Encoding,
-    copied: dict[str, tuple[str, list[float], str | None]],
+    copied: dict[str, tuple[str, list[float], encode.SpanMap | None]],
     threads: int,
 ) -> tuple[Frames, tuple[int, ...] | None]:
     """An RGB image stream of one episode -> its blobs. Returns ((reference, stored PTS, frame map) of a video, or one
@@ -538,7 +542,11 @@ def _images(
 
 
 def _copy(
-    stream: Stream, length: int, packs: _Blobs, prefix: str, copied: dict[str, tuple[str, list[float], str | None]]
+    stream: Stream,
+    length: int,
+    packs: _Blobs,
+    prefix: str,
+    copied: dict[str, tuple[str, list[float], encode.SpanMap | None]],
 ) -> tuple[tuple[str, list[float], str | None], tuple[int, ...]]:
     """The source's video, added to the packs once (episodes may share it) with each step's stored PTS and its frame
     map."""
@@ -561,12 +569,12 @@ def _copy(
                 handle.seek(0)
                 suffix = Path(key.split("::")[0] if "::" in key else key).suffix or ".video"
                 ref = packs.add_file(f"{prefix}{suffix}", handle, group=prefix.split("/", 1)[0])
-                copied[key] = ref, stored, frame_map
+                copied[key] = ref, stored, None if frame_map is None else encode.SpanMap(frame_map)
         finally:
             reader.close()
-    ref, stored, frame_map = copied[key]
+    ref, stored, spans = copied[key]
     pts = encode.match_pts(stored, seconds, tolerance).tolist()
-    frame_map = encode.episode_map(frame_map, pts)  # the shared video's map, cut to this episode
+    frame_map = None if spans is None else spans.span(pts)  # the shared video's map, cut to this episode
     shape = np.asarray(stream.read_many([0])[0]).shape if length else stream.spec.shape
     return (ref, pts, frame_map), tuple(shape)
 

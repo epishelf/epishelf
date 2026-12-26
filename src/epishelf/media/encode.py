@@ -243,24 +243,36 @@ def decoder_mappings(frame_map: str, arrays: bool) -> dict | str:
     return json.dumps({"frames": frames}, separators=(",", ":"))
 
 
+class SpanMap:
+    """A video's frame map expanded once, for cutting the spans of the episodes that share the video."""
+
+    def __init__(self, frame_map: str) -> None:
+        self.base, self.pts, self.durations, keys = unpack_frame_map(frame_map)
+        self.times = self.pts.astype(np.float64) * self.base[0] / self.base[1]
+        self.keys = np.flatnonzero(keys)
+
+    def nearest(self, t: float) -> int:
+        i = int(np.searchsorted(self.times, t))
+        if i < len(self.times) and (i == 0 or self.times[i] - t <= t - self.times[i - 1]):
+            return i
+        return i - 1
+
+    def span(self, seconds: Sequence[float]) -> str | None:
+        """From the key frame at or before the first time's frame through the last time's frame; none if empty."""
+        if not len(seconds):
+            return None
+        lo, hi = self.nearest(min(seconds)), self.nearest(max(seconds))
+        k = int(np.searchsorted(self.keys, lo, side="right")) - 1
+        if k < 0:
+            return None
+        lo = int(self.keys[k])
+        inside = self.keys[k : int(np.searchsorted(self.keys, hi, side="right"))] - lo
+        return _pack(self.base, self.pts[lo : hi + 1], int(self.durations[hi]), inside)
+
+
 def episode_map(frame_map: str | None, seconds: Sequence[float]) -> str | None:
-    """The part of a video's frame map one episode reads: from the key frame at or before its first frame through its
-    last one (episodes sharing a video each store only their own span; an empty episode stores none)."""
-    if frame_map is None or not len(seconds):
-        return None
-    base, pts, durations, keys = unpack_frame_map(frame_map)
-    times = pts.astype(np.float64) * base[0] / base[1]
-
-    def nearest(t: float) -> int:
-        i = int(np.searchsorted(times, t))
-        return i if i < len(times) and (i == 0 or times[i] - t <= t - times[i - 1]) else i - 1
-
-    lo, hi = nearest(min(seconds)), nearest(max(seconds))
-    key_at = np.flatnonzero(keys[: lo + 1])
-    if not len(key_at):
-        return None
-    lo = int(key_at[-1])
-    return _pack(base, pts[lo : hi + 1], int(durations[hi]), np.flatnonzero(keys[lo : hi + 1]))
+    """The part of a video's frame map one episode reads (`SpanMap.span`; keep a `SpanMap` to cut many)."""
+    return None if frame_map is None else SpanMap(frame_map).span(seconds)
 
 
 def frame_map(source: PathLike | MediaFile) -> str | None:
