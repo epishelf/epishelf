@@ -246,13 +246,10 @@ def unpack_frame_map(frame_map: str) -> tuple[list[int], np.ndarray, np.ndarray,
     return base, pts, durations, keys
 
 
-def decoder_mappings(frame_map: str, arrays: bool) -> dict | str:
-    """A stored frame map in the form a decoder's `custom_frame_mappings` takes: arrays, or ffprobe-style JSON."""
+def decoder_mappings(frame_map: str) -> dict:
+    """A stored frame map as TensorCodec's `custom_frame_mappings`: PTS, duration and key-frame arrays."""
     _, pts, durations, keys = unpack_frame_map(frame_map)
-    if arrays:
-        return {"pts": pts, "duration": durations, "key_frame": keys}
-    frames = [{"pts": int(p), "duration": int(d), "key_frame": int(k)} for p, d, k in zip(pts, durations, keys)]
-    return json.dumps({"frames": frames}, separators=(",", ":"))
+    return {"pts": pts, "duration": durations, "key_frame": keys}
 
 
 class SpanMap:
@@ -296,7 +293,7 @@ def timing(source: PathLike | MediaFile) -> tuple[list[float], str | None]:
     """In one pass over the packets of the stream a decoder selects, without decoding: `stored_pts` (every frame's
     presentation time in seconds) and the video's frame map, as compact JSON: its time base, the frames' integer PTS
     in presentation order and the key frames' positions (each zlib-compressed differences), and the last frame's
-    duration (each other frame lasts until the next); `decoder_mappings` gives TensorCodec's and TorchCodec's
+    duration (each other frame lasts until the next); `decoder_mappings` gives TensorCodec's
     `custom_frame_mappings` from it. The map is None when none is trustworthy (a container without a seek index, a
     first frame that is not a key frame, repeated PTS, an unknown last duration): readers then seek by timestamp."""
     import av
