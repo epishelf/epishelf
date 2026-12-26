@@ -258,19 +258,18 @@ def _finish(
     }
     for column in first["refs"]:
         episodes[column] = [ref for r in results for ref in r["refs"][column]]
-    maps: dict[str, pa.ChunkedArray] = {}
-    if first.get("maps"):  # read from each unit's table (once per unit), not held in the results
-        tables = [_unit_maps(unit_dirs, r["unit"]) for r in results]
-        for column in first["maps"]:
-            maps[column] = pa.chunked_array([c for t in tables for c in t.column(column).chunks], pa.large_string())
+    map_columns = list(first.get("maps", []))
     if plan["qualified"]:
         episodes["source_episode_id"] = [i for r in results for i in r["source_ids"]]
     metadata = plan["metadata"]
     collisions = metadata.keys() & (episodes.keys() | varying.keys())
     if collisions:
         raise DataError(f"Episode metadata conflicts with generated columns: {sorted(collisions)}")
-    # one batch: bytes that do not depend on how the episodes were split into units (compact maps keep it small)
-    write_arrow(target / "episodes.arrow", pa.table({**episodes, **maps, **varying, **metadata}).combine_chunks())
+    table = pa.table({**episodes, **varying, **metadata})
+    if map_columns:  # frame maps streamed from the units' tables in fixed batches: bounded memory at any scale
+        _write_with_maps(target / "episodes.arrow", table, map_columns, unit_dirs, results)
+    else:
+        write_arrow(target / "episodes.arrow", table.combine_chunks())
     (target / MAPPING).write_text(json.dumps(mapping, indent=2))
     _check_structure(target, episodes)
     if plan["records"]:
@@ -380,6 +379,35 @@ def _check_structure(target: Path, episodes: Mapping[str, Sequence[JSON]]) -> No
     assert steps is not None  # a conversion writes the per-step layout
     if len(steps) != total:
         raise DataError(f"The steps table holds {len(steps)} rows for {total} steps")
+
+
+EPISODE_BATCH = 65536  # episode-table rows per record batch when frame maps are streamed
+
+
+def _write_with_maps(
+    path: Path, table: pa.Table, columns: list[str], unit_dirs: Path, results: Sequence[UnitResult]
+) -> None:
+    """The episode table with its frame-map columns as Arrow IPC, in batches of EPISODE_BATCH rows. Units' map
+    tables are read one at a time and released once written; every batch is gathered into fresh buffers
+    (``take``), so its bytes depend on neither the unit split nor the buffers it came from."""
+    schema = pa.schema([*table.schema, *(pa.field(c, pa.large_string()) for c in columns)])
+    units = iter(results)
+    pending: list[pa.Table] = []
+    have = done = 0
+    with pa.OSFile(str(path), "wb") as sink, pa.ipc.new_stream(sink, schema) as writer:
+        while done < len(table):
+            while have < min(EPISODE_BATCH, len(table) - done):
+                t = _unit_maps(unit_dirs, next(units)["unit"]).select(columns)
+                pending.append(t)
+                have += len(t)
+            n = min(EPISODE_BATCH, len(table) - done)
+            maps = pa.concat_tables(pending)
+            part = pa.Table.from_arrays([*table.slice(done, n).columns, *maps.slice(0, n).columns], schema=schema)
+            writer.write_table(part.take(pa.array(np.arange(n))))
+            rest = maps.slice(n)
+            pending, have, done = ([rest] if len(rest) else []), have - n, done + n
+        if not len(table):
+            writer.write_table(schema.empty_table())
 
 
 def _unit_maps(unit_dirs: Path, unit: int) -> pa.Table:

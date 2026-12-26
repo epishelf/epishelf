@@ -13,6 +13,7 @@ its full form (every default written out), which conversions record.
 from __future__ import annotations
 
 import base64
+import binascii
 import io
 import json
 import zlib
@@ -221,12 +222,16 @@ def _pack(time_base: Sequence[int], pts: np.ndarray, last_duration: int, keys: n
 def unpack_frame_map(frame_map: str) -> tuple[list[int], np.ndarray, np.ndarray, np.ndarray]:
     """A stored frame map as (time base, PTS, durations, key-frame flags): each frame lasts until the next one, the
     last for its stored duration."""
-    data = json.loads(frame_map)
-    pts = _undeltas(data["pts"])
-    durations = np.append(np.diff(pts), data["last_duration"]).astype(np.int64)
-    keys = np.zeros(len(pts), bool)
-    keys[_undeltas(data["keys"])] = True
-    return list(data["time_base"]), pts, durations, keys
+    try:
+        data = json.loads(frame_map)
+        pts = _undeltas(data["pts"])
+        durations = np.append(np.diff(pts), int(data["last_duration"])).astype(np.int64)
+        keys = np.zeros(len(pts), bool)
+        keys[_undeltas(data["keys"])] = True
+        base = [int(v) for v in data["time_base"]]
+    except (ValueError, KeyError, TypeError, IndexError, zlib.error, binascii.Error) as exc:
+        raise DataError(f"malformed frame map ({exc})") from exc
+    return base, pts, durations, keys
 
 
 def decoder_mappings(frame_map: str, arrays: bool) -> dict | str:

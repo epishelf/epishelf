@@ -89,9 +89,10 @@ dataset = RobotDataset.open("data/egostandard", mapping=mapping)  # without mapp
 - **Video**: one blob per episode (a reference column per step layout, a `ref` field per episode layout); step *i* is
   the frame whose presentation time lies within 0.1 ms of *i* / rate. Per step, a `pts` steps column may give each
   step's presentation time in seconds instead (episodes may then share one video). With `pts`, a `frame_map` episode
-  column may hold each episode's frame map, JSON `{"time_base": [num, den], "pts": runs, "last_duration": int,
-  "keys": runs}`: the stream's integer PTS in presentation order and the key frames' positions, each as arithmetic runs
-  `[first, step, count]`; every frame lasts until the next one, the last for `last_duration`. A null cell means no map.
+  column may hold each episode's frame map, JSON `{"time_base": [num, den], "pts": deltas, "last_duration": int,
+  "keys": deltas}`: the stream's integer PTS in presentation order and the key frames' positions, each stored as its
+  first value and successive differences, int64 little-endian, zlib-compressed and base64-encoded; every frame lasts
+  until the next one, the last for `last_duration`. A null cell means no map.
   Readers expand it to the decoder's `custom_frame_mappings` and seek exactly on it, without a scan or the lookahead
   timestamp seeking needs. Without a step table, a
   stream's length is `length` or the container header's frame count.
