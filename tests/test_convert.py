@@ -1006,3 +1006,22 @@ def test_matroska_millisecond_rounding_stays_compact():
     assert len(stored) < 8000  # about 3.7 KB for the hour (one entry per frame would be about 5 MB)
     _, got, durations, keys = encode.unpack_frame_map(stored)
     assert got.tolist() == pts.tolist() and int(durations[-1]) == 33 and keys[::2].all() and not keys[1::2].any()
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {"time_base": [1, 30], "last_duration": 10**30},
+        {"time_base": [], "last_duration": 1},
+        {"time_base": [1, 30], "last_duration": 1, "keys": [-1]},
+    ],
+)
+def test_malformed_frame_maps_raise_data_errors(bad):
+    from epishelf.media import encode
+
+    good = json.loads(encode._pack([1, 30], np.arange(4), 1, np.array([0, 2])))
+    data = good | {k: v for k, v in bad.items() if k != "keys"}
+    if "keys" in bad:
+        data["keys"] = encode._deltas(np.array(bad["keys"]))
+    with pytest.raises(DataError, match="malformed frame map"):
+        encode.unpack_frame_map(json.dumps(data))

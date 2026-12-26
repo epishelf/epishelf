@@ -405,6 +405,7 @@ def _write_with_maps(
             part = pa.Table.from_arrays([*table.slice(done, n).columns, *maps.slice(0, n).columns], schema=schema)
             writer.write_table(part.take(pa.array(np.arange(n))))
             rest = maps.slice(n)
+            del part, maps  # the written batch's inputs, before the next one fills
             pending, have, done = ([rest] if len(rest) else []), have - n, done + n
         if not len(table):
             writer.write_table(schema.empty_table())
