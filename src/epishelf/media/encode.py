@@ -189,7 +189,7 @@ def stored_pts(source: PathLike | MediaFile) -> list[float]:
         return [float(p * time_base) for p in pts]
 
 
-FRAME_MAP = 3  # the frame-map format; conversions record it, so units from another one are not resumed
+FRAME_MAP = 4  # the frame-map format and the units' map tables; conversions record it, so units from another one are not resumed
 SEEKABLE = {"mov", "mp4", "matroska", "webm"}  # containers whose index exact seeking can rely on
 
 

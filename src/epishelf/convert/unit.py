@@ -256,9 +256,12 @@ def _unit(dataset: RobotDataset, task: UnitTask) -> UnitResult:
         schema = writer.schema
         assert schema is not None  # a unit has episodes, and each writes at least one (possibly empty) batch
     starts = np.r_[0, np.cumsum(lengths)[:-1]].astype(np.int64).tolist()
-    episodes = pa.table({"id": ids, "start": pa.array(starts, pa.int64()), "length": lengths, **refs, **maps})
+    episodes = pa.table(
+        {"id": ids, "start": pa.array(starts, pa.int64()), "length": lengths, **refs}
+        | {c: pa.array(v, pa.large_string()) for c, v in maps.items()}
+    )
     if maps:  # read back by the coordinator from disk, so it never holds every map in memory
-        write_arrow(stage / FRAME_MAPS, pa.table({c: pa.array(v, pa.string()) for c, v in maps.items()}))
+        write_arrow(stage / FRAME_MAPS, pa.table({c: pa.array(v, pa.large_string()) for c, v in maps.items()}))
     if records:  # the unit's records as a layer of its own; the coordinator merges them into layers/source
         layers.write_layer_rows(
             stage / "layer", [(i, n, "") for i, n in zip(ids, lengths)], "episode/frame", steps[0], unit_records,

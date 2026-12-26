@@ -258,18 +258,18 @@ def _finish(
     }
     for column in first["refs"]:
         episodes[column] = [ref for r in results for ref in r["refs"][column]]
-    maps: dict[str, pa.Array] = {}
-    for column in first.get("maps", []):  # from each unit's table, not held in the results; one array, so the
-        # table's bytes do not depend on how the episodes were split into units
+    maps: dict[str, pa.ChunkedArray] = {}
+    for column in first.get("maps", []):  # memory-mapped from each unit's table, not held in the results
         chunks = [c for r in results for c in _unit_maps(unit_dirs, r["unit"]).column(column).chunks]
-        maps[column] = pa.concat_arrays(chunks) if chunks else pa.array([], pa.string())
+        maps[column] = pa.chunked_array(chunks, pa.large_string())
     if plan["qualified"]:
         episodes["source_episode_id"] = [i for r in results for i in r["source_ids"]]
     metadata = plan["metadata"]
     collisions = metadata.keys() & (episodes.keys() | varying.keys())
     if collisions:
         raise DataError(f"Episode metadata conflicts with generated columns: {sorted(collisions)}")
-    write_arrow(target / "episodes.arrow", pa.table({**episodes, **maps, **varying, **metadata}))
+    # fixed batches: bounded memory, and bytes that do not depend on how the episodes were split into units
+    write_arrow(target / "episodes.arrow", pa.table({**episodes, **maps, **varying, **metadata}), rows=EPISODE_BATCH)
     (target / MAPPING).write_text(json.dumps(mapping, indent=2))
     _check_structure(target, episodes)
     if plan["records"]:
@@ -379,6 +379,9 @@ def _check_structure(target: Path, episodes: Mapping[str, Sequence[JSON]]) -> No
     assert steps is not None  # a conversion writes the per-step layout
     if len(steps) != total:
         raise DataError(f"The steps table holds {len(steps)} rows for {total} steps")
+
+
+EPISODE_BATCH = 65536  # episode-table rows per record batch
 
 
 def _unit_maps(unit_dirs: Path, unit: int) -> pa.Table:
